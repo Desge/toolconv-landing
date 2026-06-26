@@ -1,18 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <sitemap>
-    <loc>https://toolconv.com/sitemap-pages.xml</loc>
-  </sitemap>
-  <sitemap>
-    <loc>https://unit.toolconv.com/sitemap.xml</loc>
-  </sitemap>
-  <sitemap>
-    <loc>https://image.toolconv.com/sitemap.xml</loc>
-  </sitemap>
-  <sitemap>
-    <loc>https://pdf.toolconv.com/sitemap.xml</loc>
-  </sitemap>
-  <sitemap>
-    <loc>https://audio.toolconv.com/sitemap.xml</loc>
-  </sitemap>
+  <sitemap><loc>https://toolconv.com/sitemap-pages.xml</loc></sitemap>
+  <sitemap><loc>https://toolconv.com/sitemap-categories.xml</loc></sitemap>
+  <sitemap><loc>https://toolconv.com/sitemap-tools.xml</loc></sitemap>
+  <sitemap><loc>https://toolconv.com/sitemap-au.xml</loc></sitemap>
 </sitemapindex>
