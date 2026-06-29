@@ -25,7 +25,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   const isZh = locale === "zh";
   return (
     <div className="mx-auto max-w-4xl px-4 py-8">
-      <nav className="mb-6 text-sm text-gray-500"><Link href={`/${locale}/`} className="hover:text-teal-400">Home</Link><span className="mx-2">›</span><span className="text-gray-300">{isZh ? "联系我们" : "Contact"}</span></nav>
+      <nav className="mb-6 text-sm text-gray-500"><Link href={`/${locale}/`} className="hover:text-teal-400">{isZh ? "首页" : "Home"}</Link><span className="mx-2">›</span><span className="text-gray-300">{isZh ? "联系我们" : "Contact"}</span></nav>
       <h1 className="mb-4 text-3xl font-extrabold text-gray-100">{isZh ? "联系我们" : "Contact Us"}</h1>
       <p className="text-gray-400">{isZh ? "联系 toolconv 团队。" : "Get in touch with the toolconv team."}</p>
     </div>

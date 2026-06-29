@@ -53,10 +53,10 @@ export default function ChecklistContent() {
         <div className="mt-8 rounded-lg bg-gray-800 p-4">
           <h4 className="text-sm font-semibold text-gray-300 mb-3">{t("checklist.keyDates")}</h4>
           <div className="space-y-2 text-sm text-gray-400">
-            <p>1 July: {t("checklist.july1")}</p>
-            <p>Late July: {t("checklist.lateJuly")}</p>
-            <p>31 Oct: {t("checklist.oct31")}</p>
-            <p>May 2027: {t("checklist.may2027")}</p>
+            <p>{t("checklist.july1")}</p>
+            <p>{t("checklist.lateJuly")}</p>
+            <p>{t("checklist.oct31")}</p>
+            <p>{t("checklist.may2027")}</p>
           </div>
         </div>
       </div>

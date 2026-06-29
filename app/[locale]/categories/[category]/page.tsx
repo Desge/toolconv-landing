@@ -48,7 +48,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ local
         { name: cat.name[locale], url: `https://toolconv.com/${locale}/categories/${catKey}/` },
       ])} />
       <nav className="mb-6 text-sm text-gray-500">
-        <Link href={`/${locale}/`} className="hover:text-teal-400">Home</Link>
+        <Link href={`/${locale}/`} className="hover:text-teal-400">{isZh ? "首页" : "Home"}</Link>
         <span className="mx-2">›</span>
         <span className="text-gray-300">{cat.name[locale]}</span>
       </nav>

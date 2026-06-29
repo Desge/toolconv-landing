@@ -24,7 +24,7 @@ export default async function AUPage({ params }: { params: Promise<{ locale: str
   const isZh = locale === "zh";
   return (
     <div className="mx-auto max-w-4xl px-4 py-8">
-      <nav className="mb-6 text-sm text-gray-500"><Link href={`/${locale}/`} className="hover:text-teal-400">Home</Link><span className="mx-2">›</span><span className="text-gray-300">🇦🇺 {isZh ? "澳洲税务" : "AU Tax"}</span></nav>
+      <nav className="mb-6 text-sm text-gray-500"><Link href={`/${locale}/`} className="hover:text-teal-400">{isZh ? "首页" : "Home"}</Link><span className="mx-2">›</span><span className="text-gray-300">🇦🇺 {isZh ? "澳洲税务" : "AU Tax"}</span></nav>
       <h1 className="mb-2 text-3xl font-extrabold text-gray-100">🇦🇺 {isZh ? "澳洲 EOFY 税务工具 2026" : "Australian EOFY Tax Tools 2026"}</h1>
       <p className="mb-8 text-gray-400">{isZh ? "2025-26 财年 EOFY 购买省税估算和居家办公抵扣计算器" : "EOFY work purchase tax savings estimator and WFH deduction calculator for 2025-26"}</p>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">

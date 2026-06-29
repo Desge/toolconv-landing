@@ -28,7 +28,7 @@ export default async function AllToolsPage({ params }: { params: Promise<{ local
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
       <nav className="mb-6 text-sm text-gray-500">
-        <Link href={`/${locale}/`} className="hover:text-teal-400">Home</Link>
+        <Link href={`/${locale}/`} className="hover:text-teal-400">{isZh ? "首页" : "Home"}</Link>
         <span className="mx-2">›</span>
         <span className="text-gray-300">{isZh ? "全部工具" : "All Tools"}</span>
       </nav>

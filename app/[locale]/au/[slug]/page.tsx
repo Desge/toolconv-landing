@@ -119,7 +119,7 @@ export default async function AUToolPage({ params }: { params: Promise<{ locale:
         { q: isZh ? "这是税务建议吗？" : "Is this tax advice?", a: isZh ? "不是，仅供参考。请咨询注册税务代理。" : "No, this is for educational purposes only. Consult a registered tax agent." },
       ])} />
       <nav className="mb-6 text-sm text-gray-500">
-        <Link href={`/${locale}/`} className="hover:text-teal-400">Home</Link>
+        <Link href={`/${locale}/`} className="hover:text-teal-400">{isZh ? "首页" : "Home"}</Link>
         <span className="mx-2">&rsaquo;</span>
         <Link href={`/${locale}/au/`} className="hover:text-teal-400">&shy;🇦🇺 {isZh ? "澳洲税务" : "AU Tax"}</Link>
         <span className="mx-2">&rsaquo;</span>
