@@ -1,33 +1,34 @@
-import Link from "next/link";
 import type { Metadata } from "next";
-import type { Locale } from "@/lib/locale";
-import { LOCALES, DEFAULT_LOCALE } from "@/lib/locale";
+import StaticPageContent, { getStaticPageTitle } from "@/components/pages/StaticPageContent";
+import {
+  DEFAULT_LOCALE,
+  PREFIXED_LOCALES,
+  absoluteLocalizedUrl,
+  isValidLocale,
+  localizedAlternates,
+  type Locale,
+} from "@/lib/locale";
 
 export async function generateStaticParams() {
-  return LOCALES.map((locale) => ({ locale }));
+  return PREFIXED_LOCALES.map((locale) => ({ locale }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: rawLocale } = await params;
-  const locale: Locale = LOCALES.includes(rawLocale as Locale) ? (rawLocale as Locale) : DEFAULT_LOCALE;
+  const locale: Locale = isValidLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
+
   return {
-    title: locale === "zh" ? "联系我们 | toolconv" : "Contact | toolconv",
+    title: `${getStaticPageTitle("contact", locale)} | toolconv`,
     alternates: {
-      canonical: `https://toolconv.com/${locale}/contact/`,
-      languages: Object.fromEntries([...LOCALES.map((l) => [l, `https://toolconv.com/${l}/contact/`]), ["x-default", "https://toolconv.com/en/contact/"]]),
+      canonical: absoluteLocalizedUrl(locale, "/contact/"),
+      languages: localizedAlternates("/contact/"),
     },
   };
 }
 
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: rawLocale } = await params;
-  const locale: Locale = LOCALES.includes(rawLocale as Locale) ? (rawLocale as Locale) : DEFAULT_LOCALE;
-  const isZh = locale === "zh";
-  return (
-    <div className="mx-auto max-w-4xl px-4 py-8">
-      <nav className="mb-6 text-sm text-gray-500"><Link href={`/${locale}/`} className="hover:text-teal-400">{isZh ? "首页" : "Home"}</Link><span className="mx-2">›</span><span className="text-gray-300">{isZh ? "联系我们" : "Contact"}</span></nav>
-      <h1 className="mb-4 text-3xl font-extrabold text-gray-100">{isZh ? "联系我们" : "Contact Us"}</h1>
-      <p className="text-gray-400">{isZh ? "联系 toolconv 团队。" : "Get in touch with the toolconv team."}</p>
-    </div>
-  );
+  const locale: Locale = isValidLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
+
+  return <StaticPageContent page="contact" locale={locale} />;
 }

@@ -4,3 +4,9 @@ node_modules
 out
 legacy
 design-proposal.html
+
+# 系统产物
+.DS_Store
+
+# graphify 知识图谱产物（AST 提取生成，可随时重建）
+graphify-out

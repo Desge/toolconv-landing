@@ -1,7 +1,7 @@
 // Featured tools — Top 30 by traffic and search popularity
 export const FEATURED_TOOL_SLUGS = [
   // image
-  "image-compress", "image-resize", "image-crop", "png-to-jpg", "jpg-to-png", "webp-to-png",
+  "image-compress", "image-resize", "image-crop", "image-rotate", "image-watermark", "remove-exif",
   // pdf
   "merge-pdf", "split-pdf", "compress-pdf", "pdf-to-jpg", "jpg-to-pdf", "pdf-to-word",
   // calc

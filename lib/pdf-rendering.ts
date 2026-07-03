@@ -1,0 +1,332 @@
+import { PDFDocument } from "pdf-lib";
+import {
+  imagesToPdf,
+  textPagesToDocx,
+  textPagesToPptx,
+  textPagesToXlsx,
+  type ImagePdfInput,
+  type ImagePdfMargin,
+  type ImagePdfOrientation,
+  type ImagePdfPageSize,
+  type PdfExcelRowMode,
+  type PdfOcrLanguage,
+  type PdfWordPageSeparator,
+} from "./pdf-processing";
+import type { PdfOutputFile, PdfProcessResult } from "./pdf-processing";
+
+export type PdfImageFormat = "jpg" | "png";
+export type PdfCompressionLevel = "light" | "standard" | "maximum";
+
+interface PdfjsDocument {
+  numPages: number;
+  getPage(pageNumber: number): Promise<PdfjsPage>;
+}
+
+interface PdfjsPage {
+  getViewport(options: { scale: number }): { width: number; height: number };
+  render(options: { canvasContext: CanvasRenderingContext2D; viewport: { width: number; height: number } }): { promise: Promise<void> };
+  getTextContent(): Promise<{ items: Array<{ str?: string }> }>;
+}
+
+export interface PdfOcrProgress {
+  page: number;
+  totalPages: number;
+  percent: number;
+  status: string;
+}
+
+const COMPRESSION_CONFIG: Record<PdfCompressionLevel, { quality: number; scale: number }> = {
+  light: { quality: 0.72, scale: 1.5 },
+  standard: { quality: 0.5, scale: 1.5 },
+  maximum: { quality: 0.28, scale: 1.2 },
+};
+
+let pdfjsLib: typeof import("pdfjs-dist") | null = null;
+
+async function getPdfjs() {
+  if (typeof window === "undefined") throw new Error("PDF rendering is available in the browser only.");
+  if (pdfjsLib) return pdfjsLib;
+  pdfjsLib = await import("pdfjs-dist");
+  pdfjsLib.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
+  return pdfjsLib;
+}
+
+async function loadPdf(input: ArrayBuffer): Promise<PdfjsDocument> {
+  const pdfjs = await getPdfjs();
+  return pdfjs.getDocument({ data: input }).promise as Promise<PdfjsDocument>;
+}
+
+function dataUrlToBytes(dataUrl: string): Uint8Array {
+  const encoded = dataUrl.split(",")[1] || "";
+  const binary = atob(encoded);
+  const bytes = new Uint8Array(binary.length);
+  for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+  return bytes;
+}
+
+async function renderPageCanvas(page: PdfjsPage, scale: number): Promise<HTMLCanvasElement> {
+  const viewport = page.getViewport({ scale });
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.ceil(viewport.width);
+  canvas.height = Math.ceil(viewport.height);
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Canvas rendering is not available in this browser.");
+
+  await page.render({ canvasContext: context, viewport }).promise;
+  return canvas;
+}
+
+async function renderPage(page: PdfjsPage, options: { scale: number; mime: "image/jpeg" | "image/png"; quality?: number }): Promise<{ bytes: Uint8Array; width: number; height: number }> {
+  const canvas = await renderPageCanvas(page, options.scale);
+  return {
+    bytes: dataUrlToBytes(canvas.toDataURL(options.mime, options.quality)),
+    width: canvas.width,
+    height: canvas.height,
+  };
+}
+
+function blobDimensions(blob: Blob): Promise<{ width: number; height: number }> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(blob);
+    const image = new Image();
+    image.onload = () => {
+      URL.revokeObjectURL(url);
+      resolve({ width: image.naturalWidth || image.width, height: image.naturalHeight || image.height });
+    };
+    image.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("Decoded image dimensions could not be read."));
+    };
+    image.src = url;
+  });
+}
+
+export async function renderPdfPagesToImages(
+  input: ArrayBuffer,
+  options: { format: PdfImageFormat; scale: number; quality?: number; baseName?: string; onProgress?: (message: string) => void },
+): Promise<PdfProcessResult> {
+  const pdf = await loadPdf(input);
+  const mime = options.format === "jpg" ? "image/jpeg" : "image/png";
+  const extension = options.format === "jpg" ? "jpg" : "png";
+  const files: PdfOutputFile[] = [];
+  const baseName = options.baseName?.replace(/\.pdf$/i, "") || "document";
+
+  for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
+    options.onProgress?.(`Rendering page ${pageNumber}/${pdf.numPages}`);
+    const page = await pdf.getPage(pageNumber);
+    const rendered = await renderPage(page, { scale: options.scale, mime, quality: options.quality });
+    files.push({
+      name: `${baseName}_page_${pageNumber}.${extension}`,
+      data: rendered.bytes,
+      mime,
+    });
+  }
+
+  return {
+    message: `Converted ${pdf.numPages} page${pdf.numPages === 1 ? "" : "s"} to ${extension.toUpperCase()}.`,
+    files,
+  };
+}
+
+export async function compressPdfByRasterizing(
+  input: ArrayBuffer,
+  options: { level: PdfCompressionLevel; baseName?: string; onProgress?: (message: string) => void },
+): Promise<PdfProcessResult> {
+  const sourceSize = input.byteLength;
+  const config = COMPRESSION_CONFIG[options.level];
+  const pdf = await loadPdf(input);
+  const output = await PDFDocument.create();
+
+  for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
+    options.onProgress?.(`Compressing page ${pageNumber}/${pdf.numPages}`);
+    const page = await pdf.getPage(pageNumber);
+    const rendered = await renderPage(page, { scale: config.scale, mime: "image/jpeg", quality: config.quality });
+    const image = await output.embedJpg(rendered.bytes);
+    const outPage = output.addPage([rendered.width, rendered.height]);
+    outPage.drawImage(image, { x: 0, y: 0, width: rendered.width, height: rendered.height });
+  }
+
+  const data = await output.save();
+  const reduction = sourceSize > 0 ? Math.max(0, (1 - data.byteLength / sourceSize) * 100) : 0;
+  const baseName = options.baseName?.replace(/\.pdf$/i, "") || "document";
+  return {
+    message: `Compressed ${pdf.numPages} page${pdf.numPages === 1 ? "" : "s"}. Size change: ${(sourceSize / 1024 / 1024).toFixed(2)} MB to ${(data.byteLength / 1024 / 1024).toFixed(2)} MB (${reduction.toFixed(1)}% smaller).`,
+    files: [{ name: `${baseName}_compressed.pdf`, data, mime: "application/pdf" }],
+  };
+}
+
+export async function extractTextFromPdf(
+  input: ArrayBuffer,
+  options: { pageBreaks: boolean; baseName?: string; onProgress?: (message: string) => void },
+): Promise<{ text: string; pageCount: number; file: PdfOutputFile }> {
+  const pdf = await loadPdf(input);
+  const pages: string[] = [];
+
+  for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
+    options.onProgress?.(`Extracting page ${pageNumber}/${pdf.numPages}`);
+    const page = await pdf.getPage(pageNumber);
+    const content = await page.getTextContent();
+    pages.push(content.items.map((item) => item.str || "").join(" ").replace(/\s+/g, " ").trim());
+  }
+
+  const separator = options.pageBreaks ? "\n\n--- Page Break ---\n\n" : "\n\n";
+  const text = pages.join(separator).trim();
+  const baseName = options.baseName?.replace(/\.pdf$/i, "") || "document";
+  return {
+    text,
+    pageCount: pdf.numPages,
+    file: {
+      name: `${baseName}.txt`,
+      data: new TextEncoder().encode(text),
+      mime: "text/plain;charset=utf-8",
+    },
+  };
+}
+
+export async function convertPdfToWord(
+  input: ArrayBuffer,
+  options: { pageSeparator: PdfWordPageSeparator; includePageNumbers: boolean; baseName?: string; onProgress?: (message: string) => void },
+): Promise<PdfProcessResult> {
+  const pdf = await loadPdf(input);
+  const pageTexts: string[] = [];
+
+  for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
+    options.onProgress?.(`Extracting page ${pageNumber}/${pdf.numPages}`);
+    const page = await pdf.getPage(pageNumber);
+    const content = await page.getTextContent();
+    pageTexts.push(content.items.map((item) => item.str || "").join(" ").replace(/\s+/g, " ").trim());
+  }
+
+  options.onProgress?.("Building Word document");
+  return textPagesToDocx({
+    pageTexts,
+    pageSeparator: options.pageSeparator,
+    includePageNumbers: options.includePageNumbers,
+    baseName: options.baseName,
+  });
+}
+
+async function extractPdfPageTexts(input: ArrayBuffer, onProgress?: (message: string) => void): Promise<string[]> {
+  const pdf = await loadPdf(input);
+  const pageTexts: string[] = [];
+
+  for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
+    onProgress?.(`Extracting page ${pageNumber}/${pdf.numPages}`);
+    const page = await pdf.getPage(pageNumber);
+    const content = await page.getTextContent();
+    pageTexts.push(content.items.map((item) => item.str || "").join(" ").replace(/\s+/g, " ").trim());
+  }
+
+  return pageTexts;
+}
+
+export async function convertPdfToExcel(
+  input: ArrayBuffer,
+  options: { rowMode: PdfExcelRowMode; baseName?: string; onProgress?: (message: string) => void },
+): Promise<PdfProcessResult> {
+  const pageTexts = await extractPdfPageTexts(input, options.onProgress);
+  options.onProgress?.("Building Excel workbook");
+  return textPagesToXlsx({ pageTexts, rowMode: options.rowMode, baseName: options.baseName });
+}
+
+export async function convertPdfToPowerPoint(
+  input: ArrayBuffer,
+  options: { slideTitle?: string; baseName?: string; onProgress?: (message: string) => void },
+): Promise<PdfProcessResult> {
+  const pageTexts = await extractPdfPageTexts(input, options.onProgress);
+  options.onProgress?.("Building PowerPoint deck");
+  return textPagesToPptx({ pageTexts, slideTitle: options.slideTitle, baseName: options.baseName });
+}
+
+export async function convertHeicFilesToPdf(
+  files: File[],
+  options: {
+    pageSize: ImagePdfPageSize;
+    orientation: ImagePdfOrientation;
+    margin: ImagePdfMargin;
+    onProgress?: (message: string) => void;
+  },
+): Promise<PdfProcessResult> {
+  if (!files.length) throw new Error("Select at least one HEIC or HEIF file.");
+  const { default: heic2any } = await import("heic2any");
+  const inputs: ImagePdfInput[] = [];
+
+  for (const [index, file] of files.entries()) {
+    options.onProgress?.(`Decoding ${file.name} (${index + 1}/${files.length})`);
+    const output = await heic2any({ blob: file, toType: "image/png" });
+    const pngBlob = Array.isArray(output) ? output[0] : output;
+    const { width, height } = await blobDimensions(pngBlob);
+    inputs.push({
+      bytes: await pngBlob.arrayBuffer(),
+      name: file.name.replace(/\.(heic|heif)$/i, ".png"),
+      mime: "image/png",
+      width,
+      height,
+    });
+  }
+
+  options.onProgress?.("Creating PDF");
+  const result = await imagesToPdf(inputs, {
+    pageSize: options.pageSize,
+    orientation: options.orientation,
+    margin: options.margin,
+  });
+  return {
+    message: `Converted ${files.length} HEIC/HEIF image${files.length === 1 ? "" : "s"} to PDF.`,
+    files: result.files.map((file) => ({
+      ...file,
+      name: files.length === 1 ? files[0].name.replace(/\.(heic|heif)$/i, ".pdf") : "heic-images.pdf",
+    })),
+  };
+}
+
+export async function ocrPdfToText(
+  input: ArrayBuffer,
+  options: {
+    language: PdfOcrLanguage;
+    baseName?: string;
+    onProgress?: (progress: PdfOcrProgress) => void;
+  },
+): Promise<{ text: string; pageCount: number; file: PdfOutputFile }> {
+  const { createWorker } = await import("tesseract.js");
+  const pdf = await loadPdf(input);
+  const texts: string[] = [];
+
+  options.onProgress?.({ page: 0, totalPages: pdf.numPages, percent: 0, status: "Loading OCR engine" });
+  const worker = await createWorker(options.language, 1, {
+    logger: (message: { status: string; progress?: number }) => {
+      if (message.status === "recognizing text") {
+        options.onProgress?.({
+          page: Math.max(1, texts.length + 1),
+          totalPages: pdf.numPages,
+          percent: Math.round((message.progress || 0) * 100),
+          status: "Recognizing text",
+        });
+      }
+    },
+  });
+
+  try {
+    for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
+      options.onProgress?.({ page: pageNumber, totalPages: pdf.numPages, percent: 0, status: `Rendering page ${pageNumber}/${pdf.numPages}` });
+      const page = await pdf.getPage(pageNumber);
+      const canvas = await renderPageCanvas(page, 2);
+      const { data } = await worker.recognize(canvas);
+      texts.push(`--- Page ${pageNumber} ---\n${data.text.trim()}`);
+    }
+  } finally {
+    await worker.terminate();
+  }
+
+  const text = texts.join("\n\n").trim();
+  const baseName = options.baseName?.replace(/\.pdf$/i, "") || "document";
+  return {
+    text,
+    pageCount: pdf.numPages,
+    file: {
+      name: `${baseName}_ocr.txt`,
+      data: new TextEncoder().encode(text),
+      mime: "text/plain;charset=utf-8",
+    },
+  };
+}

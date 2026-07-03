@@ -1,7 +1,8 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import type { Locale } from "@/lib/locale";
-import { LOCALES, DEFAULT_LOCALE } from "@/lib/locale";
+import { DEFAULT_LOCALE, PREFIXED_LOCALES, absoluteLocalizedUrl, isValidLocale, localizedAlternates, localizedPath } from "@/lib/locale";
 import EOFYSavingsContent from "@/components/au/EOFYSavingsContent";
 import WFHDeductionContent from "@/components/au/WFHDeductionContent";
 import ChecklistContent from "@/components/au/ChecklistContent";
@@ -23,20 +24,20 @@ const AU_PAGES: Record<string, { en: { title: string; desc: string }; zh: { titl
 const AU_SLUGS = Object.keys(AU_PAGES);
 
 export async function generateStaticParams() {
-  return LOCALES.flatMap((locale) => AU_SLUGS.map((slug) => ({ locale, slug })));
+  return PREFIXED_LOCALES.flatMap((locale) => AU_SLUGS.map((slug) => ({ locale, slug })));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }): Promise<Metadata> {
   const { locale: rawLocale, slug } = await params;
-  const locale: Locale = LOCALES.includes(rawLocale as Locale) ? (rawLocale as Locale) : DEFAULT_LOCALE;
+  const locale: Locale = isValidLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
   const page = AU_PAGES[slug];
   if (!page) return {};
   return {
     title: `${page[locale].title} | toolconv`,
     description: page[locale].desc,
     alternates: {
-      canonical: `https://toolconv.com/${locale}/au/${slug}/`,
-      languages: Object.fromEntries([...LOCALES.map((l) => [l, `https://toolconv.com/${l}/au/${slug}/`]), ["x-default", `https://toolconv.com/en/au/${slug}/`]]),
+      canonical: absoluteLocalizedUrl(locale, `/au/${slug}/`),
+      languages: localizedAlternates(`/au/${slug}/`),
     },
   };
 }
@@ -52,7 +53,7 @@ function GuideContent({ slug, locale }: { slug: string; locale: Locale }) {
   const isZh = locale === "zh";
   if (slug === "eofy-work-purchase-guide") {
     return (
-      <div className="max-w-2xl mx-auto rounded-2xl border border-gray-700 bg-gray-900 p-6 sm:p-8 prose prose-invert">
+      <div className="mx-auto max-w-2xl rounded border border-slate-200 bg-white p-6 sm:p-8 prose">
         <h2>{isZh ? "哪些 EOFY 购买可以抵扣？" : "What EOFY Purchases Can You Claim?"}</h2>
         <p>{isZh ? "在澳洲 EOFY 促销季，许多办公用品和电子产品打折。但并非所有购买都能全额抵扣。以下是关键规则：" : "During EOFY sales, many office supplies and electronics are discounted. But not all purchases are fully deductible. Here are the key rules:"}</p>
         <h3>{isZh ? "可以抵扣的项目" : "Claimable Items"}</h3>
@@ -76,7 +77,7 @@ function GuideContent({ slug, locale }: { slug: string; locale: Locale }) {
   const page = AU_PAGES[slug];
   if (!page) return null;
   return (
-    <div className="max-w-2xl mx-auto rounded-2xl border border-gray-700 bg-gray-900 p-6 sm:p-8 prose prose-invert">
+    <div className="mx-auto max-w-2xl rounded border border-slate-200 bg-white p-6 sm:p-8 prose">
       <h2>{isZh ? "快速回答" : "Quick Answer"}</h2>
       <p>{page[locale].desc}</p>
       <h3>{isZh ? "关键规则" : "Key Rules"}</h3>
@@ -88,7 +89,7 @@ function GuideContent({ slug, locale }: { slug: string; locale: Locale }) {
       </ul>
       <h3>{isZh ? "用计算器估算你的节税额" : "Estimate Your Tax Saving"}</h3>
       <p>
-        <Link href={`/${locale}/au/eofy-tax-savings-calculator/`} className="text-teal-400 hover:underline">
+        <Link href={localizedPath(locale, "/au/eofy-tax-savings-calculator/")} className="text-teal-700 hover:underline font-bold">
           {isZh ? "使用 EOFY 省税计算器 →" : "Use EOFY Tax Savings Calculator →"}
         </Link>
       </p>
@@ -98,36 +99,36 @@ function GuideContent({ slug, locale }: { slug: string; locale: Locale }) {
 
 export default async function AUToolPage({ params }: { params: Promise<{ locale: string; slug: string }> }) {
   const { locale: rawLocale, slug } = await params;
-  const locale: Locale = LOCALES.includes(rawLocale as Locale) ? (rawLocale as Locale) : DEFAULT_LOCALE;
+  const locale: Locale = isValidLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
   const isZh = locale === "zh";
   const page = AU_PAGES[slug];
 
-  if (!page) return <div className="p-8 text-center text-gray-400">Page not found</div>;
+  if (!page) notFound();
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8">
       <JsonLd data={breadcrumbSchema([
-        { name: "Home", url: `https://toolconv.com/${locale}/` },
-        { name: isZh ? "澳洲税务" : "AU Tax", url: `https://toolconv.com/${locale}/au/` },
-        { name: page[locale].title, url: `https://toolconv.com/${locale}/au/${slug}/` },
+        { name: isZh ? "首页" : "Home", url: absoluteLocalizedUrl(locale) },
+        { name: isZh ? "澳洲税务" : "AU Tax", url: absoluteLocalizedUrl(locale, "/au/") },
+        { name: page[locale].title, url: absoluteLocalizedUrl(locale, `/au/${slug}/`) },
       ])} />
       {(page.type === "calculator" || page.type === "checklist") && (
-        <JsonLd data={softwareAppSchema(page[locale].title, page[locale].desc)} />
+        <JsonLd data={softwareAppSchema(page[locale].title, page[locale].desc, absoluteLocalizedUrl(locale, `/au/${slug}/`))} />
       )}
       <JsonLd data={faqSchema([
         { q: isZh ? `${page.zh.title}免费吗？` : `Is this calculator free?`, a: isZh ? "是的，toolconv 所有工具完全免费。" : "Yes, all toolconv tools are completely free." },
         { q: isZh ? "这是税务建议吗？" : "Is this tax advice?", a: isZh ? "不是，仅供参考。请咨询注册税务代理。" : "No, this is for educational purposes only. Consult a registered tax agent." },
       ])} />
-      <nav className="mb-6 text-sm text-gray-500">
-        <Link href={`/${locale}/`} className="hover:text-teal-400">{isZh ? "首页" : "Home"}</Link>
-        <span className="mx-2">&rsaquo;</span>
-        <Link href={`/${locale}/au/`} className="hover:text-teal-400">&shy;🇦🇺 {isZh ? "澳洲税务" : "AU Tax"}</Link>
-        <span className="mx-2">&rsaquo;</span>
-        <span className="text-gray-300">{page[locale].title}</span>
+      <nav className="mb-6 text-sm text-slate-500">
+        <Link href={localizedPath(locale)} className="hover:text-teal-700">{isZh ? "首页" : "Home"}</Link>
+        <span className="mx-2">/</span>
+        <Link href={localizedPath(locale, "/au/")} className="hover:text-teal-700">🇦🇺 {isZh ? "澳洲税务" : "AU Tax"}</Link>
+        <span className="mx-2">/</span>
+        <span className="font-medium text-slate-700">{page[locale].title}</span>
       </nav>
 
-      <h1 className="mb-4 text-3xl font-extrabold text-gray-100">{page[locale].title}</h1>
-      <p className="mb-6 text-lg text-gray-400">{page[locale].desc}</p>
+      <h1 className="text-3xl font-black tracking-tight text-slate-950 md:text-4xl">{page[locale].title}</h1>
+      <p className="mt-3 text-base leading-7 text-slate-600">{page[locale].desc}</p>
 
       {/* Render calculator/checklist or guide content */}
       <CalculatorSection slug={slug} />
@@ -135,22 +136,22 @@ export default async function AUToolPage({ params }: { params: Promise<{ locale:
 
       {/* Related AU pages */}
       <div className="mt-8">
-        <h2 className="mb-3 text-lg font-bold text-gray-100">{isZh ? "相关工具" : "Related Tools"}</h2>
+        <h2 className="mb-3 text-lg font-black text-slate-950">{isZh ? "相关工具" : "Related Tools"}</h2>
         <div className="flex flex-wrap gap-3">
           {AU_SLUGS.filter((s) => s !== slug).slice(0, 4).map((s) => (
-            <Link key={s} href={`/${locale}/au/${s}/`} className="rounded-md border border-gray-700 px-3 py-2 text-sm text-gray-300 hover:border-teal-500 hover:text-teal-400">
-              {AU_PAGES[s][locale].title.split(":")[0].split("—")[0]}
+            <Link key={s} href={localizedPath(locale, `/au/${s}/`)} className="rounded border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:border-teal-300 hover:bg-teal-50 hover:text-teal-700">
+              {AU_PAGES[s][locale].title}
             </Link>
           ))}
         </div>
       </div>
 
-      <Link href={`/${locale}/au/`} className="mt-6 inline-block text-sm text-teal-400 hover:underline">
+      <Link href={localizedPath(locale, "/au/")} className="mt-6 inline-block text-sm font-bold text-teal-700 hover:text-teal-800">
         &larr; {isZh ? "返回澳洲税务专区" : "Back to AU Tax Tools"}
       </Link>
 
-      <div className="mt-4 rounded-lg border border-amber-800/30 bg-amber-950/20 p-4">
-        <p className="text-sm text-amber-200">
+      <div className="mt-4 rounded border border-amber-200 bg-amber-50 p-4">
+        <p className="text-sm leading-6 text-amber-900">
           ⚠️ {isZh ? "此计算器仅供一般教育目的，不构成税务建议。请务必查阅 ATO 官方指引或咨询注册税务代理。" : "This calculator is for general educational purposes only and is not tax advice. Always check the ATO guidance or speak with a registered tax agent."}
         </p>
       </div>

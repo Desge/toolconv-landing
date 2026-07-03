@@ -23,13 +23,13 @@ export default function ChecklistContent() {
 
   return (
     <div className="max-w-2xl mx-auto">
-      <div className="rounded-2xl border border-gray-700 bg-gray-900 p-6 sm:p-8">
+      <div className="rounded border border-slate-200 bg-white p-6 sm:p-8">
         <div className="mb-6">
           <div className="flex justify-between text-sm mb-2">
-            <span className="text-gray-400">{t("checklist.progress")}</span>
-            <span className="text-teal-400 font-bold">{pct}%</span>
+            <span className="text-slate-600">{t("checklist.progress")}</span>
+            <span className="text-teal-700 font-bold">{pct}%</span>
           </div>
-          <div className="h-2 rounded-full bg-gray-800">
+          <div className="h-2 rounded-full bg-slate-100">
             <div className="h-2 rounded-full bg-teal-500 transition-all" style={{ width: `${pct}%` }} />
           </div>
         </div>
@@ -41,18 +41,18 @@ export default function ChecklistContent() {
                 type="checkbox"
                 checked={checked.has(i)}
                 onChange={() => toggle(i)}
-                className="mt-1 h-4 w-4 rounded border-gray-600 bg-gray-800 text-teal-500 focus:ring-teal-500 accent-teal-500"
+                className="mt-1 h-4 w-4 rounded border-slate-300 bg-white text-teal-500 focus:ring-teal-500 accent-teal-500"
               />
-              <span className={`text-sm ${checked.has(i) ? "text-gray-500 line-through" : "text-gray-300 group-hover:text-gray-100"}`}>
+              <span className={`text-sm ${checked.has(i) ? "text-slate-400 line-through" : "text-slate-700 group-hover:text-slate-950"}`}>
                 {t(key)}
               </span>
             </label>
           ))}
         </div>
 
-        <div className="mt-8 rounded-lg bg-gray-800 p-4">
-          <h4 className="text-sm font-semibold text-gray-300 mb-3">{t("checklist.keyDates")}</h4>
-          <div className="space-y-2 text-sm text-gray-400">
+        <div className="mt-8 rounded-lg bg-slate-50 border border-slate-200 p-4">
+          <h3 className="text-sm font-semibold text-slate-700 mb-3">{t("checklist.keyDates")}</h3>
+          <div className="space-y-2 text-sm text-slate-600">
             <p>{t("checklist.july1")}</p>
             <p>{t("checklist.lateJuly")}</p>
             <p>{t("checklist.oct31")}</p>
