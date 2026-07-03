@@ -4,22 +4,48 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "npx tsx scripts/generate-sitemaps.ts && next build",
+    "build": "npx tsx scripts/generate-sitemaps.ts && npx tsx scripts/generate-llms-txt.ts && next build",
     "start": "next start",
-    "lint": "next lint",
-    "sitemap": "npx tsx scripts/generate-sitemaps.ts"
+    "lint": "tsc --noEmit",
+    "sitemap": "npx tsx scripts/generate-sitemaps.ts",
+    "llms": "npx tsx scripts/generate-llms-txt.ts",
+    "verify:migration": "npx tsx scripts/generate-sitemaps.ts && npx tsx scripts/verify-migration.ts",
+    "verify:seo": "npx tsx scripts/verify-seo.ts",
+    "verify:links": "npx tsx scripts/verify-links.ts",
+    "verify:internal-links": "npx tsx scripts/verify-internal-links.ts",
+    "verify:deployment": "npx tsx scripts/verify-deployment-readiness.ts",
+    "monitor:postlaunch": "npx tsx scripts/monitor-postlaunch.ts",
+    "monitor:geo-seo": "npx tsx scripts/monitor-geo-seo.ts",
+    "search-console:submit": "npx tsx scripts/search-console-submit.ts",
+    "search-console:audit": "npx tsx scripts/search-console-audit.ts"
   },
   "dependencies": {
+    "@pdfsmaller/pdf-decrypt": "^1.0.1",
+    "@pdfsmaller/pdf-encrypt": "^1.0.2",
+    "@zxing/browser": "^0.2.0",
+    "bwip-js": "^4.8.0",
+    "docx": "^9.7.1",
+    "heic2any": "^0.0.4",
+    "jszip": "^3.10.1",
+    "mammoth": "^1.12.0",
     "next": "^16.0.0",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^6.1.200",
+    "qrcode": "^1.5.4",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "tesseract.js": "^7.0.0"
+  },
+  "overrides": {
+    "postcss": "8.5.15"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
+    "@types/qrcode": "^1.5.5",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "autoprefixer": "^10.4.20",
-    "postcss": "^8.4.49",
+    "postcss": "8.5.15",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.7.0"
   }

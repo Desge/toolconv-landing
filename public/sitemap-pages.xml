@@ -2,63 +2,147 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://toolconv.com/en/</loc>
+    <loc>https://toolconv.com/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://toolconv.com/"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://toolconv.com/zh/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://toolconv.com/"/>
+    <lastmod>2026-07-03</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://toolconv.com/en/about/</loc>
+    <loc>https://toolconv.com/about/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://toolconv.com/about/"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://toolconv.com/zh/about/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://toolconv.com/about/"/>
+    <lastmod>2026-07-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://toolconv.com/en/privacy/</loc>
+    <loc>https://toolconv.com/privacy/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://toolconv.com/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://toolconv.com/zh/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://toolconv.com/privacy/"/>
+    <lastmod>2026-07-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.2</priority>
   </url>
   <url>
-    <loc>https://toolconv.com/en/terms/</loc>
+    <loc>https://toolconv.com/terms/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://toolconv.com/terms/"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://toolconv.com/zh/terms/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://toolconv.com/terms/"/>
+    <lastmod>2026-07-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.2</priority>
   </url>
   <url>
-    <loc>https://toolconv.com/en/contact/</loc>
+    <loc>https://toolconv.com/contact/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://toolconv.com/contact/"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://toolconv.com/zh/contact/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://toolconv.com/contact/"/>
+    <lastmod>2026-07-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.2</priority>
   </url>
   <url>
-    <loc>https://toolconv.com/en/tools/</loc>
+    <loc>https://toolconv.com/tools/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://toolconv.com/tools/"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://toolconv.com/zh/tools/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://toolconv.com/tools/"/>
+    <lastmod>2026-07-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://toolconv.com/compare/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://toolconv.com/compare/"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://toolconv.com/zh/compare/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://toolconv.com/compare/"/>
+    <lastmod>2026-07-03</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://toolconv.com/learn/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://toolconv.com/learn/"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://toolconv.com/zh/learn/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://toolconv.com/learn/"/>
+    <lastmod>2026-07-03</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://toolconv.com/zh/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://toolconv.com/"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://toolconv.com/zh/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://toolconv.com/"/>
+    <lastmod>2026-07-03</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://toolconv.com/zh/about/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://toolconv.com/about/"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://toolconv.com/zh/about/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://toolconv.com/about/"/>
+    <lastmod>2026-07-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://toolconv.com/zh/privacy/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://toolconv.com/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://toolconv.com/zh/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://toolconv.com/privacy/"/>
+    <lastmod>2026-07-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.2</priority>
   </url>
   <url>
     <loc>https://toolconv.com/zh/terms/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://toolconv.com/terms/"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://toolconv.com/zh/terms/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://toolconv.com/terms/"/>
+    <lastmod>2026-07-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.2</priority>
   </url>
   <url>
     <loc>https://toolconv.com/zh/contact/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://toolconv.com/contact/"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://toolconv.com/zh/contact/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://toolconv.com/contact/"/>
+    <lastmod>2026-07-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.2</priority>
   </url>
   <url>
     <loc>https://toolconv.com/zh/tools/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://toolconv.com/tools/"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://toolconv.com/zh/tools/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://toolconv.com/tools/"/>
+    <lastmod>2026-07-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://toolconv.com/zh/compare/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://toolconv.com/compare/"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://toolconv.com/zh/compare/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://toolconv.com/compare/"/>
+    <lastmod>2026-07-03</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://toolconv.com/zh/learn/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://toolconv.com/learn/"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://toolconv.com/zh/learn/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://toolconv.com/learn/"/>
+    <lastmod>2026-07-03</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
   </url>
 </urlset>

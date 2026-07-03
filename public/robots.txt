@@ -1,4 +1,38 @@
+# 默认放行所有爬虫（含搜索引擎与 AI/LLM 答案引擎爬虫）
 User-agent: *
 Allow: /
 
+# GEO：显式欢迎生成式引擎爬虫（ChatGPT/Perplexity/Claude/Gemini）
+# 这些爬虫用于训练与实时引用，放行是 GEO 的前提
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Bytespider
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
 Sitemap: https://toolconv.com/sitemap.xml
+
+# GEO：LLM 工具读取的站点目录（llms.txt 协议）
+# https://toolconv.com/llms.txt
+

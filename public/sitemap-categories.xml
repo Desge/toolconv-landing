@@ -2,92 +2,164 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://toolconv.com/en/categories/unit/</loc>
+    <loc>https://toolconv.com/categories/unit/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://toolconv.com/categories/unit/"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://toolconv.com/zh/categories/unit/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://toolconv.com/categories/unit/"/>
+    <lastmod>2026-07-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://toolconv.com/en/categories/image/</loc>
+    <loc>https://toolconv.com/categories/image/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://toolconv.com/categories/image/"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://toolconv.com/zh/categories/image/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://toolconv.com/categories/image/"/>
+    <lastmod>2026-07-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://toolconv.com/en/categories/pdf/</loc>
+    <loc>https://toolconv.com/categories/pdf/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://toolconv.com/categories/pdf/"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://toolconv.com/zh/categories/pdf/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://toolconv.com/categories/pdf/"/>
+    <lastmod>2026-07-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://toolconv.com/en/categories/audio/</loc>
+    <loc>https://toolconv.com/categories/audio/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://toolconv.com/categories/audio/"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://toolconv.com/zh/categories/audio/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://toolconv.com/categories/audio/"/>
+    <lastmod>2026-07-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://toolconv.com/en/categories/calc/</loc>
+    <loc>https://toolconv.com/categories/calc/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://toolconv.com/categories/calc/"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://toolconv.com/zh/categories/calc/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://toolconv.com/categories/calc/"/>
+    <lastmod>2026-07-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://toolconv.com/en/categories/data/</loc>
+    <loc>https://toolconv.com/categories/data/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://toolconv.com/categories/data/"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://toolconv.com/zh/categories/data/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://toolconv.com/categories/data/"/>
+    <lastmod>2026-07-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://toolconv.com/en/categories/qr/</loc>
+    <loc>https://toolconv.com/categories/qr/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://toolconv.com/categories/qr/"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://toolconv.com/zh/categories/qr/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://toolconv.com/categories/qr/"/>
+    <lastmod>2026-07-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://toolconv.com/en/categories/video/</loc>
+    <loc>https://toolconv.com/categories/video/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://toolconv.com/categories/video/"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://toolconv.com/zh/categories/video/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://toolconv.com/categories/video/"/>
+    <lastmod>2026-07-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://toolconv.com/en/categories/web/</loc>
+    <loc>https://toolconv.com/categories/web/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://toolconv.com/categories/web/"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://toolconv.com/zh/categories/web/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://toolconv.com/categories/web/"/>
+    <lastmod>2026-07-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://toolconv.com/zh/categories/unit/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://toolconv.com/categories/unit/"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://toolconv.com/zh/categories/unit/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://toolconv.com/categories/unit/"/>
+    <lastmod>2026-07-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://toolconv.com/zh/categories/image/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://toolconv.com/categories/image/"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://toolconv.com/zh/categories/image/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://toolconv.com/categories/image/"/>
+    <lastmod>2026-07-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://toolconv.com/zh/categories/pdf/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://toolconv.com/categories/pdf/"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://toolconv.com/zh/categories/pdf/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://toolconv.com/categories/pdf/"/>
+    <lastmod>2026-07-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://toolconv.com/zh/categories/audio/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://toolconv.com/categories/audio/"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://toolconv.com/zh/categories/audio/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://toolconv.com/categories/audio/"/>
+    <lastmod>2026-07-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://toolconv.com/zh/categories/calc/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://toolconv.com/categories/calc/"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://toolconv.com/zh/categories/calc/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://toolconv.com/categories/calc/"/>
+    <lastmod>2026-07-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://toolconv.com/zh/categories/data/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://toolconv.com/categories/data/"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://toolconv.com/zh/categories/data/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://toolconv.com/categories/data/"/>
+    <lastmod>2026-07-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://toolconv.com/zh/categories/qr/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://toolconv.com/categories/qr/"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://toolconv.com/zh/categories/qr/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://toolconv.com/categories/qr/"/>
+    <lastmod>2026-07-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://toolconv.com/zh/categories/video/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://toolconv.com/categories/video/"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://toolconv.com/zh/categories/video/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://toolconv.com/categories/video/"/>
+    <lastmod>2026-07-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://toolconv.com/zh/categories/web/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://toolconv.com/categories/web/"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://toolconv.com/zh/categories/web/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://toolconv.com/categories/web/"/>
+    <lastmod>2026-07-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
