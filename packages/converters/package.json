@@ -1,0 +1,53 @@
+{
+  "name": "@toolconv/converters",
+  "version": "0.1.0",
+  "description": "Zero-dependency, client-side data converters for JSON, CSV, YAML, XML, SQL, regex, and timestamps. Extracted from toolconv.com.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "test": "tsx src/__tests__/converters.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "json",
+    "csv",
+    "yaml",
+    "xml",
+    "converter",
+    "browser",
+    "zero-dependency",
+    "client-side",
+    "format",
+    "sql",
+    "regex",
+    "timestamp"
+  ],
+  "license": "MIT",
+  "author": "toolconv",
+  "homepage": "https://toolconv.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/toolconv/converters.git"
+  },
+  "bugs": {
+    "url": "https://github.com/toolconv/converters/issues"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.0",
+    "typescript": "^5.4.0"
+  }
+}
