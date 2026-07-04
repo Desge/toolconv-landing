@@ -17,7 +17,8 @@
     "monitor:postlaunch": "npx tsx scripts/monitor-postlaunch.ts",
     "monitor:geo-seo": "npx tsx scripts/monitor-geo-seo.ts",
     "search-console:submit": "npx tsx scripts/search-console-submit.ts",
-    "search-console:audit": "npx tsx scripts/search-console-audit.ts"
+    "search-console:audit": "npx tsx scripts/search-console-audit.ts",
+    "postinstall": "node -e \"const fs=require('fs');const s='node_modules/pdfjs-dist/build/pdf.worker.min.mjs',d='public/pdf.worker.min.mjs';if(fs.existsSync(s)){fs.copyFileSync(s,d);console.log('synced '+d)}else{console.log('skip sync: '+s+' not found')}\""
   },
   "dependencies": {
     "@pdfsmaller/pdf-decrypt": "^1.0.1",

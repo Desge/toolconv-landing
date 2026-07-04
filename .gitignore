@@ -11,3 +11,8 @@ design-proposal.html
 # graphify 知识图谱产物（AST 提取生成，可随时重建）
 graphify-out
 tsconfig.tsbuildinfo
+
+# Cloudflare 本地 dev 残留（已回退到 Vercel，保留忽略以防误提交；可手动删除）
+.open-next
+.wrangler
+.dev.vars*
