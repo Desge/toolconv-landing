@@ -6,37 +6,20 @@ import type { ToolContent } from "./tool-content";
 export const UNIT_CONTENT: Record<string, ToolContent> = {
   "length-converter": {
     privacyMode: "local",
-    relatedSlugs: ["area-converter", "volume-converter", "speed-converter", "weight-converter", "data-storage-converter"],
+    relatedSlugs: ["area-converter", "volume-converter", "weight-converter"],
+    description: { en: "Convert a single length between meters, kilometers, centimeters, millimeters, inches, feet, yards, and miles.", zh: "在米、千米、厘米、毫米、英寸、英尺、码和英里之间换算单个长度数值。" },
     intro: {
-      en: "ToolConv's length converter handles metric, imperial, and US survey units — from nanometers and ångströms up to miles, nautical miles, and astronomical units — using exact conversion factors evaluated locally in your browser. There is no server call: the factor table is bundled into the page, so you can convert 3.28084 ft/m or 0.9144 m/yd offline without leaking what you're measuring.\n\nThe metric system is built on powers of ten with the metre as the base, while the imperial system inherited non-decimal ratios (12 inches per foot, 3 feet per yard, 1760 yards per mile). Because the international yard was redefined as exactly 0.9144 metre in 1959, every metric↔imperial length conversion is now an exact rational number rather than a physical approximation — which is why 1 inch is exactly 25.4 mm, not 'about 25.4'.",
-      zh: "ToolConv 长度换算器覆盖公制、英制与美国测绘单位——从纳米、埃（Å）到英里、海里乃至天文单位（AU），所有换算因子都内置在页面里，由浏览器本地纯函数计算，断网也能用，你的输入不会离开设备。\n\n公制以米为基准、按十进制展开；英制则继承了非十进制的比例（1 英尺=12 英寸，1 码=3 英尺，1 英里=1760 码）。1959 年国际码被精确定义为 0.9144 米后，所有公制与英制之间的长度换算都成了精确的有理数——所以 1 英寸恰好等于 25.4 毫米，而不是“约 25.4”。",
+      en: "Length Converter converts the input to meters first, then divides by the number of meters in one target unit. For example, one inch is exactly 2.54 cm, so a 72-inch shelf is 182.88 cm wide. The main result updates as you edit, and the table lists equivalents in the other supported units.",
+      zh: "长度换算先把输入值换成米，再除以每个目标单位对应的米数。例如一英寸等于 2.54 厘米，所以 72 英寸宽的架子等于 182.88 厘米。修改输入时主结果会实时更新，下方表格会列出其他支持单位的对应值。",
     },
     howToSteps: [
-      { en: "Type or paste the numeric value you want to convert.", zh: "输入或粘贴需要换算的数值。" },
-      { en: "Select the source unit (e.g. metres, feet, miles).", zh: "选择原始单位（如米、英尺、英里）。" },
-      { en: "Pick one or more target units — the result updates live.", zh: "选择一个或多个目标单位，结果实时更新。" },
-      { en: "Use the precision control to switch between 2 and 9 decimal places.", zh: "用精度控件在 2 到 9 位小数间切换。" },
-      { en: "Copy any result cell with one click to paste into your document.", zh: "点击任意结果格一键复制，粘到文档里使用。" },
-    ],
-    useCases: [
-      { en: "Converting building plans drawn in feet/inches to millimetres for a metric CNC machine.", zh: "把以英尺/英寸绘制的建筑图换算成毫米，供公制 CNC 机床加工。" },
-      { en: "Translating running race distances — 5K, 10K, marathon — into miles for a US audience.", zh: "把 5 公里、10 公里、马拉松等跑步距离换算成英里，面向美国读者展示。" },
-      { en: "Checking whether a 55-inch TV actually fits a 1250 mm media unit.", zh: "核对 55 英寸电视是否能放进 1250 毫米宽的电视柜。" },
-      { en: "Converting nautical-mile trip distances to kilometres for a land-side itinerary.", zh: "把海里航程换算成公里，衔接陆路行程。" },
-    ],
-    features: [
-      { en: "Exact rational factors — 1 in = 25.4 mm exactly, no rounding drift.", zh: "精确有理因子——1 英寸恰好等于 25.4 毫米，无舍入累积误差。" },
-      { en: "28 units from ångströms to astronomical units, including US survey feet.", zh: "覆盖从埃到天文单位共 28 种单位，含美国测绘英尺。" },
-      { en: "Adjustable precision (2–9 decimals) for engineering and lay use cases.", zh: "精度可调（2–9 位小数），兼顾工程与日常用途。" },
-      { en: "Pure client-side evaluation; works fully offline after first load.", zh: "纯客户端求值，首次加载后可完全离线使用。" },
+      { en: "Enter a single number in Value. For a decimal, use a period, such as 1.5.", zh: "在「输入数值」中填写一个数。小数请使用小数点，例如 1.5。" },
+      { en: "Choose the source unit under From and the desired unit under To. For the shelf example, enter 72, choose Inch, then choose Centimeter.", zh: "在「从」选择原单位，在「到」选择目标单位。以架子为例，输入 72，再选择英寸和厘米。" },
+      { en: "Check the result and its unit. Swap reverses the selected units and recalculates from the same input number.", zh: "核对结果及单位。「交换」会调换所选单位，并用同一个输入数值重新计算。" },
     ],
     faq: [
-      { q: { en: "Is 1 inch exactly 25.4 mm?", zh: "1 英寸正好是 25.4 毫米吗？" }, a: { en: "Yes. Since the 1959 international yard and pound agreement defined 1 yard as exactly 0.9144 m, one inch (1/36 of a yard) is exactly 25.4 mm — not an approximation.", zh: "是的。自 1959 年国际码与磅协议把 1 码精确定义为 0.9144 米后，1 英寸（1/36 码）恰好等于 25.4 毫米，不是近似值。" } },
-      { q: { en: "What's the difference between a US survey foot and an international foot?", zh: "美国测绘英尺与国际英尺有何区别？" }, a: { en: "The international foot is exactly 0.3048 m. The US survey foot is defined as 1200/3937 m ≈ 0.3048006 m, a difference of about 2 ppm — relevant only for large-scale geodetic surveys, not everyday measurements.", zh: "国际英尺精确为 0.3048 米；美国测绘英尺定义为 1200/3937 米，约 0.3048006 米，两者相差约百万分之二（2 ppm），仅在大尺度大地测量中有意义，日常量测可忽略。" } },
-      { q: { en: "Why is a nautical mile 1852 m?", zh: "为什么海里是 1852 米？" }, a: { en: "One nautical mile equals one minute of latitude along a meridian, standardized in 1929 as exactly 1852 m. It makes navigation charts line up with angular coordinates (1° latitude ≈ 60 nautical miles).", zh: "1 海里对应经线上 1 角分的弧长，1929 年被标准化为精确的 1852 米，使航海图与角度坐标对齐——纬度每差 1°约等于 60 海里。" } },
-      { q: { en: "How many feet are in a mile?", zh: "1 英里等于多少英尺？" }, a: { en: "1 statute mile = 1760 yards = 5280 feet exactly. A nautical mile is different and equals 6076.12 feet.", zh: "1 法定英里=1760 码=精确 5280 英尺；海里不同，约等于 6076.12 英尺。" } },
-      { q: { en: "Are my conversions sent to a server?", zh: "换算结果会上传服务器吗？" }, a: { en: "No. The conversion factor table and the arithmetic both live in the page's JavaScript, so the numbers you enter never leave your browser.", zh: "不会。换算因子表与计算都在页面 JavaScript 中完成，你输入的数值不会离开浏览器。" } },
-      { q: { en: "Why do my metric results show floating-point noise like 2.5400000001?", zh: "为什么公制结果会出现 2.5400000001 这类浮点噪声？" }, a: { en: "JavaScript uses IEEE-754 double precision, so some decimal fractions can't be stored exactly. The precision control rounds the displayed result; the underlying value is correct to about 15 significant figures.", zh: "JavaScript 采用 IEEE-754 双精度浮点，部分十进制小数无法精确存储。精度控件会对显示值取整，底层结果仍保留约 15 位有效数字的准确性。" } },
+      { q: { en: "How can I enter 5 ft 6 in?", zh: "如何输入 5 英尺 6 英寸？" }, a: { en: "Combine the parts in one unit first. Five feet are 60 inches, so enter 66 inches to get 167.64 cm.", zh: "先把各部分合成同一单位。5 英尺等于 60 英寸，因此可以输入 66 英寸，得出 167.64 厘米。" } },
+      { q: { en: "How are small or large results displayed?", zh: "很小或很大的数值会怎样显示？" }, a: { en: "The display rounds ordinary values to at most eight decimal places and uses scientific notation for very small or very large values.", zh: "普通数值最多显示八位小数。数值很小或很大时，界面会用科学记数法表示。" } },
     ],
   },
 

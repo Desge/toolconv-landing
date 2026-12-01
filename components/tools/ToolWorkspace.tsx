@@ -82,22 +82,14 @@ export default function ToolWorkspace({ tool, locale }: { tool: ToolIndexMeta; l
 
   return (
     <div id="tool-workspace" className="mt-5 rounded border border-dashed border-teal-300 bg-teal-50/60 p-5 md:p-6">
-      <h2 className="text-xl font-black text-slate-950">
-        {isZh ? "主站工具工作区" : "Main-site tool workspace"}
-      </h2>
-      <p className="mt-2 text-sm leading-6 text-slate-700">
-        {isZh
-          ? "这个位置将承载从子站迁入的实际工具组件。当前重构已把工具页 URL、导航入口和 SEO 结构切到主站路径，后续迭代会按分类逐个接入真实功能。"
-          : "This area is reserved for the real tool component migrated from the former subdomain. The URL, navigation entry, and SEO structure now live on the main site; upcoming iterations will wire the actual tools in category batches."}
-      </p>
-      <div className="mt-4 flex flex-wrap gap-3">
+      <div className="flex flex-wrap gap-3">
         <a
           href={getLegacyToolUrl(tool, locale)}
           target="_blank"
           rel="noopener noreferrer"
           className="rounded bg-teal-700 px-4 py-2 text-sm font-bold text-white hover:bg-teal-800"
         >
-          {isZh ? "打开旧版工具" : "Open legacy tool"}
+          {isZh ? `前往 ${tool.subdomain}.toolconv.com 使用` : `Open tool on ${tool.subdomain}.toolconv.com`}
         </a>
         <Link
           href={localizedPath(locale, `/categories/${tool.category}/`)}

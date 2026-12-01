@@ -21,8 +21,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return {
     title: isZh ? "toolconv - 免费在线工具和计算器" : "toolconv - Free Online Tools & Calculators",
     description: isZh
-      ? "免费在线工具目录：图片、PDF、音频、视频、数据格式化、二维码、单位换算和计算器。"
-      : "Free online tools directory for images, PDF, audio, video, data formatting, QR, unit conversion, and calculators.",
+      ? "合并 PDF、压缩照片、将 CSV 转成 JSON，或核对计算和单位换算结果。文件工具在浏览器内处理文件。"
+      : "Merge PDFs, compress photos, convert CSV to JSON, and check calculations or measurements. File tools process your files locally in the browser.",
     alternates: {
       canonical: absoluteLocalizedUrl(locale),
       languages: localizedAlternates(),

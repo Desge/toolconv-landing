@@ -16,6 +16,21 @@ test("converts CSV to JSON with type inference", () => {
   ]);
 });
 
+test("CSV 工具示例保留前导零并遵循类型推断设置", () => {
+  const csv = "id,qty\n007,10\n123,20";
+  const text = processDataTool("csv-to-json", csv, { inferTypes: false });
+  assert.deepEqual(JSON.parse(text.output), [{ id: "007", qty: "10" }, { id: "123", qty: "20" }]);
+
+  const inferred = processDataTool("csv-to-json", csv, { inferTypes: true });
+  assert.deepEqual(JSON.parse(inferred.output), [{ id: "007", qty: 10 }, { id: 123, qty: 20 }]);
+});
+
+test("JSON 工具示例在去掉尾随逗号后保留字符串编号", () => {
+  assert.throws(() => processDataTool("json-formatter-validator", '{"sku":"007",}'), DataProcessingError);
+  const result = processDataTool("json-formatter-validator", '{"sku":"007"}', { minify: true });
+  assert.equal(result.output, '{"sku":"007"}');
+});
+
 test("recognizes migrated data text tools", () => {
   assert.equal(isMigratedDataTool("json-diff"), true);
   assert.equal(isMigratedDataTool("json-to-xml"), true);

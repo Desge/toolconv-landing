@@ -39,6 +39,12 @@ test("converts common linear units with stable factors", () => {
   approx(convertUnit(cfg("energy-converter"), 1, "kwh", "j"), 3600000);
 });
 
+test("长度换算的英寸示例与界面结果一致", () => {
+  const config = cfg("length-converter");
+  approx(convertUnit(config, 72, "in", "cm"), 182.88);
+  approx(convertUnit(config, 66, "in", "cm"), 167.64);
+});
+
 test("converts temperature units without using linear factors", () => {
   approx(convertUnit(cfg("temperature-converter"), 0, "celsius", "fahrenheit"), 32);
   approx(convertUnit(cfg("temperature-converter"), 32, "fahrenheit", "celsius"), 0);

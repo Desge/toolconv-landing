@@ -19,6 +19,33 @@ const quickToolSlugs = [
   "video-compress",
 ];
 
+const taskExamples = [
+  {
+    slug: "image-compress",
+    title: { en: "Fit a photo into an upload limit", zh: "把照片压到表单要求的大小" },
+    detail: {
+      en: "If a form accepts JPGs up to 500 KB, try a width of 1,200 pixels and 80% quality. Check the output size and make sure small details are still readable.",
+      zh: "如果表单要求 JPG 小于 500 KB，可以先试用 1,200 像素宽和 80% 画质。查看导出文件大小，再确认细节仍然清晰。",
+    },
+  },
+  {
+    slug: "merge-pdf",
+    title: { en: "Put a cover sheet and attachments in order", zh: "把封面和附件按顺序合成一个 PDF" },
+    detail: {
+      en: "Add the cover sheet and supporting PDFs, move the cover to the top, then merge. Open the downloaded file to check where each attachment starts.",
+      zh: "添加封面和各份 PDF 附件，把封面移到列表顶部再合并。打开下载的文件，检查每份附件从哪一页开始。",
+    },
+  },
+  {
+    slug: "csv-to-json",
+    title: { en: "Turn a spreadsheet export into JSON", zh: "把表格导出的 CSV 转成 JSON" },
+    detail: {
+      en: "Paste the CSV and use the first row as field names. To keep IDs like 007 and 123 consistently as text, turn off Infer numbers and booleans.",
+      zh: "粘贴 CSV，把第一行用作字段名。要把 007 和 123 这类编号统一保留为文本，请关闭「推断数字/布尔类型」。",
+    },
+  },
+];
+
 export default function HomePageContent({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
   const featuredTools = ALL_TOOLS.filter((tool) => isFeaturedTool(tool.slug)).slice(0, 16);
@@ -35,16 +62,13 @@ export default function HomePageContent({ locale }: { locale: Locale }) {
       <section className="border-b border-slate-200 pb-6">
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-end">
           <div>
-            <p className="text-sm font-bold uppercase tracking-wide text-teal-700">
-              {isZh ? "免费在线工具目录" : "Free online tools directory"}
-            </p>
-            <h1 className="mt-2 text-3xl font-black tracking-tight text-slate-950 md:text-4xl">
-              {isZh ? "快速找到并使用常见在线工具" : "Find and use common online tools fast"}
+            <h1 className="text-3xl font-black tracking-tight text-slate-950 md:text-4xl">
+              {isZh ? "日常文件、数据和计算工具" : "Tools for everyday files, data, and calculations"}
             </h1>
             <p className="mt-3 max-w-3xl text-base leading-7 text-slate-600">
               {isZh
-                ? "图片、PDF、音频、视频、数据格式化、二维码、单位换算和计算器，按分类集中到 toolconv 主站。"
-                : "Image, PDF, audio, video, data formatting, QR, unit conversion, and calculators are organized inside the main toolconv site."}
+                ? "合并 PDF、压缩照片、转换表格数据，或用计算器和单位换算工具核对数值。文件工具在浏览器内读取和处理文件，无需上传。"
+                : "Combine PDFs, shrink a photo, convert a spreadsheet export, or check a calculation or measurement. File tools read and process files in your browser without uploading them."}
             </p>
           </div>
           <div className="lg:pb-1">
@@ -68,6 +92,22 @@ export default function HomePageContent({ locale }: { locale: Locale }) {
           >
             {isZh ? "全部工具" : "All tools"}
           </Link>
+        </div>
+      </section>
+
+      <section className="border-b border-slate-200 py-6">
+        <h2 className="text-xl font-black tracking-tight text-slate-950">{isZh ? "按任务选工具" : "Choose a tool for your task"}</h2>
+        <div className="mt-4 grid gap-3 md:grid-cols-3">
+          {taskExamples.map(({ slug, title, detail }) => (
+            <div key={slug} className="rounded border border-slate-200 bg-white p-4">
+              <h3 className="font-bold text-slate-950">
+                <Link href={localizedPath(locale, toolRoutePath(slug))} className="text-teal-700 underline underline-offset-2 hover:text-teal-900">
+                  {title[locale]}
+                </Link>
+              </h3>
+              <p className="mt-2 text-sm leading-6 text-slate-600">{detail[locale]}</p>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -123,14 +163,9 @@ export default function HomePageContent({ locale }: { locale: Locale }) {
 
       <section className="border-t border-slate-200 py-8">
         <div className="mb-4 flex items-end justify-between gap-4">
-          <div>
-            <h2 className="text-2xl font-black tracking-tight text-slate-950">
-              {isZh ? "常用工具" : "Popular tools"}
-            </h2>
-            <p className="mt-1 text-sm text-slate-600">
-              {isZh ? "高频入口优先展示，减少查找路径。" : "Frequently used entries are kept near the top."}
-            </p>
-          </div>
+          <h2 className="text-2xl font-black tracking-tight text-slate-950">
+            {isZh ? "精选工具" : "Featured tools"}
+          </h2>
           <Link href={localizedPath(locale, "/tools/")} className="hidden text-sm font-bold text-teal-700 hover:text-teal-800 md:block">
             {isZh ? "全部工具" : "All tools"}
           </Link>
@@ -146,10 +181,10 @@ export default function HomePageContent({ locale }: { locale: Locale }) {
         <div className="grid gap-4 lg:grid-cols-[1fr_2fr]">
           <div>
             <h2 className="text-xl font-black text-slate-950">
-              {isZh ? "专项入口" : "Specialized entries"}
+              {isZh ? "澳大利亚税务工具" : "Australian tax tools"}
             </h2>
             <p className="mt-2 text-sm leading-6 text-slate-600">
-              {isZh ? "区域性或季节性工具放在下方，不抢占核心分类入口。" : "Regional and seasonal tools stay lower on the page so the core tool directory remains dominant."}
+              {isZh ? "为澳大利亚报税整理材料，或估算工作采购和居家办公的抵扣。" : "Prepare documents for an Australian tax return or estimate deductions for work purchases and working from home."}
             </p>
           </div>
           <div className="grid gap-3 md:grid-cols-3">

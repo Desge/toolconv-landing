@@ -4,7 +4,11 @@ import { localizedPath } from "@/lib/locale";
 
 type StaticPageKey = "about" | "privacy" | "terms" | "contact";
 
-type Section = { heading: { en: string; zh: string }; body: { en: string; zh: string } };
+type Section = {
+  heading: { en: string; zh: string };
+  body: { en: string; zh: string };
+  link?: { href: string; label: { en: string; zh: string } };
+};
 
 type PageCopy = {
   title: { en: string; zh: string };
@@ -16,23 +20,33 @@ const PAGE_COPY: Record<StaticPageKey, PageCopy> = {
   about: {
     title: { en: "About toolconv", zh: "关于 toolconv" },
     intro: {
-      en: "toolconv organizes practical browser-based utilities for everyday file, data, media, calculation, and conversion tasks. Everything runs in your browser wherever possible, so your files stay on your device.",
-      zh: "toolconv 将日常文件、数据、媒体、计算和换算任务所需的浏览器端工具集中到一个主站。所有工具尽可能在浏览器本地完成处理，文件始终留在你的设备上。",
+      en: "toolconv provides free tools for jobs like putting PDF pages in order, preparing an image for a form, and turning a spreadsheet export into structured data. You can open a tool and start working without creating an account.",
+      zh: "toolconv 提供免费工具，可用于整理 PDF 页序、为表单准备图片，或把电子表格导出的文件转换成结构化数据。打开工具即可开始，无需注册。",
     },
     sections: [
       {
-        heading: { en: "What we build", zh: "我们做什么" },
+        heading: { en: "Where your input is processed", zh: "输入数据在哪里处理" },
         body: {
-          en: "PDF editing, image tools, audio and video processing, data conversion, QR and barcode tools, unit converters, calculators, and web/SEO utilities — plus Australian tax calculators for EOFY and work-from-home deductions.",
-          zh: "PDF 编辑、图片工具、音视频处理、数据转换、二维码与条码工具、单位换算、计算器以及网页/SEO 实用工具，此外还有针对澳洲 EOFY 和居家办公抵扣的税务计算器。",
+          en: "When you select a PDF, image, or media file, your browser reads it from your device and prepares the download locally. Text formatters and calculators also process inputs in your browser. Public website diagnostics, such as the HTTP headers and DNS checkers, send the address or domain you enter to a remote service to perform the lookup.",
+          zh: "选择 PDF、图片或音视频文件后，浏览器会从你的设备读取文件并在本地生成下载结果。文本格式化和计算工具也在浏览器内处理输入。检查 HTTP 响应头、DNS 记录等公开网站信息时，工具会把你填写的网址或域名发送给远程服务进行查询。",
         },
+        link: { href: "/privacy/", label: { en: "Read the privacy policy", zh: "查看隐私政策" } },
       },
       {
-        heading: { en: "How we work", zh: "我们的原则" },
+        heading: { en: "What to check before using a result", zh: "使用结果前应检查什么" },
         body: {
-          en: "Tools are free, require no sign-up, and process input locally in the browser. A small number of website diagnostic tools make explicit remote requests to public URLs and clearly disclose that scope in the tool UI.",
-          zh: "工具免费、无需注册，并在浏览器本地处理输入。少量网页诊断工具会对公开 URL 发起远程请求，并在界面中明确说明请求范围。",
+          en: "Keep your original when converting a file. For example, PDF to Word extracts selectable text and creates an editable document. Tables, images, and the original layout do not carry over. For calculators, check the input units and the assumptions shown on the page before you use the result elsewhere.",
+          zh: "转换文件时请保留原件。例如，PDF 转 Word 会提取可选中的文字，生成可编辑文档。原有表格、图片和版式不会保留。使用计算器时，请先核对输入单位和页面上的计算假设，再引用结果。",
         },
+        link: { href: "/convert/pdf-to-word/", label: { en: "See the PDF to Word guide", zh: "查看 PDF 转 Word 指南" } },
+      },
+      {
+        heading: { en: "Help us reproduce a problem", zh: "帮助我们复现问题" },
+        body: {
+          en: "If a tool gives an unexpected result, share the page link, your browser, and the settings you used. A small sample with invented data helps us check the issue without seeing your original files.",
+          zh: "如果工具结果与预期不符，请提供页面链接、浏览器和使用的设置。用虚构数据制作一份小样例，就能帮助我们排查问题，同时避免公开原始文件。",
+        },
+        link: { href: "/contact/", label: { en: "Report a problem", zh: "反馈问题" } },
       },
     ],
   },
@@ -169,15 +183,19 @@ const PAGE_COPY: Record<StaticPageKey, PageCopy> = {
   contact: {
     title: { en: "Contact Us", zh: "联系我们" },
     intro: {
-      en: "Get in touch with the toolconv team for feedback, bug reports, partnership ideas, or tool suggestions.",
-      zh: "你可以联系 toolconv 团队反馈问题、报告 bug、提出合作想法或建议新增工具。",
+      en: "Use the toolconv issue tracker on GitHub for reproducible problems and tool suggestions.",
+      zh: "你可以通过 toolconv 的 GitHub 问题追踪页面报告可复现的问题或提出工具建议。",
     },
     sections: [
       {
         heading: { en: "Feedback and bug reports", zh: "反馈与 bug 报告" },
         body: {
-          en: "If a tool does not behave as expected, tell us the tool name, the input you used, and the result you expected. This helps us reproduce and fix issues quickly.",
-          zh: "如果工具未按预期工作，请告知工具名称、你使用的输入以及期望的结果，这能帮助我们快速复现并修复问题。",
+          en: "Include the page link, browser, steps, and the result you expected. GitHub issues are public. Use a small example with invented data and leave out private files, addresses, and credentials.",
+          zh: "请附上页面链接、浏览器、操作步骤和预期结果。GitHub 问题是公开的，请使用虚构数据制作小样例，避免附上私密文件、地址和凭据。",
+        },
+        link: {
+          href: "https://github.com/Desge/toolconv-landing/issues",
+          label: { en: "Open the issue tracker on GitHub", zh: "打开 GitHub 问题追踪页面" },
         },
       },
       {
@@ -193,6 +211,10 @@ const PAGE_COPY: Record<StaticPageKey, PageCopy> = {
 
 export function getStaticPageTitle(page: StaticPageKey, locale: Locale) {
   return PAGE_COPY[page].title[locale];
+}
+
+export function getStaticPageDescription(page: StaticPageKey, locale: Locale) {
+  return PAGE_COPY[page].intro[locale];
 }
 
 export default function StaticPageContent({ page, locale }: { page: StaticPageKey; locale: Locale }) {
@@ -215,6 +237,14 @@ export default function StaticPageContent({ page, locale }: { page: StaticPageKe
               <div key={section.heading[locale]}>
                 <h2 className="text-lg font-black text-slate-950">{section.heading[locale]}</h2>
                 <p className="mt-2 text-base leading-7 text-slate-600">{section.body[locale]}</p>
+                {section.link && (
+                  <Link
+                    href={section.link.href.startsWith("/") ? localizedPath(locale, section.link.href) : section.link.href}
+                    className="mt-2 inline-block text-sm font-semibold text-teal-700 underline underline-offset-2 hover:text-teal-900"
+                  >
+                    {section.link.label[locale]}
+                  </Link>
+                )}
               </div>
             ))}
           </div>

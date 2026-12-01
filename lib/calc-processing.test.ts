@@ -7,6 +7,28 @@ test("calculates percentage of a value", () => {
   assert.equal(result.primary.value, "36");
 });
 
+test("工具说明示例使用输入的百分比和带符号的原值", () => {
+  const portion = calculateTool("percentage-calculator", { percent: "12.5", value: "240" }, "en");
+  assert.equal(portion.primary.value, "30");
+
+  const decline = calculateTool("percentage-change-calculator", { oldValue: "80", newValue: "60" }, "en");
+  assert.equal(decline.primary.value, "-25%");
+  assert.equal(decline.rows[0].value, "-20");
+
+  const negativeBaseline = calculateTool("percentage-change-calculator", { oldValue: "-50", newValue: "-25" }, "en");
+  assert.equal(negativeBaseline.primary.value, "-50%");
+  assert.equal(negativeBaseline.rows[0].value, "25");
+  assert.throws(() => calculateTool("percentage-change-calculator", { oldValue: "0", newValue: "1" }, "en"), CalcProcessingError);
+});
+
+test("平均值忽略空白字段且计入零值", () => {
+  const example = calculateTool("average-calculator", { value1: "12", value2: "18", value3: "30", value4: "", value5: "" }, "en");
+  assert.equal(example.primary.value, "20");
+  const includingZero = calculateTool("average-calculator", { value1: "12", value2: "18", value3: "30", value4: "0", value5: "" }, "en");
+  assert.equal(includingZero.primary.value, "15");
+  assert.equal(includingZero.rows[1].value, "4");
+});
+
 test("all registered calculators produce a default result", () => {
   for (const slug of Object.keys(CALC_TOOL_DEFINITIONS)) {
     assert.equal(isMigratedCalcTool(slug), true);

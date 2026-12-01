@@ -1,10 +1,11 @@
 // 前端冒烟测试脚本 —— 覆盖多页面渲染、控制台错误、关键交互
 const { chromium } = require('playwright');
+const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
 
-const BASE = 'http://localhost:3000';
-const SHOT_DIR = path.join(__dirname, 'smoke-shots');
+const BASE = process.env.VERIFY_BASE_URL || 'http://localhost:3000';
+const SHOT_DIR = process.env.SMOKE_SHOT_DIR || path.join(__dirname, 'smoke-shots');
 fs.mkdirSync(SHOT_DIR, { recursive: true });
 
 // 待测页面（含默认 locale 和无 locale 两种入口）
@@ -24,7 +25,7 @@ const PAGES = [
 const results = { pass: [], fail: [], warnings: [], shots: [] };
 
 (async () => {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({ headless: true, channel: process.env.SMOKE_BROWSER_CHANNEL });
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const page = await ctx.newPage();
 
@@ -94,25 +95,15 @@ const results = { pass: [], fail: [], warnings: [], shots: [] };
     results.fail.push({ item: '工具卡片检查', reason: e.message });
   }
 
-  // ---------- 4. 联系页表单校验 ----------
+  // ---------- 4. 联系页反馈入口 ----------
   try {
-    await page.goto(BASE + '/contact', { waitUntil: 'networkidle' });
-    const inputs = await page.locator('input,textarea').count();
-    if (inputs > 0) {
-      results.pass.push(`联系页表单: 检测到 ${inputs} 个输入字段`);
-      // 尝试提交空表单（触发原生校验）
-      const form = page.locator('form').first();
-      if (await form.count()) {
-        await form.evaluate(f => f.requestSubmit ? f.requestSubmit() : f.submit()).catch(() => {});
-        await page.waitForTimeout(800);
-        await page.screenshot({ path: path.join(SHOT_DIR, 'contact-form-submit.png') });
-        results.pass.push('联系页表单: 提交动作可触发（无运行时崩溃）');
-      }
-    } else {
-      results.warnings.push('联系页未检测到表单输入字段');
-    }
+    await page.goto(BASE + '/contact/');
+    const feedback = page.getByRole('link', { name: 'Open the issue tracker on GitHub' });
+    assert.ok(await feedback.isVisible());
+    assert.equal(await feedback.getAttribute('href'), 'https://github.com/Desge/toolconv-landing/issues');
+    results.pass.push('联系页提供可见的 GitHub 反馈入口');
   } catch (e) {
-    results.fail.push({ item: '联系页表单', reason: e.message });
+    results.fail.push({ item: '联系页反馈入口', reason: e.message });
   }
 
   // ---------- 5. QR 工具页（含工具组件）渲染 ----------
@@ -128,6 +119,37 @@ const results = { pass: [], fail: [], warnings: [], shots: [] };
     }
   } catch (e) {
     results.fail.push({ item: 'QR 工具页', reason: e.message });
+  }
+
+  // ---------- 6. 通过首页入口运行 CSV 转换示例 ----------
+  try {
+    await page.goto(BASE + '/');
+    await page.getByRole('link', { name: 'Turn a spreadsheet export into JSON' }).click();
+    await page.waitForURL('**/convert/csv-to-json/');
+    const workspace = page.locator('#tool-workspace');
+    await workspace.getByRole('textbox', { name: 'Input' }).fill('id,qty\n007,10\n123,20');
+    await workspace.getByRole('checkbox', { name: 'Infer numbers and booleans' }).check();
+    await workspace.getByRole('button', { name: 'Convert to JSON' }).click();
+    const output = workspace.locator('textarea[readonly]');
+    assert.deepEqual(JSON.parse(await output.inputValue()), [{ id: '007', qty: 10 }, { id: 123, qty: 20 }]);
+    results.pass.push('首页 CSV 示例入口和类型推断结果正确');
+  } catch (e) {
+    results.fail.push({ item: 'CSV 示例', reason: e.message });
+  }
+
+  // ---------- 7. 通过中文说明核对百分比结果 ----------
+  try {
+    await page.goto(BASE + '/zh/tools/percentage-calculator/');
+    await page.getByRole('link', { name: '查看使用步骤' }).click();
+    await page.waitForURL('**/#how-to-use');
+    const workspace = page.locator('#tool-workspace');
+    await workspace.getByRole('spinbutton', { name: '百分比' }).fill('12.5');
+    await workspace.getByRole('spinbutton', { name: '数值' }).fill('240');
+    await workspace.getByRole('button', { name: '计算', exact: true }).click();
+    await workspace.getByText('30', { exact: true }).waitFor();
+    results.pass.push('中文百分比说明可定位，12.5% × 240 的计算结果为 30');
+  } catch (e) {
+    results.fail.push({ item: '中文百分比示例', reason: e.message });
   }
 
   await browser.close();

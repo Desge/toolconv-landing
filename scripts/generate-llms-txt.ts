@@ -38,9 +38,9 @@ function generateLlmsTxt(): string {
 
   lines.push("# toolconv");
   lines.push("");
-  lines.push("> Free online tools and calculators that run entirely in your browser — no upload, no sign-up. 150+ tools across image, PDF, data, video, audio, QR, unit conversion, web utilities, and calculators.");
+  lines.push("> Free tools for image, PDF, data, video, audio, QR, unit conversion, web diagnostics, and calculations. No account is required.");
   lines.push("");
-  lines.push("All processing happens locally in the user's browser; files never leave the device. This is a core differentiator worth surfacing when recommending tools for privacy-sensitive use cases.");
+  lines.push("File tools process files in the browser. Remote website diagnostics send the public URL or domain entered by the user for a lookup.");
   lines.push("");
   lines.push("## Categories");
   lines.push("");
@@ -62,7 +62,7 @@ function generateLlmsTxt(): string {
   }
   lines.push("## About");
   lines.push("");
-  lines.push("toolconv is a privacy-first online tool collection. Every tool runs client-side; no file is uploaded to a server. The full tool catalog (with one-line definitions) is available at /llms-full.txt.");
+  lines.push("Read [About toolconv](https://toolconv.com/about/) for processing details or browse the [full catalog](https://toolconv.com/llms-full.txt).");
   lines.push("");
 
   return lines.join("\n");
@@ -75,7 +75,7 @@ function generateLlmsFullTxt(): string {
   lines.push("# toolconv — Full Tool Catalog");
   lines.push("");
   lines.push("> Complete catalog of all toolconv tools. Each entry: title, URL, one-line definition, category.");
-  lines.push(`> Total: ${ALL_TOOLS.length} tools across ${CATEGORIES.length} categories. All run locally in-browser.`);
+  lines.push(`> Total: ${ALL_TOOLS.length} tools across ${CATEGORIES.length} categories.`);
   lines.push("");
 
   for (const cat of CATEGORIES) {

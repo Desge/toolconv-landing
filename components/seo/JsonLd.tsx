@@ -88,30 +88,20 @@ export function howToSchema(
   name: string,
   description: string,
   url: string,
-  // 可选工具专属步骤：传入时替代下方通用 3 步（喂给 HowTo 富媒体）
-  steps?: { name: string; text: string }[],
+  steps: { name: string; text: string }[],
 ) {
-  const stepList =
-    steps && steps.length > 0
-      ? steps.map((s, i) => ({
-          "@type": "HowToStep",
-          name: s.name,
-          text: s.text,
-          ...(i === 0 && { url }),
-        }))
-      : [
-          { "@type": "HowToStep", name: "Open the tool", text: "Open the ToolConv page for this tool.", url },
-          { "@type": "HowToStep", name: "Enter input", text: "Add the source value, file, or settings required by the tool." },
-          { "@type": "HowToStep", name: "Run and save", text: "Run the tool, review the result, then copy or download the output when available." },
-        ];
   return {
     "@context": "https://schema.org",
     "@type": "HowTo",
     name,
     description,
-    totalTime: "PT1M",
     tool: [{ "@type": "HowToTool", name: "ToolConv" }],
-    step: stepList,
+    step: steps.map((step, index) => ({
+      "@type": "HowToStep",
+      name: step.name,
+      text: step.text,
+      ...(index === 0 && { url }),
+    })),
   };
 }
 

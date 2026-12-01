@@ -7,6 +7,7 @@
 
 // 可合并进 ToolIndexMeta 的内容字段子集
 export interface ToolContent {
+  description?: { en: string; zh: string };
   inputFormats?: string[];
   outputFormats?: string[];
   maxFileSize?: string;
@@ -29,6 +30,7 @@ import { IMAGE_CONTENT } from "./tool-content.image";
 import { PDF_CONTENT } from "./tool-content.pdf";
 import { DATA_VIDEO_CONTENT } from "./tool-content.data-video";
 import { CONVERT_CONTENT } from "./tool-content.convert";
+import { ARITHMETIC_CONTENT } from "./tool-content.arithmetic";
 import { CALC_CONTENT } from "./tool-content.calc";
 import { AUDIO_CONTENT } from "./tool-content.audio";
 import { QR_CONTENT } from "./tool-content.qr";
@@ -41,6 +43,7 @@ export const TOOL_CONTENT: Record<string, ToolContent> = {
   ...PDF_CONTENT,
   ...DATA_VIDEO_CONTENT,
   ...CONVERT_CONTENT,
+  ...ARITHMETIC_CONTENT,
   ...CALC_CONTENT,
   ...AUDIO_CONTENT,
   ...QR_CONTENT,

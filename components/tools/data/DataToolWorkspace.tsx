@@ -115,9 +115,6 @@ export default function DataToolWorkspace({ toolSlug, locale }: { toolSlug: Data
     <section id="tool-workspace" className="mt-5 rounded border border-teal-200 bg-white p-5 shadow-sm md:p-6">
       <div className="flex flex-col gap-2 border-b border-slate-200 pb-4 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="text-sm font-bold uppercase tracking-wide text-teal-700">
-            {isZh ? "已迁入主站" : "Migrated to main site"}
-          </p>
           <h2 className="mt-1 text-2xl font-black tracking-tight text-slate-950">{title}</h2>
           <p className="mt-2 text-sm leading-6 text-slate-600">
             {isZh ? "数据在浏览器本地转换，不会上传到服务器。" : "Data is converted locally in your browser without server upload."}

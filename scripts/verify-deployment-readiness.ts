@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { CATEGORIES } from "../data/categories";
-import { ALL_TOOLS } from "../data/tools-registry";
+import { ALL_TOOLS, toolRoutePath } from "../data/tools-registry";
+import { LOCALES, localizedPath } from "../lib/locale";
 
 const ROOT = path.resolve(__dirname, "..");
 const PRODUCTION_ORIGIN = (process.env.DEPLOY_READINESS_BASE_URL || "https://toolconv.com").replace(/\/+$/, "");
@@ -69,10 +70,9 @@ function expectedContentPaths() {
     "/zh/tools",
     ...CATEGORIES.map((category) => `/categories/${category.key}`),
     ...CATEGORIES.map((category) => `/zh/categories/${category.key}`),
-    ...ALL_TOOLS.map((tool) => `/tools/${tool.slug}`),
-    ...ALL_TOOLS.map((tool) => `/zh/tools/${tool.slug}`),
+    ...ALL_TOOLS.flatMap((tool) => LOCALES.map((locale) => localizedPath(locale, toolRoutePath(tool.slug)))),
   ]);
-  return [...paths].sort();
+  return [...paths].map(normalizePathname).sort();
 }
 
 function verifyLocalArtifacts(): CheckResult[] {
@@ -107,11 +107,12 @@ function verifyLocalArtifacts(): CheckResult[] {
 
   const staticPages = new Set(routes.staticRoutes.map((route) => route.page));
   const dynamicPages = new Set(routes.dynamicRoutes.map((route) => route.page));
-  const routeManifestOk = staticPages.has("/") && staticPages.has("/tools") && dynamicPages.has("/tools/[slug]") && dynamicPages.has("/[locale]/tools/[slug]");
+  const routeManifestOk = staticPages.has("/") && staticPages.has("/tools")
+    && ["/tools/[slug]", "/[locale]/tools/[slug]", "/convert/[slug]", "/[locale]/convert/[slug]"].every((page) => dynamicPages.has(page));
   results.push({
     name: "Next route manifest contains main routes",
     ok: routeManifestOk,
-    detail: routeManifestOk ? "root, tools index, English/locale tool routes are registered" : "main routes missing from routes-manifest.json",
+    detail: routeManifestOk ? "root, tools index, bilingual tool and conversion routes are registered" : "main routes missing from routes-manifest.json",
   });
 
   const hasEnRedirect = (routes.redirects || []).some((redirect) => redirect.source === "/en/:path*" && redirect.destination === "/:path*");
@@ -127,6 +128,7 @@ function verifyLocalArtifacts(): CheckResult[] {
 function livePaths() {
   return [
     "/",
+    "/about/",
     "/tools/",
     "/categories/image/",
     "/categories/pdf/",
@@ -136,9 +138,11 @@ function livePaths() {
     "/tools/audio-convert/",
     "/tools/video-convert/",
     "/tools/length-converter/",
+    toolRoutePath("csv-to-json"),
     "/zh/",
     "/zh/tools/",
     "/zh/tools/image-compress/",
+    localizedPath("zh", toolRoutePath("csv-to-json")),
     "/sitemap.xml",
     "/robots.txt",
   ];

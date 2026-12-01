@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { CATEGORIES } from "../data/categories";
 import { FEATURED_TOOL_SLUGS } from "../data/featured-tools";
-import { ALL_TOOLS, getToolBySlug } from "../data/tools-registry";
-import { absoluteLocalizedUrl, type Locale } from "../lib/locale";
+import { ALL_TOOLS, getToolBySlug, toolRoutePath } from "../data/tools-registry";
+import { absoluteLocalizedUrl, localizedPath, type Locale } from "../lib/locale";
 
 const ROOT = path.resolve(__dirname, "..");
 const BASE_URL = process.env.VERIFY_BASE_URL || "http://localhost:3000";
@@ -41,9 +41,10 @@ function verifyHead(html: string, canonical: string) {
 }
 
 async function verifyToolPage(slug: string, locale: Locale) {
-  const pathname = locale === "zh" ? `/zh/tools/${slug}/` : `/tools/${slug}/`;
+  const route = toolRoutePath(slug);
+  const pathname = localizedPath(locale, route);
   const html = await fetchText(pathname);
-  const canonical = absoluteLocalizedUrl(locale, `/tools/${slug}/`);
+  const canonical = absoluteLocalizedUrl(locale, route);
   verifyHead(html, canonical);
   const types = jsonLdTypes(html);
   assert(types.includes("BreadcrumbList"), `${pathname} missing BreadcrumbList JSON-LD.`);
@@ -76,7 +77,7 @@ function verifyStaticSeoFiles() {
   assert(tools.includes("<lastmod>"), "sitemap-tools.xml missing lastmod.");
   assert(tools.includes('hreflang="x-default"'), "sitemap-tools.xml missing x-default alternate.");
   for (const slug of sampleSlugs) {
-    assert(tools.includes(`<loc>https://toolconv.com/tools/${slug}/</loc>`), `Tool sitemap missing ${slug}.`);
+    assert(tools.includes(`<loc>${absoluteLocalizedUrl("en", toolRoutePath(slug))}</loc>`), `Tool sitemap missing ${slug}.`);
   }
 }
 

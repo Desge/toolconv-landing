@@ -1,0 +1,6 @@
+# 根站前端架构
+
+- 根站使用 Next.js App Router、React、TypeScript 与 Tailwind CSS。英语使用无前缀路径，简体中文使用 `/zh/`，通过 `lib/locale.ts` 生成本地化路径与 canonical。历史 `/en/` 路径永久重定向。
+- `data/tools-registry.ts` 是目录与路由的数据源。`components/tools/ToolWorkspace.tsx` 按工具标识加载已有工作区，计算和转换行为以对应的 `lib/` 模块为准。
+- `/tools/[slug]/` 与 `/convert/[slug]/` 复用 `components/pages/ToolDetailPageContent.tsx`。工具专属说明按类别维护在 `data/tool-content.*.ts`，使用现有的引言、步骤、场景、公式及 FAQ 字段。核对同一工具是否在多个内容文件中定义，`data/tool-content.ts` 后合并的条目优先。
+- 大多数文件和计算工具在浏览器运行。公开网页远程检查通过 `app/api/check/[slug]/route.ts` 发起，说明中须明确发送的目标地址与检查范围。

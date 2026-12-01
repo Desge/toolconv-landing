@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { CATEGORIES } from "../data/categories";
 import { FEATURED_TOOL_SLUGS } from "../data/featured-tools";
+import { toolRoutePath } from "../data/tools-registry";
 
 const ROOT = path.resolve(__dirname, "..");
 const BASE_URL = process.env.VERIFY_BASE_URL || "http://localhost:3000";
@@ -75,7 +76,7 @@ async function verifySampleInternalLinks() {
     "/tools/",
     "/zh/tools/",
     ...CATEGORIES.slice(0, 4).map((category) => `/categories/${category.key}/`),
-    ...FEATURED_TOOL_SLUGS.slice(0, 12).map((slug) => `/tools/${slug}/`),
+    ...FEATURED_TOOL_SLUGS.slice(0, 12).map(toolRoutePath),
     "/zh/tools/image-compress/",
   ];
   const links = new Set<string>();

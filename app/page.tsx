@@ -5,7 +5,7 @@ import { DEFAULT_LOCALE, absoluteLocalizedUrl, localizedAlternates } from "@/lib
 
 export const metadata: Metadata = {
   title: "toolconv - Free Online Tools & Calculators",
-  description: "Free online tools directory for images, PDF, audio, video, data formatting, QR, unit conversion, and calculators.",
+  description: "Merge PDFs, compress photos, convert CSV to JSON, and check calculations or measurements. File tools process your files locally in the browser.",
   alternates: {
     canonical: absoluteLocalizedUrl(DEFAULT_LOCALE),
     languages: localizedAlternates(),
