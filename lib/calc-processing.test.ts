@@ -89,6 +89,20 @@ test("calculates health, pace, and material estimators", () => {
   assert.equal(calculateTool("flooring-calculator", { areaSqm: "42", boxCoverageSqm: "2.2", wastePercent: "8" }, "en").primary.value, "21");
 });
 
+test("瓷砖和地板说明示例分别向上取整到整片和整箱", () => {
+  const tiles = calculateTool("tile-calculator", {
+    areaSqm: "12", tileWidthCm: "30", tileHeightCm: "60", wastePercent: "10",
+  }, "en");
+  assert.equal(tiles.primary.value, "74");
+  assert.deepEqual(tiles.rows.map((row) => row.value), ["13.2 m2", "0.18 m2"]);
+
+  const flooring = calculateTool("flooring-calculator", {
+    areaSqm: "25", boxCoverageSqm: "2.4", wastePercent: "8",
+  }, "en");
+  assert.equal(flooring.primary.value, "12");
+  assert.deepEqual(flooring.rows.map((row) => row.value), ["27 m2", "28.8 m2"]);
+});
+
 test("calculates exact age parts", () => {
   const result = calculateTool("age-calculator", { birthDate: "1990-01-01", targetDate: "2026-06-30" }, "en");
   assert.equal(result.primary.value, "36y 5m 29d");

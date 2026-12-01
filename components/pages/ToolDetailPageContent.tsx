@@ -9,6 +9,17 @@ import ToolErrorBoundary from "@/components/tools/ToolErrorBoundary";
 import ToolWorkspace from "@/components/tools/ToolWorkspace";
 import { JsonLd, breadcrumbSchema, faqSchema, howToSchema, softwareAppSchema } from "@/components/seo/JsonLd";
 
+const TILE_PLANNER_PROMPTS: Partial<Record<string, Record<Locale, string>>> = {
+  "tile-calculator": {
+    en: "Buying tile by the box? Estimate how many full boxes to order after counting any matching boxes you already have.",
+    zh: "准备按箱购买瓷砖？计入手头已有的同款整箱瓷砖后，可以估算还要买多少箱。",
+  },
+  "flooring-calculator": {
+    en: "Buying tile for this floor? Compare the material cost of two tile quotes, taking any matching boxes on hand into account.",
+    zh: "如果地面铺的是瓷砖，可以计入手头已有的同款整箱瓷砖，再比较两份报价的材料小计。",
+  },
+};
+
 export default function ToolDetailPageContent({ tool, locale }: { tool: ToolIndexMeta; locale: Locale }) {
   const isZh = locale === "zh";
   const category = getCategoryByKey(tool.category);
@@ -16,6 +27,7 @@ export default function ToolDetailPageContent({ tool, locale }: { tool: ToolInde
   const faqItems = tool.faq?.map((item) => ({ q: item.q[locale], a: item.a[locale] })) ?? [];
   const steps = tool.howToSteps ?? [];
   const toolUrl = absoluteLocalizedUrl(locale, toolRoutePath(tool.slug));
+  const tilePlannerPrompt = TILE_PLANNER_PROMPTS[tool.slug]?.[locale];
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 md:py-8">
@@ -88,6 +100,15 @@ export default function ToolDetailPageContent({ tool, locale }: { tool: ToolInde
           <ToolErrorBoundary locale={locale} resetKey={`${locale}:${tool.slug}`}>
             <ToolWorkspace tool={tool} locale={locale} />
           </ToolErrorBoundary>
+
+          {tilePlannerPrompt && (
+            <p className="mt-4 rounded border border-slate-200 bg-white px-5 py-3 text-sm leading-6 text-slate-700 md:px-6">
+              {tilePlannerPrompt}{" "}
+              <a href="https://tile.toolconv.com/" className="inline-block font-semibold text-teal-700 underline underline-offset-2 hover:text-teal-900">
+                {isZh ? "打开 Tile Box Planner（英文，平方英尺和美元）" : "Open Tile Box Planner (square feet, USD)"}
+              </a>
+            </p>
+          )}
 
           {/* —— Intro 正文（差异化内容，来自 data.intro）—— */}
           {tool.intro && (

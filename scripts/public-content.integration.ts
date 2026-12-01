@@ -80,3 +80,35 @@ test("保留中英文转换页的历史路径重定向", async () => {
     assert.equal(destination.url, new URL(localizedPath(locale, toolRoutePath("csv-to-json")), base).href);
   }
 });
+
+test("双语瓷砖与地板页面显示正确的示例和普通采购链接", async () => {
+  const cases = [
+    {
+      slug: "tile-calculator",
+      example: { en: "round up to 74 tiles", zh: "向上取整得 74 片" },
+      obsolete: /tile area adjusted for grout|Pick a layout pattern|含缝单砖面积|选择铺贴图案/,
+    },
+    {
+      slug: "flooring-calculator",
+      example: { en: "round up to 12 boxes", zh: "向上取整得 12 箱" },
+      obsolete: /Enter the room dimensions|Enter unit price to see total cost|输入房间尺寸|输入单价查看总成本/,
+    },
+  ];
+
+  for (const locale of LOCALES) {
+    for (const { slug, example, obsolete } of cases) {
+      const path = localizedPath(locale, toolRoutePath(slug));
+      const html = await readPage(path);
+      const markup = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "");
+      assert.ok(markup.includes(example[locale]), path);
+      assert.doesNotMatch(markup, obsolete, path);
+
+      const links = [...markup.matchAll(/<a\b([^>]*\shref="https:\/\/tile\.toolconv\.com\/"[^>]*)>([^<]+)<\/a>/g)];
+      assert.equal(links.length, 1, path);
+      const [anchor, attributes, label] = links[0];
+      assert.ok(markup.indexOf(anchor) > markup.indexOf('id="tool-workspace"'), path);
+      assert.doesNotMatch(attributes, /\bnofollow\b/i, path);
+      assert.match(label, locale === "zh" ? /Tile Box Planner.*平方英尺和美元/ : /Tile Box Planner.*square feet, USD/, path);
+    }
+  }
+});
