@@ -1,4 +1,5 @@
 import type { Locale } from "@/lib/locale";
+import { coveredArea, materialCount, materialDecimal, tileAreaInSquareMeters } from "./material-count";
 
 export type CalcToolSlug =
   | "percentage-calculator"
@@ -413,7 +414,7 @@ function intlLocale(locale: Locale): string {
   return locale === "zh" ? "zh-CN" : "en-US";
 }
 
-function formatNumber(locale: Locale, value: number, maximumFractionDigits = 2): string {
+function formatNumber(locale: Locale, value: number | bigint, maximumFractionDigits = 2): string {
   return new Intl.NumberFormat(intlLocale(locale), { maximumFractionDigits }).format(value);
 }
 
@@ -847,7 +848,11 @@ export function calculateTool(slug: CalcToolSlug, values: Record<string, string>
   if (slug === "tile-calculator") {
     const area = positive(values, "areaSqm") * (1 + positive(values, "wastePercent", true) / 100);
     const tileArea = positive(values, "tileWidthCm") / 100 * (positive(values, "tileHeightCm") / 100);
-    const tiles = Math.ceil(area / tileArea);
+    const tiles = materialCount(
+      materialDecimal(values.areaSqm),
+      tileAreaInSquareMeters(materialDecimal(values.tileWidthCm), materialDecimal(values.tileHeightCm)),
+      materialDecimal(values.wastePercent)
+    );
     return {
       primary: { label: { en: "Tiles needed", zh: "所需瓷砖" }, value: formatNumber(locale, tiles, 0) },
       rows: [
@@ -859,12 +864,18 @@ export function calculateTool(slug: CalcToolSlug, values: Record<string, string>
 
   if (slug === "flooring-calculator") {
     const area = positive(values, "areaSqm") * (1 + positive(values, "wastePercent", true) / 100);
-    const boxes = Math.ceil(area / positive(values, "boxCoverageSqm"));
+    positive(values, "boxCoverageSqm");
+    const boxCoverage = materialDecimal(values.boxCoverageSqm);
+    const boxes = materialCount(
+      materialDecimal(values.areaSqm),
+      boxCoverage,
+      materialDecimal(values.wastePercent)
+    );
     return {
       primary: { label: { en: "Boxes needed", zh: "所需箱数" }, value: formatNumber(locale, boxes, 0) },
       rows: [
         { label: { en: "Area with waste", zh: "含损耗面积" }, value: `${formatNumber(locale, area, 2)} m2` },
-        { label: { en: "Estimated coverage", zh: "预计覆盖" }, value: `${formatNumber(locale, boxes * positive(values, "boxCoverageSqm"), 2)} m2` },
+        { label: { en: "Estimated coverage", zh: "预计覆盖" }, value: `${formatNumber(locale, coveredArea(boxes, boxCoverage), 2)} m2` },
       ],
     };
   }

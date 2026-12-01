@@ -85,8 +85,45 @@ test("calculates health, pace, and material estimators", () => {
   assert.equal(calculateTool("running-pace-calculator", { distanceKm: "10", hours: "0", minutes: "50", seconds: "0" }, "en").primary.value, "5:00 /km");
   assert.equal(calculateTool("concrete-calculator", { lengthM: "5", widthM: "3", depthM: "0.12", wastePercent: "10" }, "en").primary.value, "1.98 m3");
   assert.equal(calculateTool("paint-calculator", { areaSqm: "60", coats: "2", coverageSqmPerL: "10", wastePercent: "10" }, "en").primary.value, "13.2 L");
-  assert.equal(calculateTool("tile-calculator", { areaSqm: "18", tileWidthCm: "60", tileHeightCm: "60", wastePercent: "10" }, "en").primary.value, "56");
   assert.equal(calculateTool("flooring-calculator", { areaSqm: "42", boxCoverageSqm: "2.2", wastePercent: "8" }, "en").primary.value, "21");
+});
+
+test("瓷砖片数按原始十进制处理整数边界", () => {
+  const values = { tileWidthCm: "60", tileHeightCm: "60", wastePercent: "10" };
+  for (const [areaSqm, expected] of [
+    ["18", "55"],
+    ["17.999999999999999", "55"],
+    ["18.000000000000001", "56"],
+  ]) {
+    const result = calculateTool("tile-calculator", { ...values, areaSqm }, "en");
+    assert.equal(result.primary.value, expected, areaSqm);
+    assert.deepEqual(result.rows.map((row) => row.value), ["19.8 m2", "0.36 m2"]);
+  }
+});
+
+test("地板箱数和预计覆盖面积按十进制处理整数边界", () => {
+  const values = { boxCoverageSqm: ".3", wastePercent: "8" };
+  for (const [areaSqm, expected, coverage] of [
+    ["2.5e0", "9", "2.7 m2"],
+    ["2.4999999999999999", "9", "2.7 m2"],
+    ["2.5000000000000001", "10", "3 m2"],
+  ]) {
+    const result = calculateTool("flooring-calculator", { ...values, areaSqm }, "zh");
+    assert.equal(result.primary.value, expected, areaSqm);
+    assert.deepEqual(result.rows.map((row) => row.value), ["2.7 m2", coverage]);
+  }
+});
+
+test("材料箱数保留极小正损耗以及超过安全整数的结果", () => {
+  const values = { boxCoverageSqm: "0.1", wastePercent: "1e-9999999999" };
+  const exact = calculateTool("flooring-calculator", { ...values, areaSqm: "0.3" }, "en");
+  assert.equal(exact.primary.value, "4");
+  const below = calculateTool("flooring-calculator", { ...values, areaSqm: "0.29" }, "en");
+  assert.equal(below.primary.value, "3");
+  const large = calculateTool("flooring-calculator", {
+    areaSqm: "900719925474099.3", boxCoverageSqm: "0.1", wastePercent: "",
+  }, "en");
+  assert.equal(large.primary.value, "9,007,199,254,740,993");
 });
 
 test("瓷砖和地板说明示例分别向上取整到整片和整箱", () => {

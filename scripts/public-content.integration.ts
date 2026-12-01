@@ -86,21 +86,24 @@ test("双语瓷砖与地板页面显示正确的示例和普通采购链接", as
     {
       slug: "tile-calculator",
       example: { en: "round up to 74 tiles", zh: "向上取整得 74 片" },
+      defaultResult: /(?:Tiles needed|所需瓷砖)<\/p><p[^>]*>55<\/p>/,
       obsolete: /tile area adjusted for grout|Pick a layout pattern|含缝单砖面积|选择铺贴图案/,
     },
     {
       slug: "flooring-calculator",
       example: { en: "round up to 12 boxes", zh: "向上取整得 12 箱" },
+      defaultResult: /(?:Boxes needed|所需箱数)<\/p><p[^>]*>21<\/p>/,
       obsolete: /Enter the room dimensions|Enter unit price to see total cost|输入房间尺寸|输入单价查看总成本/,
     },
   ];
 
   for (const locale of LOCALES) {
-    for (const { slug, example, obsolete } of cases) {
+    for (const { slug, example, defaultResult, obsolete } of cases) {
       const path = localizedPath(locale, toolRoutePath(slug));
       const html = await readPage(path);
       const markup = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "");
       assert.ok(markup.includes(example[locale]), path);
+      assert.match(markup, defaultResult, path);
       assert.doesNotMatch(markup, obsolete, path);
 
       const links = [...markup.matchAll(/<a\b([^>]*\shref="https:\/\/tile\.toolconv\.com\/"[^>]*)>([^<]+)<\/a>/g)];
