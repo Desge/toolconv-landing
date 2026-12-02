@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { notFound, permanentRedirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import SiteFrame from "@/components/layout/SiteFrame";
 import ToolDetailPageContent from "@/components/pages/ToolDetailPageContent";
 import { ALL_TOOLS, getToolBySlug, isConvertSlug, toolRoutePath } from "@/data/tools-registry";
 import { DEFAULT_LOCALE, absoluteLocalizedUrl, localizedAlternates } from "@/lib/locale";
 
-// 排除转换类工具（X-to-Y）——它们已迁至 /convert/，避免双路径自我蚕食（审计 §2）
+// 转换工具由 /convert/ 提供，历史入口由根站重定向规则处理。
 export async function generateStaticParams() {
   return ALL_TOOLS.filter((t) => !isConvertSlug(t.slug)).map((tool) => ({ slug: tool.slug }));
 }
@@ -13,7 +13,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const tool = getToolBySlug(slug);
-  if (!tool) return {};
+  if (!tool || isConvertSlug(slug)) return {};
 
   return {
     title: `${tool.title.en} | toolconv`,
@@ -29,12 +29,7 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const tool = getToolBySlug(slug);
 
-  if (!tool) notFound();
-
-  // 转换类工具：301 永久重定向到 /convert/
-  if (isConvertSlug(slug)) {
-    permanentRedirect(`/convert/${slug}/`);
-  }
+  if (!tool || isConvertSlug(slug)) notFound();
 
   return (
     <SiteFrame locale={DEFAULT_LOCALE}>

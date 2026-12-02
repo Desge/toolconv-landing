@@ -2,6 +2,7 @@ import { ALL_TOOLS, toolRoutePath } from "../data/tools-registry";
 import { CATEGORIES } from "../data/categories";
 import { COMPARE_PAIRS } from "../data/compare-pairs";
 import { GLOSSARY } from "../data/glossary";
+import { AU_PAGE_SLUGS, ROOT_INDEX_PAGES, US_PAGE_SLUGS } from "../data/public-pages";
 import { DEFAULT_LOCALE, LOCALES, absoluteLocalizedUrl } from "../lib/locale";
 
 const SITE = "https://toolconv.com";
@@ -20,16 +21,9 @@ function hreflangEntries(path: string) {
 }
 
 // sitemap-pages.xml — homepage + static pages
-const pages = LOCALES.flatMap((l) => [
-  urlEntry(absoluteLocalizedUrl(l), "daily", "1.0", "/"),
-  urlEntry(absoluteLocalizedUrl(l, "/about/"), "monthly", "0.3", "/about/"),
-  urlEntry(absoluteLocalizedUrl(l, "/privacy/"), "monthly", "0.2", "/privacy/"),
-  urlEntry(absoluteLocalizedUrl(l, "/terms/"), "monthly", "0.2", "/terms/"),
-  urlEntry(absoluteLocalizedUrl(l, "/contact/"), "monthly", "0.2", "/contact/"),
-  urlEntry(absoluteLocalizedUrl(l, "/tools/"), "weekly", "0.8", "/tools/"),
-  urlEntry(absoluteLocalizedUrl(l, "/compare/"), "weekly", "0.6", "/compare/"),
-  urlEntry(absoluteLocalizedUrl(l, "/learn/"), "weekly", "0.6", "/learn/"),
-]).join("\n");
+const pages = LOCALES.flatMap((l) => ROOT_INDEX_PAGES.map(({ path, changefreq, priority }) =>
+  urlEntry(absoluteLocalizedUrl(l, path), changefreq, priority, path)
+)).join("\n");
 
 // sitemap-categories.xml
 const cats = LOCALES.flatMap((l) =>
@@ -52,28 +46,15 @@ const learn = LOCALES.flatMap((l) =>
 ).join("\n");
 
 // sitemap-au.xml
-const AU_SLUGS = [
-  "eofy-tax-savings-calculator", "work-from-home-deduction-calculator",
-  "tax-return-checklist-2026", "eofy-work-purchase-guide",
-  "macbook-tax-deduction-australia", "laptop-tax-deduction-australia",
-  "monitor-tax-deduction-australia", "office-chair-tax-deduction-australia",
-  "headphones-tax-deduction-australia", "phone-tax-deduction-australia",
-];
 const au = LOCALES.flatMap((l) => [
   urlEntry(absoluteLocalizedUrl(l, "/au/"), "weekly", "0.8", "/au/"),
-  ...AU_SLUGS.map((s) => urlEntry(absoluteLocalizedUrl(l, `/au/${s}/`), "weekly", "0.7", `/au/${s}/`)),
+  ...AU_PAGE_SLUGS.map((s) => urlEntry(absoluteLocalizedUrl(l, `/au/${s}/`), "weekly", "0.7", `/au/${s}/`)),
 ]).join("\n");
 
 // sitemap-us.xml — US 金融计算器专区
-const US_SLUGS = [
-  "roth-ira-compound-growth", "401k-retirement-estimator", "hsa-compound-growth",
-  "emergency-fund-calculator", "debt-avalanche-calculator", "mortgage-payoff-calculator",
-  "savings-goal-calculator", "net-worth-tracker", "financial-independence-calculator",
-  "us-financial-calculators-guide",
-];
 const us = LOCALES.flatMap((l) => [
   urlEntry(absoluteLocalizedUrl(l, "/us/"), "weekly", "0.8", "/us/"),
-  ...US_SLUGS.map((s) => urlEntry(absoluteLocalizedUrl(l, `/us/${s}/`), "weekly", "0.7", `/us/${s}/`)),
+  ...US_PAGE_SLUGS.map((s) => urlEntry(absoluteLocalizedUrl(l, `/us/${s}/`), "weekly", "0.7", `/us/${s}/`)),
 ]).join("\n");
 
 function writeSitemap(filename: string, urls: string) {

@@ -23,6 +23,8 @@ const AU_PAGES: Record<string, { en: { title: string; desc: string }; zh: { titl
 
 const AU_SLUGS = Object.keys(AU_PAGES);
 
+export const dynamicParams = false;
+
 export async function generateStaticParams() {
   return PREFIXED_LOCALES.flatMap((locale) => AU_SLUGS.map((slug) => ({ locale, slug })));
 }

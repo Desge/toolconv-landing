@@ -72,6 +72,8 @@ const US_PAGES: Record<
 
 const US_SLUGS = Object.keys(US_PAGES);
 
+export const dynamicParams = false;
+
 export async function generateStaticParams() {
   return PREFIXED_LOCALES.flatMap((locale) => US_SLUGS.map((slug) => ({ locale, slug })));
 }

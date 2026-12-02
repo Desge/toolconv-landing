@@ -4,8 +4,7 @@
 // \u7ef4\u62a4: \u624b\u52a8\u66f4\u65b0\u6216\u901a\u8fc7 scripts/extract-tools.ts \u91cd\u65b0\u63d0\u53d6
 // ═══════════════════════════════════════════════════════════
 
-import { localizedPath } from "@/lib/locale";
-import type { Locale } from "@/lib/locale";
+import { localizedPath, type Locale } from "../lib/locale";
 import { TOOL_CONTENT } from "./tool-content";
 
 export interface ToolIndexMeta {

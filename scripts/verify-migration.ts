@@ -190,10 +190,7 @@ function verifySitemaps() {
   }
 }
 
-function verifyRoutesAndRobots() {
-  const nextConfig = readFileSync(path.join(ROOT, "next.config.ts"), "utf8");
-  assert(nextConfig.includes('source: "/en/:path*"'), "Missing /en/:path* redirect rule.");
-  assert(nextConfig.includes('destination: "/:path*"'), "Missing /en redirect destination.");
+function verifyRobots() {
   const robots = readFileSync(path.join(ROOT, "public", "robots.txt"), "utf8");
   assert(/User-agent:\s*\*/.test(robots), "robots.txt must target all crawlers.");
   assert(/Allow:\s*\//.test(robots), "robots.txt must allow the main site.");
@@ -337,7 +334,7 @@ function writeRedirectMap(rows: RedirectRow[]) {
 const rows = buildMatrix();
 verifyRegistry(rows);
 verifySitemaps();
-verifyRoutesAndRobots();
+verifyRobots();
 verifySubsiteConvergence();
 writeMatrix(rows);
 const redirectRows = buildRedirectRows();

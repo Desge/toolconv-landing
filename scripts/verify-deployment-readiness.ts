@@ -17,7 +17,7 @@ interface PrerenderManifest {
 interface RoutesManifest {
   staticRoutes: Array<{ page: string }>;
   dynamicRoutes: Array<{ page: string }>;
-  redirects?: Array<{ source: string; destination: string; statusCode?: number }>;
+  redirects?: Array<{ regex: string; destination: string; statusCode?: number }>;
 }
 
 interface CheckResult {
@@ -115,11 +115,16 @@ function verifyLocalArtifacts(): CheckResult[] {
     detail: routeManifestOk ? "root, tools index, bilingual tool and conversion routes are registered" : "main routes missing from routes-manifest.json",
   });
 
-  const hasEnRedirect = (routes.redirects || []).some((redirect) => redirect.source === "/en/:path*" && redirect.destination === "/:path*");
+  const redirectFor = (pathname: string) => routes.redirects?.find((redirect) => new RegExp(redirect.regex).test(pathname));
+  const englishHomeRedirect = redirectFor("/en/");
+  const conversionRedirect = redirectFor("/en/tools/csv-to-json");
+  const knownRedirectsOnly = englishHomeRedirect?.statusCode === 308 && englishHomeRedirect.destination === "/"
+    && conversionRedirect?.statusCode === 308 && conversionRedirect.destination === "/convert/:slug/"
+    && !redirectFor("/en/unknown-toolconv-page/") && !redirectFor("/de/tools/csv-to-json");
   results.push({
-    name: "default English /en redirect",
-    ok: hasEnRedirect,
-    detail: hasEnRedirect ? "/en/:path* redirects to /:path*" : "missing /en/:path* redirect",
+    name: "known legacy path redirects",
+    ok: knownRedirectsOnly,
+    detail: knownRedirectsOnly ? "known English and conversion aliases resolve directly; unknown paths are excluded" : "legacy redirect manifest does not match the expected routes",
   });
 
   return results;
@@ -154,6 +159,8 @@ function legacyEnglishRedirects() {
     { oldPath: "/en/tools/", newPath: "/tools/" },
     { oldPath: "/en/tools/image-compress/", newPath: "/tools/image-compress/" },
     { oldPath: "/en/categories/image/", newPath: "/categories/image/" },
+    { oldPath: "/en/tools/csv-to-json", newPath: "/convert/csv-to-json/" },
+    { oldPath: "/zh/tools/pdf-to-word", newPath: "/zh/convert/pdf-to-word/" },
   ];
 }
 
@@ -195,7 +202,7 @@ async function verifyLiveDeployment(): Promise<CheckResult[]> {
       const response = await fetchWithTimeout(url);
       const location = response.headers.get("location");
       const resolvedLocation = location ? new URL(location, url).pathname : "";
-      const ok = [301, 308].includes(response.status) && normalizePathname(resolvedLocation) === normalizePathname(redirect.newPath);
+      const ok = response.status === 308 && resolvedLocation === redirect.newPath;
       results.push({
         name: `live redirect ${redirect.oldPath}`,
         ok,

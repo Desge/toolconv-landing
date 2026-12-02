@@ -69,15 +69,47 @@ test("所有双语工具页均渲染实际工作区与对应的专属说明", as
   }
 });
 
-test("保留中英文转换页的历史路径重定向", async () => {
-  for (const locale of LOCALES) {
-    const oldPath = localizedPath(locale, "/tools/csv-to-json/");
-    const oldUrl = new URL(oldPath, base);
-    const response = await fetch(oldUrl, { redirect: "manual", signal: AbortSignal.timeout(10_000) });
-    assert.equal(response.status, 308, oldPath);
-    const destination = await fetch(oldUrl, { signal: AbortSignal.timeout(10_000) });
-    assert.equal(destination.status, 200, oldPath);
-    assert.equal(destination.url, new URL(localizedPath(locale, toolRoutePath("csv-to-json")), base).href);
+test("已确认的历史地址单跳至同语言规范页", async () => {
+  const aliases = [
+    { aliases: ["/en", "/en/"], destination: "/" },
+    { aliases: ["/zh"], destination: "/zh/" },
+    { aliases: ["/en/about", "/en/about/"], destination: "/about/" },
+    { aliases: ["/en/categories/image/"], destination: "/categories/image/" },
+    { aliases: ["/en/tools/length-converter", "/tools/length-converter"], destination: "/tools/length-converter/" },
+    { aliases: ["/zh/tools/length-converter"], destination: "/zh/tools/length-converter/" },
+    { aliases: ["/en/tools/csv-to-json", "/en/tools/csv-to-json/", "/en/convert/csv-to-json/", "/tools/csv-to-json/"], destination: "/convert/csv-to-json/" },
+    { aliases: ["/tools/pdf-to-word"], destination: "/convert/pdf-to-word/" },
+    { aliases: ["/zh/tools/pdf-to-word", "/zh/tools/pdf-to-word/"], destination: "/zh/convert/pdf-to-word/" },
+  ];
+  for (const { aliases: sources, destination } of aliases) {
+    for (const source of sources) {
+      const url = new URL(source, base);
+      const response = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(10_000) });
+      assert.equal(response.status, 308, source);
+      assert.equal(new URL(response.headers.get("location") ?? "", url).href, new URL(destination, base).href, source);
+    }
+    const html = await readPage(destination);
+    assert.ok(html.includes(`rel="canonical" href="https://toolconv.com${destination}"`), destination);
+    assert.match(html, /hreflang="en"/i);
+    assert.match(html, /hreflang="zh"/i);
+  }
+});
+
+test("无效语言前缀和未确认的旧地址直接返回真实 404", async () => {
+  for (const path of [
+    "/de/", "/de/privacy/", "/fr/tools/length-converter/", "/ja/about/", "/missing-toolconv-audit/",
+    "/blog/", "/zh/blog/", "/en/blog/", "/en/zh/about/", "/EN/", "/tools/unknown-tool/",
+    "/zh/tools/unknown-tool/", "/en/tools/unknown-tool/", "/convert/length-converter/",
+    "/au/constructor/", "/zh/au/unknown-guide/", "/us/constructor/", "/zh/us/unknown-guide/",
+  ]) {
+    for (const urlPath of [path, path.slice(0, -1)]) {
+      const response = await fetch(new URL(urlPath, base), { redirect: "manual", signal: AbortSignal.timeout(10_000) });
+      assert.equal(response.status, 404, urlPath);
+      assert.equal(response.headers.get("location"), null, urlPath);
+      const markup = (await response.text()).replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "");
+      assert.doesNotMatch(markup, /rel="canonical"/i, urlPath);
+      assert.match(markup, /name="robots" content="noindex"/i, urlPath);
+    }
   }
 });
 

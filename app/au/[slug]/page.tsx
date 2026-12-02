@@ -63,6 +63,8 @@ const AU_PAGES: Record<string, { title: string; desc: string; type: "calculator"
 
 const AU_SLUGS = Object.keys(AU_PAGES);
 
+export const dynamicParams = false;
+
 export async function generateStaticParams() {
   return AU_SLUGS.map((slug) => ({ slug }));
 }
