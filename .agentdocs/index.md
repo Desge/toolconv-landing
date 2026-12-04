@@ -10,4 +10,5 @@
 
 ## 已归档任务文档
 
+- `workflow/done/261204-canonicalize-www.md` 记录 www 规范跳转、生产基线、候选响应和回退版本。接续根站发布时读取。
 - `workflow/done/261201-improve-root-site-content.md` 记录根站内容整改的验收范围与发布阻塞，接续发布时读取。

@@ -17,7 +17,7 @@ interface PrerenderManifest {
 interface RoutesManifest {
   staticRoutes: Array<{ page: string }>;
   dynamicRoutes: Array<{ page: string }>;
-  redirects?: Array<{ regex: string; destination: string; statusCode?: number }>;
+  redirects?: Array<{ regex: string; destination: string; statusCode?: number; has?: unknown[] }>;
 }
 
 interface CheckResult {
@@ -115,7 +115,8 @@ function verifyLocalArtifacts(): CheckResult[] {
     detail: routeManifestOk ? "root, tools index, bilingual tool and conversion routes are registered" : "main routes missing from routes-manifest.json",
   });
 
-  const redirectFor = (pathname: string) => routes.redirects?.find((redirect) => new RegExp(redirect.regex).test(pathname));
+  const redirectFor = (pathname: string) => routes.redirects?.find((redirect) =>
+    !redirect.has?.length && new RegExp(redirect.regex).test(pathname));
   const englishHomeRedirect = redirectFor("/en/");
   const conversionRedirect = redirectFor("/en/tools/csv-to-json");
   const knownRedirectsOnly = englishHomeRedirect?.statusCode === 308 && englishHomeRedirect.destination === "/"
