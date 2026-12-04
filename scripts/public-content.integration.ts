@@ -98,7 +98,8 @@ test("已确认的历史地址单跳至同语言规范页", async () => {
 test("无效语言前缀和未确认的旧地址直接返回真实 404", async () => {
   for (const path of [
     "/de/", "/de/privacy/", "/fr/tools/length-converter/", "/ja/about/", "/missing-toolconv-audit/",
-    "/blog/", "/zh/blog/", "/en/blog/", "/en/zh/about/", "/EN/", "/tools/unknown-tool/",
+    "/blog/", "/zh/blog/", "/en/blog/", "/en/zh/about/", "/EN/", "/en/About/",
+    "/TOOLS/PDF-TO-WORD/", "/en/Tools/pdf-to-word/", "/zh/tools/PDF-TO-WORD/", "/tools/unknown-tool/",
     "/zh/tools/unknown-tool/", "/en/tools/unknown-tool/", "/convert/length-converter/",
     "/au/constructor/", "/zh/au/unknown-guide/", "/us/constructor/", "/zh/us/unknown-guide/",
   ]) {
