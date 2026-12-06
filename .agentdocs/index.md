@@ -10,5 +10,6 @@
 
 ## 已归档任务文档
 
+- `workflow/done/261206-image-compare-links.md` 记录图片格式对比入口、指南索引的生产验收和后续索引复查。
 - `workflow/done/261204-canonicalize-www.md` 记录 www 规范跳转、独立候选、生产验收和回退部署。接续根站发布时读取。
 - `workflow/done/261201-improve-root-site-content.md` 记录根站内容整改的验收范围与发布阻塞，接续发布时读取。
