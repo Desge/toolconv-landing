@@ -1,6 +1,9 @@
 // /compare/ 对比页数据 — GEO 动作 G3：语义化表格，LLM 解析强于 div
 // 首批高价值对比对：图像/文档/数据/视频格式
 
+import type { Locale } from "../lib/locale";
+import { getToolBySlug, getToolUrl } from "./tools-registry";
+
 export interface CompareRow {
   label: { en: string; zh: string };
   a: { en: string; zh: string };
@@ -11,6 +14,7 @@ export interface ComparePair {
   slug: string; // "png-vs-jpg"
   a: { name: { en: string; zh: string }; convertSlug?: string };
   b: { name: { en: string; zh: string }; convertSlug?: string };
+  toolAction?: { slug: string; instructions: Record<Locale, string> };
   category: string; // "image" | "data" | "pdf" 等
   intro: { en: string; zh: string };
   rows: CompareRow[];
@@ -18,11 +22,28 @@ export interface ComparePair {
   faq: { q: { en: string; zh: string }; a: { en: string; zh: string } }[];
 }
 
+const pngJpgAction = {
+  slug: "image-compress",
+  instructions: {
+    en: "Choose a PNG or JPG image, select JPG or PNG under Output format, then click Compress image and download the result. JPG fills transparent areas with white.",
+    zh: "选择一张 PNG 或 JPG 图片，在「输出格式」中选择 JPG 或 PNG，再点「压缩图片」并下载结果。导出 JPG 时，透明区域会填成白色。",
+  },
+};
+
+const pngWebpAction = {
+  slug: "image-compress",
+  instructions: {
+    en: "Choose a PNG or WebP image, select WebP or PNG under Output format, then click Compress image and download the result.",
+    zh: "选择一张 PNG 或 WebP 图片，在「输出格式」中选择 WebP 或 PNG，再点「压缩图片」并下载结果。",
+  },
+};
+
 export const COMPARE_PAIRS: ComparePair[] = [
   {
     slug: "png-vs-jpg",
-    a: { name: { en: "PNG", zh: "PNG" }, convertSlug: "jpg-to-png" },
-    b: { name: { en: "JPG", zh: "JPG" }, convertSlug: "pdf-to-jpg" },
+    a: { name: { en: "PNG", zh: "PNG" } },
+    b: { name: { en: "JPG", zh: "JPG" } },
+    toolAction: pngJpgAction,
     category: "image",
     intro: {
       en: "PNG and JPG (JPEG) are the two most common image formats on the web, but they are optimized for very different kinds of images. PNG uses lossless compression and supports transparency, making it ideal for graphics, logos, screenshots, and any image with sharp edges or text. JPG uses lossy compression to achieve much smaller file sizes, which is why it dominates photography and large hero images.",
@@ -91,7 +112,8 @@ export const COMPARE_PAIRS: ComparePair[] = [
   {
     slug: "webp-vs-png",
     a: { name: { en: "WebP", zh: "WebP" } },
-    b: { name: { en: "PNG", zh: "PNG" }, convertSlug: "jpg-to-png" },
+    b: { name: { en: "PNG", zh: "PNG" } },
+    toolAction: pngWebpAction,
     category: "image",
     intro: {
       en: "WebP is Google's modern image format designed to replace PNG, JPG, and GIF on the web. It supports both lossy and lossless compression, transparency, and animation, often producing files 25–35% smaller than PNG. PNG remains the safest universal format when you need maximum compatibility or pixel-perfect lossless output that every tool will read.",
@@ -497,7 +519,7 @@ export const COMPARE_PAIRS: ComparePair[] = [
   {
     slug: "heic-vs-jpg",
     a: { name: { en: "HEIC", zh: "HEIC" } },
-    b: { name: { en: "JPG", zh: "JPG" }, convertSlug: "pdf-to-jpg" },
+    b: { name: { en: "JPG", zh: "JPG" } },
     category: "image",
     intro: {
       en: "HEIC (High Efficiency Image Container) is Apple's modern default for photos, using HEVC compression to store images at roughly half the size of JPG at the same quality. JPG remains the universal interchange format — every browser, device, and editor reads it. HEIC's downsides are spotty support outside Apple and patent licensing concerns.",
@@ -551,8 +573,9 @@ export const COMPARE_PAIRS: ComparePair[] = [
   },
   {
     slug: "jpg-vs-png",
-    a: { name: { en: "JPG", zh: "JPG" }, convertSlug: "pdf-to-jpg" },
-    b: { name: { en: "PNG", zh: "PNG" }, convertSlug: "jpg-to-png" },
+    a: { name: { en: "JPG", zh: "JPG" } },
+    b: { name: { en: "PNG", zh: "PNG" } },
+    toolAction: pngJpgAction,
     category: "image",
     intro: {
       en: "JPG vs PNG is the same decision as PNG vs JPG — just viewed from the other side. JPG is the lossy, compact choice for photographs; PNG is the lossless, transparent-capable choice for graphics and text. The rule of thumb: if it has hard edges or needs transparency, PNG; if it's a photo, JPG.",
@@ -771,8 +794,9 @@ export const COMPARE_PAIRS: ComparePair[] = [
   },
   {
     slug: "png-vs-webp",
-    a: { name: { en: "PNG", zh: "PNG" }, convertSlug: "jpg-to-png" },
+    a: { name: { en: "PNG", zh: "PNG" } },
     b: { name: { en: "WebP", zh: "WebP" } },
+    toolAction: pngWebpAction,
     category: "image",
     intro: {
       en: "PNG vs WebP is the compatibility-vs-efficiency decision for lossless images with transparency. PNG is the universally supported, pixel-perfect master format. WebP delivers the same transparency and lossless quality at 25–35% smaller sizes, but a few legacy tools and workflows still don't accept it. Serve WebP where you can; keep PNG as the source.",
@@ -828,6 +852,21 @@ export const COMPARE_PAIRS: ComparePair[] = [
 
 export function getComparePair(slug: string): ComparePair | undefined {
   return COMPARE_PAIRS.find((p) => p.slug === slug);
+}
+
+export function getCompareToolLinks(pair: ComparePair, locale: Locale) {
+  const actions = pair.toolAction
+    ? [{ slug: pair.toolAction.slug, label: undefined, primary: true }]
+    : [pair.a, pair.b].map(({ convertSlug, name }, index) => ({
+        slug: convertSlug,
+        label: locale === "zh" ? `转换 ${name[locale]}` : `Convert ${name[locale]}`,
+        primary: index === 0,
+      }));
+
+  return actions.flatMap(({ slug, label, primary }) => {
+    const tool = slug ? getToolBySlug(slug) : undefined;
+    return tool ? [{ href: getToolUrl(tool, locale), label: label ?? tool.title[locale], primary }] : [];
+  });
 }
 
 export function getAllCompareSlugs(): string[] {

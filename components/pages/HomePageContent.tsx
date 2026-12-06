@@ -109,6 +109,17 @@ export default function HomePageContent({ locale }: { locale: Locale }) {
             </div>
           ))}
         </div>
+        <p className="mt-4 text-sm leading-6 text-slate-600">
+          {isZh ? "选文件格式前，可以先看" : "Choosing a file format? Browse the "}
+          <Link href={localizedPath(locale, "/compare/")} className="font-semibold text-teal-700 underline underline-offset-2 hover:text-teal-900">
+            {isZh ? "格式对比" : "format comparisons"}
+          </Link>
+          {isZh ? "，遇到不熟悉的术语也可以查阅" : " or look up unfamiliar terms in the "}
+          <Link href={localizedPath(locale, "/learn/")} className="font-semibold text-teal-700 underline underline-offset-2 hover:text-teal-900">
+            {isZh ? "术语百科" : "glossary"}
+          </Link>
+          {isZh ? "。" : "."}
+        </p>
       </section>
 
       <section className="py-8">

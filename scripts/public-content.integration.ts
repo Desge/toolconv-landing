@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { ALL_TOOLS, toolRoutePath } from "../data/tools-registry";
-import { LOCALES, absoluteLocalizedUrl, localizedPath } from "../lib/locale";
+import { LOCALES, absoluteLocalizedUrl, localizedAlternates, localizedPath, type Locale } from "../lib/locale";
 
 const base = process.env.VERIFY_BASE_URL || "http://127.0.0.1:3197";
 
@@ -9,6 +9,24 @@ async function readPage(path: string) {
   const response = await fetch(new URL(path, base), { redirect: "manual", signal: AbortSignal.timeout(10_000) });
   assert.equal(response.status, 200, path);
   return response.text();
+}
+
+function pageLinks(html: string) {
+  const markup = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "");
+  return [...markup.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map(([, attributes, content]) => ({
+    href: attributes.match(/\shref="([^"]+)"/)?.[1],
+    text: content.replace(/<[^>]*>/g, "").trim(),
+    attributes,
+  }));
+}
+
+function assertLocalizedMetadata(html: string, locale: Locale, route = "/") {
+  const path = localizedPath(locale, route);
+  assert.ok(html.includes(`rel="canonical" href="${absoluteLocalizedUrl(locale, route)}"`), path);
+  const alternates = [...html.matchAll(/<link\b[^>]*\srel="alternate"[^>]*>/g)].map(([tag]) => tag);
+  for (const [language, url] of Object.entries(localizedAlternates(route))) {
+    assert.ok(alternates.some((tag) => tag.toLowerCase().includes(`hreflang="${language}"`) && tag.includes(`href="${url}"`)), `${path} ${language}`);
+  }
 }
 
 type ToolSchema = {
@@ -37,6 +55,63 @@ test("首页示例和 About 指引链接到同语言的实际页面", async () =
       assert.ok(about.includes(`href="${localizedPath(locale, route)}"`), route);
     }
     assert.ok(contact.includes('href="https://github.com/Desge/toolconv-landing/issues"'));
+  }
+});
+
+test("英中首页的格式对比和术语百科入口是可抓取的同语言链接", async () => {
+  const guides = [
+    { index: "/compare/", page: "/compare/png-vs-jpg/", text: { en: "format comparisons", zh: "格式对比" } },
+    { index: "/learn/", page: "/learn/what-is-webp/", text: { en: "glossary", zh: "术语百科" } },
+  ];
+
+  for (const locale of LOCALES) {
+    const home = await readPage(localizedPath(locale));
+    assertLocalizedMetadata(home, locale);
+    for (const guide of guides) {
+      const indexPath = localizedPath(locale, guide.index);
+      const homepageLinks = pageLinks(home).filter(({ href }) => LOCALES.some((language) => href === localizedPath(language, guide.index)));
+      assert.deepEqual(homepageLinks.map(({ href, text }) => ({ href, text })), [{ href: indexPath, text: guide.text[locale] }]);
+      assert.doesNotMatch(homepageLinks[0].attributes, /\bnofollow\b/i, indexPath);
+
+      const articlePath = localizedPath(locale, guide.page);
+      const [index, article] = await Promise.all([readPage(indexPath), readPage(articlePath)]);
+      assert.ok(pageLinks(index).some(({ href }) => href === articlePath), indexPath);
+      assertLocalizedMetadata(index, locale, guide.index);
+      assertLocalizedMetadata(article, locale, guide.page);
+    }
+  }
+});
+
+test("图片格式对比的行动链接进入正确工具并解释实际输出", async () => {
+  for (const locale of LOCALES) {
+    const zh = locale === "zh";
+    const compressorPath = localizedPath(locale, "/tools/image-compress/");
+    const compressor = await readPage(compressorPath);
+    assert.ok(compressor.includes('id="tool-workspace"'), compressorPath);
+    assert.ok(compressor.includes('accept="image/png,image/jpeg,image/webp"'), compressorPath);
+    assertLocalizedMetadata(compressor, locale, "/tools/image-compress/");
+
+    for (const slug of ["png-vs-jpg", "jpg-vs-png", "webp-vs-png", "png-vs-webp", "heic-vs-jpg"]) {
+      const route = `/compare/${slug}/`;
+      const html = await readPage(localizedPath(locale, route));
+      assertLocalizedMetadata(html, locale, route);
+      const article = html.match(/<article\b[^>]*>([\s\S]*?)<\/article>/)?.[1];
+      assert.ok(article, route);
+      const links = pageLinks(article);
+      assert.ok(links.every(({ href }) => !href?.includes("/convert/jpg-to-png/") && !href?.includes("/convert/pdf-to-jpg/")), route);
+      if (slug === "heic-vs-jpg") {
+        assert.equal(links.length, 0, route);
+        continue;
+      }
+      assert.deepEqual(links.map(({ href, text }) => ({ href, text })), [{
+        href: compressorPath,
+        text: zh ? "图片压缩器" : "Image Compressor",
+      }], route);
+      assert.ok(article.includes(zh ? "输出格式" : "Output format"), route);
+      assert.ok(article.includes(zh ? "压缩图片" : "Compress image"), route);
+      const format = slug.includes("webp") ? "WebP" : "JPG";
+      assert.ok(article.includes(`${format} ${zh ? "或" : "or"} PNG`), route);
+    }
   }
 });
 
@@ -100,7 +175,7 @@ test("无效语言前缀和未确认的旧地址直接返回真实 404", async (
     "/de/", "/de/privacy/", "/fr/tools/length-converter/", "/ja/about/", "/missing-toolconv-audit/",
     "/blog/", "/zh/blog/", "/en/blog/", "/en/zh/about/", "/EN/", "/en/About/",
     "/TOOLS/PDF-TO-WORD/", "/en/Tools/pdf-to-word/", "/zh/tools/PDF-TO-WORD/", "/tools/unknown-tool/",
-    "/zh/tools/unknown-tool/", "/en/tools/unknown-tool/", "/convert/length-converter/",
+    "/zh/tools/unknown-tool/", "/en/tools/unknown-tool/", "/convert/length-converter/", "/convert/jpg-to-png/", "/zh/convert/jpg-to-png/",
     "/au/constructor/", "/zh/au/unknown-guide/", "/us/constructor/", "/zh/us/unknown-guide/",
   ]) {
     for (const urlPath of [path, path.slice(0, -1)]) {

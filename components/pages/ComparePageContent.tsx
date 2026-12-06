@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { JsonLd, breadcrumbSchema, faqSchema } from "@/components/seo/JsonLd";
-import type { ComparePair } from "@/data/compare-pairs";
-import { toolRoutePath } from "@/data/tools-registry";
+import { getCompareToolLinks, type ComparePair } from "@/data/compare-pairs";
 import {
   absoluteLocalizedUrl,
   localizedPath,
@@ -54,13 +53,7 @@ export default function ComparePageContent({
     ],
   };
 
-  // 拼转换页内链路径（若有 convertSlug 则走 /convert/，否则回退 /tools/）
-  const aHref = pair.a.convertSlug
-    ? toolRoutePath(pair.a.convertSlug)
-    : null;
-  const bHref = pair.b.convertSlug
-    ? toolRoutePath(pair.b.convertSlug)
-    : null;
+  const toolLinks = getCompareToolLinks(pair, locale);
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-6 md:py-8">
@@ -143,29 +136,24 @@ export default function ComparePageContent({
           </p>
         </section>
 
-        {/* CTA 内链：跳转对应转换页 */}
-        {(aHref || bHref) && (
+        {toolLinks.length > 0 && (
           <section className="mt-8">
             <h2 className="mb-3 text-xl font-bold text-slate-900">
               {isZh ? "立即转换" : "Convert Now"}
             </h2>
+            {pair.toolAction && (
+              <p className="mb-3 text-sm leading-6 text-slate-700">{pair.toolAction.instructions[locale]}</p>
+            )}
             <div className="flex flex-wrap gap-3">
-              {aHref && (
+              {toolLinks.map(({ href, label, primary }) => (
                 <Link
-                  href={localizedPath(locale, aHref)}
-                  className="inline-flex items-center rounded-md bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800"
+                  key={href}
+                  href={href}
+                  className={`inline-flex items-center rounded-md px-4 py-2 text-sm font-semibold text-white ${primary ? "bg-teal-700 hover:bg-teal-800" : "bg-slate-800 hover:bg-slate-900"}`}
                 >
-                  {isZh ? `转换 ${aName}` : `Convert ${aName}`}
+                  {label}
                 </Link>
-              )}
-              {bHref && (
-                <Link
-                  href={localizedPath(locale, bHref)}
-                  className="inline-flex items-center rounded-md bg-slate-800 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-900"
-                >
-                  {isZh ? `转换 ${bName}` : `Convert ${bName}`}
-                </Link>
-              )}
+              ))}
             </div>
           </section>
         )}
