@@ -31,6 +31,19 @@ test("HEIC 与 JPG 的对比页不链接无关转换器", () => {
   }
 });
 
+test("CSV 与 JSON 对比提供两个方向明确的同语言入口", () => {
+  const pair = getComparePair("csv-vs-json");
+  assert.ok(pair);
+  assert.deepEqual(getCompareToolLinks(pair, "en"), [
+    { href: "/convert/json-to-csv/", label: "JSON to CSV", primary: true },
+    { href: "/convert/csv-to-json/", label: "CSV to JSON", primary: false },
+  ]);
+  assert.deepEqual(getCompareToolLinks(pair, "zh"), [
+    { href: "/zh/convert/json-to-csv/", label: "JSON 转 CSV", primary: true },
+    { href: "/zh/convert/csv-to-json/", label: "CSV 转 JSON", primary: false },
+  ]);
+});
+
 test("对比工具入口只使用已登记的工具和对应语言的路径", () => {
   const pair = getComparePair("pdf-vs-word");
   assert.ok(pair);

@@ -14,7 +14,7 @@ export interface ComparePair {
   slug: string; // "png-vs-jpg"
   a: { name: { en: string; zh: string }; convertSlug?: string };
   b: { name: { en: string; zh: string }; convertSlug?: string };
-  toolAction?: { slug: string; instructions: Record<Locale, string> };
+  toolAction?: { slugs: string[]; instructions: Record<Locale, string> };
   category: string; // "image" | "data" | "pdf" 等
   intro: { en: string; zh: string };
   rows: CompareRow[];
@@ -23,7 +23,7 @@ export interface ComparePair {
 }
 
 const pngJpgAction = {
-  slug: "image-compress",
+  slugs: ["image-compress"],
   instructions: {
     en: "Choose a PNG or JPG image, select JPG or PNG under Output format, then click Compress image and download the result. JPG fills transparent areas with white.",
     zh: "选择一张 PNG 或 JPG 图片，在「输出格式」中选择 JPG 或 PNG，再点「压缩图片」并下载结果。导出 JPG 时，透明区域会填成白色。",
@@ -31,7 +31,7 @@ const pngJpgAction = {
 };
 
 const pngWebpAction = {
-  slug: "image-compress",
+  slugs: ["image-compress"],
   instructions: {
     en: "Choose a PNG or WebP image, select WebP or PNG under Output format, then click Compress image and download the result.",
     zh: "选择一张 PNG 或 WebP 图片，在「输出格式」中选择 WebP 或 PNG，再点「压缩图片」并下载结果。",
@@ -353,8 +353,15 @@ export const COMPARE_PAIRS: ComparePair[] = [
   },
   {
     slug: "csv-vs-json",
-    a: { name: { en: "CSV", zh: "CSV" }, convertSlug: "excel-to-csv" },
-    b: { name: { en: "JSON", zh: "JSON" }, convertSlug: "csv-to-json" },
+    a: { name: { en: "CSV", zh: "CSV" } },
+    b: { name: { en: "JSON", zh: "JSON" } },
+    toolAction: {
+      slugs: ["json-to-csv", "csv-to-json"],
+      instructions: {
+        en: "Paste a JSON array of objects to create a CSV table. Paste CSV rows to create a JSON array with one object per data row.",
+        zh: "粘贴 JSON 对象数组可生成 CSV 表格。粘贴 CSV 数据可生成 JSON 数组，每条数据行对应一个对象。",
+      },
+    },
     category: "data",
     intro: {
       en: "CSV and JSON both store tabular-ish data, but at different altitudes. CSV is the lingua franca of spreadsheets and databases — flat, tiny, and instantly openable in Excel. JSON handles nested, hierarchical data that CSV cannot represent without denormalization. Choose by structure: flat tables → CSV; nested objects → JSON.",
@@ -856,7 +863,7 @@ export function getComparePair(slug: string): ComparePair | undefined {
 
 export function getCompareToolLinks(pair: ComparePair, locale: Locale) {
   const actions = pair.toolAction
-    ? [{ slug: pair.toolAction.slug, label: undefined, primary: true }]
+    ? pair.toolAction.slugs.map((slug, index) => ({ slug, label: undefined, primary: index === 0 }))
     : [pair.a, pair.b].map(({ convertSlug, name }, index) => ({
         slug: convertSlug,
         label: locale === "zh" ? `转换 ${name[locale]}` : `Convert ${name[locale]}`,

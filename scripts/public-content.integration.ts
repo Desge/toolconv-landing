@@ -115,6 +115,35 @@ test("图片格式对比的行动链接进入正确工具并解释实际输出",
   }
 });
 
+test("CSV 与 JSON 对比链接到两个同语言的实际转换工作区", async () => {
+  const converters = [
+    { route: "/convert/json-to-csv/", label: { en: "JSON to CSV", zh: "JSON 转 CSV" }, action: { en: "Convert to CSV", zh: "转换为 CSV" } },
+    { route: "/convert/csv-to-json/", label: { en: "CSV to JSON", zh: "CSV 转 JSON" }, action: { en: "Convert to JSON", zh: "转换为 JSON" } },
+  ];
+  const route = "/compare/csv-vs-json/";
+
+  for (const locale of LOCALES) {
+    const path = localizedPath(locale, route);
+    const html = await readPage(path);
+    assertLocalizedMetadata(html, locale, route);
+    const article = html.match(/<article\b[^>]*>([\s\S]*?)<\/article>/)?.[1];
+    assert.ok(article, path);
+    assert.ok(article.includes(locale === "zh" ? "JSON 对象数组" : "JSON array of objects"), path);
+    assert.ok(article.includes(locale === "zh" ? "每条数据行对应一个对象" : "one object per data row"), path);
+    assert.deepEqual(pageLinks(article).map(({ href, text }) => ({ href, text })), converters.map((tool) => ({
+      href: localizedPath(locale, tool.route),
+      text: tool.label[locale],
+    })), path);
+
+    for (const tool of converters) {
+      const targetPath = localizedPath(locale, tool.route);
+      const target = await readPage(targetPath);
+      assertLocalizedMetadata(target, locale, tool.route);
+      assert.ok(target.includes('id="tool-workspace"') && target.includes(`>${tool.action[locale]}</button>`), targetPath);
+    }
+  }
+});
+
 test("所有双语工具页均渲染实际工作区与对应的专属说明", async () => {
   const tools = LOCALES.flatMap((locale) => ALL_TOOLS.map((tool) => ({ locale, tool })));
 
