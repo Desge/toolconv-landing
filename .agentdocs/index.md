@@ -10,6 +10,7 @@
 
 ## 已归档任务文档
 
+- `workflow/done/261208-sitemap-lastmod.md` 记录根站地图更新时间、双域验收与回退部署。
 - `workflow/done/261207-csv-json-compare-links.md` 记录 CSV/JSON 对比入口、正式部署和回退位置。
 - `workflow/done/261206-image-compare-links.md` 记录图片格式对比入口、指南索引的生产验收和后续索引复查。
 - `workflow/done/261204-canonicalize-www.md` 记录 www 规范跳转、独立候选、生产验收和回退部署。接续根站发布时读取。

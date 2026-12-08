@@ -1,6 +1,7 @@
 # 根站前端架构
 
 - 根站使用 Next.js App Router、React、TypeScript 与 Tailwind CSS。英语使用无前缀路径，简体中文使用 `/zh/`，通过 `lib/locale.ts` 生成本地化路径与 canonical。`lib/root-redirects.ts` 与 sitemap 共用公开页面清单，为已知 `/en/` 入口、迁移后的旧转换工具地址和缺少尾斜线的规范页提供单跳 308。新页面若需兼容别名，先登记等价路径。未知地址返回 404。
+- `lib/sitemaps.ts` 按公开页面清单生成根站地图。只有来自页面实质更新或子地图 XML 更新的可靠日期才可输出对应的 `lastmod`。缺少这种来源时省略字段。
 - Vercel 的边缘规则默认忽略大小写。根站重定向的路径前缀和 slug 均通过正则分组关闭该选项。修改规则时用带 `i` 标志的生成表达式运行回归测试，并在使用生产配置的 Vercel 候选上核对大写路径的 404。
 - `www.toolconv.com` 复用同一页面和别名清单，直接返回指向 `SITE_URL` 的绝对地址 308。Vercel 构建器会提前根级补尾斜线规则，因此相对跳转显式排除 www。SEO 文件、静态资源和 API（应用接口）各自走原路径。
 - `data/tools-registry.ts` 是目录与路由的数据源。`components/tools/ToolWorkspace.tsx` 按工具标识加载已有工作区，计算和转换行为以对应的 `lib/` 模块为准。
