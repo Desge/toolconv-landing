@@ -10,6 +10,7 @@
 
 ## 已归档任务文档
 
+- `workflow/done/261208-material-calculator-input.md` 记录瓷砖与地板计算器的小数输入、双语浏览器验收及回退部署。
 - `workflow/done/261208-sitemap-lastmod.md` 记录根站地图更新时间、双域验收与回退部署。
 - `workflow/done/261207-csv-json-compare-links.md` 记录 CSV/JSON 对比入口、正式部署和回退位置。
 - `workflow/done/261206-image-compare-links.md` 记录图片格式对比入口、指南索引的生产验收和后续索引复查。
