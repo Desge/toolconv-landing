@@ -90,13 +90,16 @@ test("SEO 文件、静态资源与接口可按原有路径访问", async () => {
   }
 });
 
-test("七份子地图的 442 个地址均为可访问的规范页，www 逐条返回同路径 308", async () => {
+test("双域返回 XML 地图，442 个规范页均可访问且 www 逐条返回同路径 308", async () => {
   async function sitemapLocations(path: string) {
     const canonical = await read(path, canonicalHost);
     const www = await read(path, wwwHost);
     assert.equal(canonical.status, 200, path);
     assert.equal(www.status, 200, path);
+    assert.match(canonical.headers["content-type"] ?? "", /^application\/xml(?:;|$)/, path);
+    assert.equal(www.headers["content-type"], canonical.headers["content-type"], path);
     assert.equal(www.body, canonical.body, path);
+    assert.doesNotMatch(canonical.body, /<lastmod[\s/>]/, path);
     const urls = [...canonical.body.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1]));
     assert.ok(urls.every((url) => url.origin === SITE_URL), path);
     return urls;

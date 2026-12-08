@@ -74,7 +74,6 @@ function verifyStaticSeoFiles() {
   const robots = readFileSync(path.join(ROOT, "public", "robots.txt"), "utf8");
   assert(robots.includes("Sitemap: https://toolconv.com/sitemap.xml"), "robots.txt missing sitemap index.");
   const tools = readFileSync(path.join(ROOT, "public", "sitemap-tools.xml"), "utf8");
-  assert(tools.includes("<lastmod>"), "sitemap-tools.xml missing lastmod.");
   assert(tools.includes('hreflang="x-default"'), "sitemap-tools.xml missing x-default alternate.");
   for (const slug of sampleSlugs) {
     assert(tools.includes(`<loc>${absoluteLocalizedUrl("en", toolRoutePath(slug))}</loc>`), `Tool sitemap missing ${slug}.`);

@@ -180,7 +180,6 @@ function verifySitemaps() {
   const toolsXml = readFileSync(path.join(ROOT, "public", "sitemap-tools.xml"), "utf8");
   const allSitemapXml = sitemapFiles.map((file) => readFileSync(path.join(ROOT, "public", file), "utf8")).join("\n");
   assert(!allSitemapXml.includes("https://toolconv.com/en/"), "Sitemap must not include /en/ URLs.");
-  assert(allSitemapXml.includes("<lastmod>"), "Sitemaps must include lastmod.");
   assert(toolsXml.includes('hreflang="en"') && toolsXml.includes('hreflang="zh"') && toolsXml.includes('hreflang="x-default"'), "Tool sitemap must include hreflang alternates.");
 
   for (const tool of ALL_TOOLS) {
