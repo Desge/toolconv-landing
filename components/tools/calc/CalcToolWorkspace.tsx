@@ -4,57 +4,75 @@ import { useCallback, useMemo, useState } from "react";
 import type { Locale } from "@/lib/locale";
 import {
   CALC_TOOL_DEFINITIONS,
+  CalcProcessingError,
   calculateTool,
   defaultCalcValues,
+  type CalcField,
   type CalcResult,
   type CalcToolSlug,
 } from "@/lib/calc-processing";
 
+function materialInputMessage(field: CalcField, locale: Locale) {
+  const allowZero = field.key === "wastePercent";
+  return locale === "zh"
+    ? `${field.label.zh}必须是${allowZero ? "大于或等于 0" : "大于 0"} 的数值。`
+    : `${field.label.en} must be a number ${allowZero ? "greater than or equal to 0" : "greater than 0"}.`;
+}
+
 export default function CalcToolWorkspace({ toolSlug, locale }: { toolSlug: CalcToolSlug; locale: Locale }) {
   const isZh = locale === "zh";
+  const isMaterial = toolSlug === "tile-calculator" || toolSlug === "flooring-calculator";
   const definition = CALC_TOOL_DEFINITIONS[toolSlug];
   const [values, setValues] = useState<Record<string, string>>(() => defaultCalcValues(toolSlug));
   const [result, setResult] = useState<CalcResult | null>(() => calculateTool(toolSlug, defaultCalcValues(toolSlug), locale));
   const [error, setError] = useState("");
-  const [copied, setCopied] = useState(false);
+  const [copiedResult, setCopiedResult] = useState<CalcResult | null>(null);
 
   const title = isZh ? definition.title.zh : definition.title.en;
   const formula = isZh ? definition.formula.zh : definition.formula.en;
   const hasNotice = useMemo(() => Boolean(result?.note), [result]);
+  const emptyResult = isMaterial
+    ? (isZh ? "点击「计算」，查看当前输入的结果。" : "Select Calculate to see the result for your current inputs.")
+    : (isZh ? "输入有效数值后即可查看结果。" : "Enter valid values to see the result.");
 
   const updateValue = useCallback((key: string, value: string) => {
     setValues((current) => ({ ...current, [key]: value }));
+    if (isMaterial) setResult(null);
     setError("");
-    setCopied(false);
-  }, []);
+    setCopiedResult(null);
+  }, [isMaterial]);
 
   const run = useCallback(() => {
     setError("");
-    setCopied(false);
+    setCopiedResult(null);
     try {
       setResult(calculateTool(toolSlug, values, locale));
-    } catch (value) {
+    } catch (failure) {
       setResult(null);
-      setError(value instanceof Error ? value.message : (isZh ? "计算失败，请检查输入。" : "Calculation failed. Check the inputs."));
+      const field = isMaterial && failure instanceof CalcProcessingError
+        ? definition.fields.find(({ key }) => key === failure.field)
+        : undefined;
+      const fallback = isZh ? "计算失败，请检查输入。" : "Calculation failed. Check the inputs.";
+      setError(field ? materialInputMessage(field, locale) : (!isMaterial && failure instanceof Error ? failure.message : fallback));
     }
-  }, [isZh, locale, toolSlug, values]);
+  }, [definition, isMaterial, isZh, locale, toolSlug, values]);
 
   const reset = useCallback(() => {
     const defaults = defaultCalcValues(toolSlug);
     setValues(defaults);
     setResult(calculateTool(toolSlug, defaults, locale));
     setError("");
-    setCopied(false);
+    setCopiedResult(null);
   }, [locale, toolSlug]);
 
   const copyResult = useCallback(async () => {
-    if (!result) return;
+    if (!result || !navigator.clipboard) return;
     const text = [
       `${isZh ? result.primary.label.zh : result.primary.label.en}: ${result.primary.value}`,
       ...result.rows.map((row) => `${isZh ? row.label.zh : row.label.en}: ${row.value}`),
     ].join("\n");
-    await navigator.clipboard?.writeText(text);
-    setCopied(true);
+    await navigator.clipboard.writeText(text);
+    setCopiedResult(result);
   }, [isZh, result]);
 
   return (
@@ -103,8 +121,15 @@ export default function CalcToolWorkspace({ toolSlug, locale }: { toolSlug: Calc
                       min={field.min}
                       max={field.max}
                       step={field.step}
+                      required={isMaterial && field.key !== "wastePercent"}
                       value={values[field.key] ?? ""}
                       onChange={(event) => updateValue(field.key, event.target.value)}
+                      onInvalid={isMaterial ? (event) => {
+                        event.preventDefault();
+                        setResult(null);
+                        setCopiedResult(null);
+                        setError(materialInputMessage(field, locale));
+                      } : undefined}
                       className="min-w-0 flex-1 rounded bg-transparent px-3 py-2 text-sm font-semibold text-slate-800 outline-none"
                     />
                     {field.suffix && <span className="flex items-center border-l border-slate-200 px-3 text-xs font-bold text-slate-500">{field.suffix}</span>}
@@ -114,7 +139,7 @@ export default function CalcToolWorkspace({ toolSlug, locale }: { toolSlug: Calc
             ))}
           </div>
 
-          {error && <p className="mt-4 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p>}
+          {error && <p role={isMaterial ? "alert" : undefined} className="mt-4 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p>}
 
           <button type="submit" className="mt-4 w-full rounded bg-teal-700 px-4 py-3 text-sm font-black text-white hover:bg-teal-800">
             {isZh ? "计算" : "Calculate"}
@@ -147,12 +172,12 @@ export default function CalcToolWorkspace({ toolSlug, locale }: { toolSlug: Calc
                 onClick={copyResult}
                 className="mt-4 w-full rounded border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:border-teal-300 hover:text-teal-700"
               >
-                {copied ? (isZh ? "已复制" : "Copied") : (isZh ? "复制结果" : "Copy result")}
+                {result === copiedResult ? (isZh ? "已复制" : "Copied") : (isZh ? "复制结果" : "Copy result")}
               </button>
             </>
           ) : (
             <p className="mt-4 rounded border border-slate-200 bg-slate-50 px-3 py-8 text-center text-sm text-slate-600">
-              {isZh ? "输入有效数值后即可查看结果。" : "Enter valid values to see the result."}
+              {emptyResult}
             </p>
           )}
         </div>

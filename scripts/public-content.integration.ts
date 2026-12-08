@@ -218,16 +218,18 @@ test("无效语言前缀和未确认的旧地址直接返回真实 404", async (
   }
 });
 
-test("双语瓷砖与地板页面显示正确的示例和普通采购链接", async () => {
+test("双语瓷砖与地板页面支持小数测量并保留正确的示例和普通采购链接", async () => {
   const cases = [
     {
       slug: "tile-calculator",
+      inputCount: 4,
       example: { en: "round up to 74 tiles", zh: "向上取整得 74 片" },
       defaultResult: /(?:Tiles needed|所需瓷砖)<\/p><p[^>]*>55<\/p>/,
       obsolete: /tile area adjusted for grout|Pick a layout pattern|含缝单砖面积|选择铺贴图案/,
     },
     {
       slug: "flooring-calculator",
+      inputCount: 3,
       example: { en: "round up to 12 boxes", zh: "向上取整得 12 箱" },
       defaultResult: /(?:Boxes needed|所需箱数)<\/p><p[^>]*>21<\/p>/,
       obsolete: /Enter the room dimensions|Enter unit price to see total cost|输入房间尺寸|输入单价查看总成本/,
@@ -235,13 +237,27 @@ test("双语瓷砖与地板页面显示正确的示例和普通采购链接", as
   ];
 
   for (const locale of LOCALES) {
-    for (const { slug, example, defaultResult, obsolete } of cases) {
-      const path = localizedPath(locale, toolRoutePath(slug));
+    for (const { slug, inputCount, example, defaultResult, obsolete } of cases) {
+      const route = toolRoutePath(slug);
+      const path = localizedPath(locale, route);
       const html = await readPage(path);
+      assertLocalizedMetadata(html, locale, route);
       const markup = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "");
       assert.ok(markup.includes(example[locale]), path);
       assert.match(markup, defaultResult, path);
       assert.doesNotMatch(markup, obsolete, path);
+
+      const workspace = markup.match(/<section id="tool-workspace"[\s\S]*?<\/section>/)?.[0];
+      assert.ok(workspace, path);
+      const inputs = workspace.match(/<input\b[^>]*>/g) ?? [];
+      assert.equal(inputs.length, inputCount, path);
+      for (const [index, input] of inputs.entries()) {
+        assert.match(input, /\btype="number"/, path);
+        assert.match(input, /\bmin="0"/, path);
+        assert.match(input, /\bstep="any"/, path);
+        assert.equal(/\brequired=""/.test(input), index < inputCount - 1, path);
+      }
+      assert.match(workspace, /<button type="submit"/, path);
 
       const links = [...markup.matchAll(/<a\b([^>]*\shref="https:\/\/tile\.toolconv\.com\/"[^>]*)>([^<]+)<\/a>/g)];
       assert.equal(links.length, 1, path);
@@ -250,5 +266,18 @@ test("双语瓷砖与地板页面显示正确的示例和普通采购链接", as
       assert.doesNotMatch(attributes, /\bnofollow\b/i, path);
       assert.match(label, locale === "zh" ? /Tile Box Planner.*平方英尺和美元/ : /Tile Box Planner.*square feet, USD/, path);
     }
+  }
+});
+
+test("普通计算器保留登记的数值步长和手动提交", async () => {
+  for (const [route, steps] of [
+    ["/tools/percentage-calculator/", ["0.01", "0.01"]],
+    ["/tools/paint-calculator/", ["0.1", "1", "0.1", "0.1"]],
+  ] as const) {
+    const html = await readPage(route);
+    const workspace = html.match(/<section id="tool-workspace"[\s\S]*?<\/section>/)?.[0];
+    assert.ok(workspace, route);
+    assert.deepEqual([...workspace.matchAll(/<input\b[^>]*\bstep="([^"]+)"/g)].map((match) => match[1]), steps, route);
+    assert.match(workspace, /<button type="submit"/, route);
   }
 });

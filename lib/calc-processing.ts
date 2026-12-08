@@ -40,7 +40,7 @@ export interface CalcField {
   defaultValue: string;
   min?: number;
   max?: number;
-  step?: number;
+  step?: number | "any";
   suffix?: string;
   prefix?: string;
   options?: Array<{ value: string; label: { en: string; zh: string } }>;
@@ -329,10 +329,10 @@ export const CALC_TOOL_DEFINITIONS: Record<CalcToolSlug, CalcToolDefinition> = {
     title: { en: "Tile Calculator", zh: "瓷砖计算器" },
     formula: { en: "Tiles = area / tile area, with waste allowance.", zh: "瓷砖数量 = 面积 / 单片瓷砖面积，并加入损耗。" },
     fields: [
-      { key: "areaSqm", type: "number", label: { en: "Area", zh: "铺贴面积" }, defaultValue: "18", suffix: "m2", min: 0, step: 0.1 },
-      { key: "tileWidthCm", type: "number", label: { en: "Tile width", zh: "瓷砖宽度" }, defaultValue: "60", suffix: "cm", min: 1, step: 0.1 },
-      { key: "tileHeightCm", type: "number", label: { en: "Tile height", zh: "瓷砖高度" }, defaultValue: "60", suffix: "cm", min: 1, step: 0.1 },
-      { key: "wastePercent", type: "number", label: { en: "Waste", zh: "损耗" }, defaultValue: "10", suffix: "%", min: 0, step: 0.1 },
+      { key: "areaSqm", type: "number", label: { en: "Area", zh: "铺贴面积" }, defaultValue: "18", suffix: "m2", min: 0, step: "any" },
+      { key: "tileWidthCm", type: "number", label: { en: "Tile width", zh: "瓷砖宽度" }, defaultValue: "60", suffix: "cm", min: 0, step: "any" },
+      { key: "tileHeightCm", type: "number", label: { en: "Tile height", zh: "瓷砖高度" }, defaultValue: "60", suffix: "cm", min: 0, step: "any" },
+      { key: "wastePercent", type: "number", label: { en: "Waste", zh: "损耗" }, defaultValue: "10", suffix: "%", min: 0, step: "any" },
     ],
   },
   "flooring-calculator": {
@@ -340,9 +340,9 @@ export const CALC_TOOL_DEFINITIONS: Record<CalcToolSlug, CalcToolDefinition> = {
     title: { en: "Flooring Calculator", zh: "地板计算器" },
     formula: { en: "Boxes = floor area with waste / box coverage.", zh: "箱数 = 含损耗地面面积 / 每箱覆盖面积。" },
     fields: [
-      { key: "areaSqm", type: "number", label: { en: "Floor area", zh: "地面面积" }, defaultValue: "42", suffix: "m2", min: 0, step: 0.1 },
-      { key: "boxCoverageSqm", type: "number", label: { en: "Box coverage", zh: "每箱覆盖" }, defaultValue: "2.2", suffix: "m2", min: 0.01, step: 0.01 },
-      { key: "wastePercent", type: "number", label: { en: "Waste", zh: "损耗" }, defaultValue: "8", suffix: "%", min: 0, step: 0.1 },
+      { key: "areaSqm", type: "number", label: { en: "Floor area", zh: "地面面积" }, defaultValue: "42", suffix: "m2", min: 0, step: "any" },
+      { key: "boxCoverageSqm", type: "number", label: { en: "Box coverage", zh: "每箱覆盖" }, defaultValue: "2.2", suffix: "m2", min: 0, step: "any" },
+      { key: "wastePercent", type: "number", label: { en: "Waste", zh: "损耗" }, defaultValue: "8", suffix: "%", min: 0, step: "any" },
     ],
   },
   "age-calculator": {
@@ -856,8 +856,8 @@ export function calculateTool(slug: CalcToolSlug, values: Record<string, string>
     return {
       primary: { label: { en: "Tiles needed", zh: "所需瓷砖" }, value: formatNumber(locale, tiles, 0) },
       rows: [
-        { label: { en: "Area with waste", zh: "含损耗面积" }, value: `${formatNumber(locale, area, 2)} m2` },
-        { label: { en: "Single tile area", zh: "单片面积" }, value: `${formatNumber(locale, tileArea, 4)} m2` },
+        { label: { en: "Area with waste", zh: "含损耗面积" }, value: `${formatNumber(locale, area, 6)} m2` },
+        { label: { en: "Single tile area", zh: "单片面积" }, value: `${formatNumber(locale, tileArea, 8)} m2` },
       ],
     };
   }
@@ -874,8 +874,8 @@ export function calculateTool(slug: CalcToolSlug, values: Record<string, string>
     return {
       primary: { label: { en: "Boxes needed", zh: "所需箱数" }, value: formatNumber(locale, boxes, 0) },
       rows: [
-        { label: { en: "Area with waste", zh: "含损耗面积" }, value: `${formatNumber(locale, area, 2)} m2` },
-        { label: { en: "Estimated coverage", zh: "预计覆盖" }, value: `${formatNumber(locale, coveredArea(boxes, boxCoverage), 2)} m2` },
+        { label: { en: "Area with waste", zh: "含损耗面积" }, value: `${formatNumber(locale, area, 6)} m2` },
+        { label: { en: "Estimated coverage", zh: "预计覆盖" }, value: `${formatNumber(locale, coveredArea(boxes, boxCoverage), 6)} m2` },
       ],
     };
   }

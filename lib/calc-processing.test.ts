@@ -114,6 +114,61 @@ test("地板箱数和预计覆盖面积按十进制处理整数边界", () => {
   }
 });
 
+test("双语材料计算保留实际面积精度和整片、整箱边界", () => {
+  for (const locale of ["en", "zh"] as const) {
+    assert.equal(calculateTool("tile-calculator", defaultCalcValues("tile-calculator"), locale).primary.value, "55");
+    for (const [areaSqm, count] of [["4.2", "32"], ["4.02", "30"], ["4.021", "31"]]) {
+      const result = calculateTool("tile-calculator", {
+        areaSqm, tileWidthCm: "67", tileHeightCm: "20", wastePercent: "0",
+      }, locale);
+      assert.equal(result.primary.value, count, areaSqm);
+      assert.deepEqual(result.rows.map(({ value }) => value), [`${areaSqm} m2`, "0.134 m2"]);
+    }
+    for (const [areaSqm, count, areaWithWaste] of [["2.5", "9", "2.7"], ["2.51", "10", "2.7108"]]) {
+      const result = calculateTool("flooring-calculator", { areaSqm, boxCoverageSqm: "0.3", wastePercent: "8" }, locale);
+      assert.equal(result.primary.value, count, areaSqm);
+      assert.equal(result.rows[0].value, `${areaWithWaste} m2`);
+    }
+  }
+});
+
+test("材料数量使用厘米小数尺寸、每箱小数覆盖面积和小数损耗", () => {
+  const tiles = calculateTool("tile-calculator", {
+    areaSqm: "4.021", tileWidthCm: "67.01", tileHeightCm: "20.02", wastePercent: "0",
+  }, "en");
+  assert.equal(tiles.primary.value, "30");
+  assert.equal(tiles.rows[1].value, "0.13415402 m2");
+  assert.equal(calculateTool("tile-calculator", {
+    areaSqm: "4.02", tileWidthCm: "67", tileHeightCm: "20", wastePercent: "0.025",
+  }, "en").primary.value, "31");
+
+  const flooring = calculateTool("flooring-calculator", { areaSqm: "2.51", boxCoverageSqm: "0.301", wastePercent: "8" }, "zh");
+  assert.equal(flooring.primary.value, "10");
+  assert.equal(flooring.rows[1].value, "3.01 m2");
+});
+
+test("材料面积、尺寸和覆盖必须为正值，非负损耗可以为零", () => {
+  const inputs = [
+    ["tile-calculator", ["areaSqm", "tileWidthCm", "tileHeightCm"]],
+    ["flooring-calculator", ["areaSqm", "boxCoverageSqm"]],
+  ] as const;
+  for (const [slug, fields] of inputs) {
+    const defaults = defaultCalcValues(slug);
+    for (const field of fields) {
+      for (const invalid of ["", "0", "-0.01", "Infinity"]) {
+        assert.throws(() => calculateTool(slug, { ...defaults, [field]: invalid }, "en"), {
+          name: "CalcProcessingError", field,
+        });
+      }
+    }
+    assert.throws(() => calculateTool(slug, { ...defaults, wastePercent: "-0.01" }, "zh"), {
+      name: "CalcProcessingError", field: "wastePercent",
+    });
+    assert.deepEqual(calculateTool(slug, { ...defaults, wastePercent: "" }, "zh"),
+      calculateTool(slug, { ...defaults, wastePercent: "0" }, "zh"));
+  }
+});
+
 test("材料箱数保留极小正损耗以及超过安全整数的结果", () => {
   const values = { boxCoverageSqm: "0.1", wastePercent: "1e-9999999999" };
   const exact = calculateTool("flooring-calculator", { ...values, areaSqm: "0.3" }, "en");
