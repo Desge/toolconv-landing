@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { US_PAGE_SLUGS } from "../data/public-pages";
 import { ALL_TOOLS, toolRoutePath } from "../data/tools-registry";
 import { LOCALES, absoluteLocalizedUrl, localizedAlternates, localizedPath, type Locale } from "../lib/locale";
 
@@ -79,6 +80,31 @@ test("英中首页的格式对比和术语百科入口是可抓取的同语言�
       assertLocalizedMetadata(index, locale, guide.index);
       assertLocalizedMetadata(article, locale, guide.page);
     }
+  }
+});
+
+test("英中首页的美国个人金融目录入口跟在澳洲工具之后，打开同语言目录", async () => {
+  for (const locale of LOCALES) {
+    const route = "/us/";
+    const path = localizedPath(locale, route);
+    const [home, directory] = await Promise.all([readPage(localizedPath(locale)), readPage(path)]);
+    assertLocalizedMetadata(home, locale);
+    assertLocalizedMetadata(directory, locale, route);
+
+    const main = home.match(/<main\b[^>]*\bid="main-content"[^>]*>([\s\S]*?)<\/main>/)?.[1];
+    assert.ok(main, path);
+    const links = pageLinks(main);
+    const entries = links.filter(({ href }) => href === "/us/" || href === "/zh/us/");
+    const title = locale === "zh" ? "美国个人金融计算器" : "US Personal Finance Calculators";
+    assert.deepEqual(entries.map(({ href, text }) => ({ href, text })), [{ href: path, text: title }]);
+    assert.doesNotMatch(entries[0].attributes, /\bnofollow\b|\btabindex="-1"/i, path);
+
+    const lastAustralianLink = links.findIndex(({ href }) => href === localizedPath(locale, "/au/tax-return-checklist-2026/"));
+    assert.ok(lastAustralianLink >= 0 && lastAustralianLink < links.indexOf(entries[0]), path);
+    assert.deepEqual(
+      pageLinks(directory).map(({ href }) => href).filter((href) => href && href.startsWith(path) && href !== path),
+      US_PAGE_SLUGS.map((slug) => localizedPath(locale, `/us/${slug}/`)),
+    );
   }
 });
 

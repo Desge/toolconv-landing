@@ -224,6 +224,13 @@ export default function HomePageContent({ locale }: { locale: Locale }) {
           </div>
         </div>
       </section>
+
+      <Link
+        href={localizedPath(locale, "/us/")}
+        className="inline-flex max-w-full rounded border border-slate-300 bg-white px-3 py-3 text-sm font-semibold text-teal-700 hover:border-teal-300 hover:bg-teal-50 hover:text-teal-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+      >
+        {isZh ? "美国个人金融计算器" : "US Personal Finance Calculators"}
+      </Link>
     </div>
   );
 }
