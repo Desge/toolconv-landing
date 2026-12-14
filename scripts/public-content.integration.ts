@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { US_PAGE_SLUGS } from "../data/public-pages";
+import { AU_PAGE_SLUGS, US_PAGE_SLUGS } from "../data/public-pages";
 import { ALL_TOOLS, toolRoutePath } from "../data/tools-registry";
 import { LOCALES, absoluteLocalizedUrl, localizedAlternates, localizedPath, type Locale } from "../lib/locale";
 
@@ -305,5 +305,50 @@ test("普通计算器保留登记的数值步长和手动提交", async () => {
     assert.ok(workspace, route);
     assert.deepEqual([...workspace.matchAll(/<input\b[^>]*\bstep="([^"]+)"/g)].map((match) => match[1]), steps, route);
     assert.match(workspace, /<button type="submit"/, route);
+  }
+});
+
+test("双语澳洲税务专区目录链出全部 10 个同语言子页，全部 20 个子页含无自链互链", async () => {
+  for (const locale of LOCALES) {
+    const isZh = locale === "zh";
+    const hubPath = localizedPath(locale, "/au/");
+    const hubHtml = await readPage(hubPath);
+    assertLocalizedMetadata(hubHtml, locale, "/au/");
+
+    const hubMain = hubHtml.match(/<main\b[^>]*\bid="main-content"[^>]*>([\s\S]*?)<\/main>/)?.[1];
+    assert.ok(hubMain, hubPath);
+    assert.ok(hubMain.includes(isZh ? "办公设备抵扣指南" : "Product Deduction Guides"), hubPath);
+    assert.ok(hubMain.includes(isZh ? "如何使用本专区工具" : "How to use these tools"), hubPath);
+    assert.ok(hubMain.includes(isZh ? "仅供参考，不构成税务建议。" : "Educational estimates only. Not tax advice."), hubPath);
+
+    const hubLinks = pageLinks(hubMain);
+    const expectedSubpages = AU_PAGE_SLUGS.map((slug) => localizedPath(locale, `/au/${slug}/`));
+    const actualSubpages = hubLinks
+      .map(({ href }) => href)
+      .filter((href): href is string => Boolean(href && href.startsWith(hubPath) && href !== hubPath));
+    assert.deepEqual(actualSubpages, expectedSubpages, hubPath);
+    assert.ok(hubLinks.some(({ href }) => href === localizedPath(locale, "/tools/")), `${hubPath} missing /tools/ link`);
+
+    for (const slug of AU_PAGE_SLUGS) {
+      const route = `/au/${slug}/`;
+      const pagePath = localizedPath(locale, route);
+      const html = await readPage(pagePath);
+      assertLocalizedMetadata(html, locale, route);
+
+      const relatedSection = html.match(/<section\b[^>]*aria-labelledby="au-related-tools-heading"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+      assert.ok(relatedSection, `${pagePath} missing related links section`);
+      assert.ok(relatedSection.includes(isZh ? "相关澳洲税务工具与指南" : "Related AU Tax Tools &amp; Guides"), pagePath);
+
+      const sectionLinks = pageLinks(relatedSection).map(({ href }) => href).filter((href): href is string => Boolean(href));
+      assert.ok(sectionLinks.includes(hubPath), `${pagePath} missing back-to-hub link`);
+
+      const relatedHrefs = sectionLinks.filter((href) => href !== hubPath);
+      assert.equal(relatedHrefs.length, 6, `${pagePath} should render 6 related AU links`);
+      assert.equal(new Set(relatedHrefs).size, 6, `${pagePath} has duplicate related AU links`);
+      assert.ok(!relatedHrefs.includes(pagePath), `${pagePath} must not self-link`);
+      for (const href of relatedHrefs) {
+        assert.ok(expectedSubpages.includes(href), `${pagePath} unexpected related link ${href}`);
+      }
+    }
   }
 });
