@@ -10,7 +10,7 @@ export default function AUHubPageContent({ locale }: { locale: Locale }) {
     ? [
         {
           title: "1. 先核对设备与购买抵扣要点",
-          desc: "准备在 EOFY 期间购买办公设备前，先浏览「EOFY 购买指南」或下方对应的「办公设备抵扣指南」，了解工作用途区分与凭证保存的基本要求。",
+          desc: "准备在 EOFY 期间购买办公设备前，先浏览「EOFY 购买指南」或上方对应的「办公设备抵扣指南」，了解工作用途区分与凭证保存的基本要求。",
         },
         {
           title: "2. 按场景选择计算器做估算",
@@ -24,7 +24,7 @@ export default function AUHubPageContent({ locale }: { locale: Locale }) {
     : [
         {
           title: "1. Check purchase and item rules first",
-          desc: "Before estimating a claim, start with the EOFY Work Purchase Guide or the relevant Product Deduction Guide below to review work-use and record-keeping basics.",
+          desc: "Before estimating a claim, start with the EOFY Work Purchase Guide or the relevant Product Deduction Guide above to review work-use and record-keeping basics.",
         },
         {
           title: "2. Estimate with the matching calculator",
