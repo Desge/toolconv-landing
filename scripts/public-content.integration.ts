@@ -352,3 +352,114 @@ test("双语澳洲税务专区目录链出全部 10 个同语言子页，全部 
     }
   }
 });
+
+test("双语美国金融专区目录、总览页去重直达链接、中文工作区本地化与 20 页无自链互链完整生效", async () => {
+  const calculatorSlugs = US_PAGE_SLUGS.filter((slug) => slug !== "us-financial-calculators-guide");
+  const forbiddenZhUiPhrases = [
+    "Initial Balance",
+    "Annual Contribution",
+    "Current HSA Balance",
+    "Expected Annual Return",
+    "Projected Balance",
+    "Year-by-year projection",
+    "Annual Salary",
+    "Employer Match Rate",
+    "Estimated 401(k) Balance",
+    "Months of Coverage",
+    "Emergency fund target",
+    "Your Debts",
+    "Avalanche Payoff Plan",
+    "Loan Balance",
+    "Payoff Comparison",
+    "Savings Goal (USD)",
+    "Monthly savings needed",
+    "Net Worth Calculator",
+    "Total Assets",
+    "Withdrawal Multiplier",
+    "Your FIRE number",
+  ];
+
+  for (const locale of LOCALES) {
+    const isZh = locale === "zh";
+    const hubPath = localizedPath(locale, "/us/");
+    const hubHtml = await readPage(hubPath);
+    assertLocalizedMetadata(hubHtml, locale, "/us/");
+
+    const hubMain = hubHtml.match(/<main\b[^>]*\bid="main-content"[^>]*>([\s\S]*?)<\/main>/)?.[1];
+    assert.ok(hubMain, hubPath);
+    assert.ok(hubMain.includes(isZh ? "退休与投资" : "Retirement &amp; Investing"), hubPath);
+    assert.ok(hubMain.includes(isZh ? "债务与储蓄" : "Debt &amp; Savings"), hubPath);
+    assert.ok(hubMain.includes(isZh ? "净资产、FIRE 与总览指南" : "Net Worth, FIRE &amp; Guide"), hubPath);
+    assert.ok(hubMain.includes(isZh ? "如何使用本专区工具" : "How to use these tools"), hubPath);
+    assert.ok(hubMain.includes(isZh ? "仅供参考，不构成财务或税务建议" : "Educational estimates only. Not financial or tax advice."), hubPath);
+
+    const hubLinks = pageLinks(hubMain);
+    const expectedSubpages = US_PAGE_SLUGS.map((slug) => localizedPath(locale, `/us/${slug}/`));
+    const actualSubpages = hubLinks
+      .map(({ href }) => href)
+      .filter((href): href is string => Boolean(href && href.startsWith(hubPath) && href !== hubPath));
+    assert.deepEqual(actualSubpages, expectedSubpages, hubPath);
+    assert.ok(hubLinks.some(({ href }) => href === localizedPath(locale, "/tools/")), `${hubPath} missing /tools/ link`);
+
+    const inlinkCounts = new Map<string, number>(expectedSubpages.map((href) => [href, 0]));
+
+    for (const slug of US_PAGE_SLUGS) {
+      const route = `/us/${slug}/`;
+      const pagePath = localizedPath(locale, route);
+      const html = await readPage(pagePath);
+      assertLocalizedMetadata(html, locale, route);
+
+      const main = html.match(/<main\b[^>]*\bid="main-content"[^>]*>([\s\S]*?)<\/main>/)?.[1];
+      assert.ok(main, `${pagePath} missing main-content`);
+      const mainMarkup = main.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "");
+
+      // 总览页校验：主正文区块与主标题仅渲染 1 次、含 Net Worth & FIRE 小节、直达全部 9 个同语言计算器
+      if (slug === "us-financial-calculators-guide") {
+        const overviewTitle = isZh ? "美国个人金融计算器总览" : "US Personal Finance Calculators Overview";
+        const overviewHeadings = mainMarkup.match(new RegExp(`<h2\\b[^>]*>${overviewTitle}</h2>`, "g")) ?? [];
+        const overviewArticles = mainMarkup.match(/<article\b[^>]*aria-labelledby="us-guide-overview-heading"/g) ?? [];
+        assert.equal(overviewHeadings.length, 1, `${pagePath} overview heading must render once`);
+        assert.equal(overviewArticles.length, 1, `${pagePath} overview article must render once`);
+        assert.ok(mainMarkup.includes(isZh ? "净资产与 FIRE" : "Net Worth &amp; FIRE"), `${pagePath} missing Net Worth & FIRE section`);
+
+        const article = mainMarkup.match(/<article\b[^>]*aria-labelledby="us-guide-overview-heading"[^>]*>([\s\S]*?)<\/article>/)?.[1];
+        assert.ok(article, `${pagePath} missing overview article`);
+        const articleHrefs = pageLinks(article).map(({ href }) => href).filter((href): href is string => Boolean(href));
+        assert.deepEqual(
+          [...articleHrefs].sort(),
+          calculatorSlugs.map((calcSlug) => localizedPath(locale, `/us/${calcSlug}/`)).sort(),
+          `${pagePath} guide body must link to all 9 calculators`,
+        );
+      }
+
+      // 全部 9 个中文计算器页面不含已知英文硬编码 UI 文案
+      if (isZh && slug !== "us-financial-calculators-guide") {
+        for (const phrase of forbiddenZhUiPhrases) {
+          assert.ok(!mainMarkup.includes(phrase), `${pagePath} contains unlocalized English UI phrase: ${phrase}`);
+        }
+      }
+
+      // 全部 20 个子页的相关工具互链校验
+      const relatedSection = html.match(/<section\b[^>]*aria-labelledby="us-related-tools-heading"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+      assert.ok(relatedSection, `${pagePath} missing related links section`);
+      assert.ok(relatedSection.includes(isZh ? "相关工具" : "Related Tools"), pagePath);
+      assert.ok(relatedSection.includes(isZh ? "返回美国金融专区" : "Back to US Finance Tools"), pagePath);
+
+      const sectionLinks = pageLinks(relatedSection).map(({ href }) => href).filter((href): href is string => Boolean(href));
+      assert.ok(sectionLinks.includes(hubPath), `${pagePath} missing back-to-hub link`);
+
+      const relatedHrefs = sectionLinks.filter((href) => href !== hubPath);
+      assert.equal(relatedHrefs.length, 6, `${pagePath} should render 6 related US links`);
+      assert.equal(new Set(relatedHrefs).size, 6, `${pagePath} has duplicate related US links`);
+      assert.ok(!relatedHrefs.includes(pagePath), `${pagePath} must not self-link`);
+      for (const href of relatedHrefs) {
+        assert.ok(expectedSubpages.includes(href), `${pagePath} unexpected related link ${href}`);
+        inlinkCounts.set(href, (inlinkCounts.get(href) ?? 0) + 1);
+      }
+    }
+
+    for (const [href, count] of inlinkCounts.entries()) {
+      assert.ok(count >= 1, `${href} must have >= 1 inlink from sibling US pages, got ${count}`);
+    }
+  }
+});
