@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import Link from "next/link";
+import Link from "../components/common/AppLink";
 import { Children, isValidElement } from "react";
 import HomePageContent from "../components/pages/HomePageContent";
 

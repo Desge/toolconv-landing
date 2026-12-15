@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import {
   US_DEBT_SAVINGS_PAGES,
   US_NETWORTH_FIRE_PAGES,

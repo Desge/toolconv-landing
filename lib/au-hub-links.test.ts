@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import Link from "next/link";
+import Link from "../components/common/AppLink";
 import { Children, isValidElement, type ReactNode } from "react";
 import AURelatedLinks from "../components/au/AURelatedLinks";
 import AUHubPageContent from "../components/pages/AUHubPageContent";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { usPagePath } from "@/data/us-pages";
 import type { Locale } from "@/lib/locale";
 

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import type { Locale } from "@/lib/locale";
 import { localizedPath } from "@/lib/locale";
 import { COMPARE_PAIRS } from "@/data/compare-pairs";

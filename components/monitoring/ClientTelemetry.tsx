@@ -2,7 +2,8 @@
 
 import { useEffect } from "react";
 import { useReportWebVitals } from "next/web-vitals";
-import { reportClientError, reportMonitoringEvent } from "@/components/monitoring/client-monitoring";
+import { flushWebVitals, reportClientError, reportMonitoringEvent } from "@/components/monitoring/client-monitoring";
+import { isAutomatedBrowser } from "@/lib/monitoring-bot";
 
 export default function ClientTelemetry() {
   useReportWebVitals((metric) => {
@@ -18,6 +19,9 @@ export default function ClientTelemetry() {
   });
 
   useEffect(() => {
+    // 无头浏览器与爬虫环境直接跳过监听注册，零额外开销与请求。
+    if (isAutomatedBrowser()) return;
+
     const onError = (event: ErrorEvent) => {
       reportClientError("runtime-error", event.error || event.message, {
         name: event.filename || event.error?.name,
@@ -29,11 +33,25 @@ export default function ClientTelemetry() {
       reportClientError("unhandled-rejection", event.reason);
     };
 
+    const onPageHide = () => {
+      flushWebVitals();
+    };
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "hidden") {
+        flushWebVitals();
+      }
+    };
+
     window.addEventListener("error", onError);
     window.addEventListener("unhandledrejection", onUnhandledRejection);
+    window.addEventListener("pagehide", onPageHide);
+    document.addEventListener("visibilitychange", onVisibilityChange);
     return () => {
       window.removeEventListener("error", onError);
       window.removeEventListener("unhandledrejection", onUnhandledRejection);
+      window.removeEventListener("pagehide", onPageHide);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
     };
   }, []);
 

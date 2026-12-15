@@ -1,23 +1,30 @@
+import { isAutomatedUserAgent } from "@/lib/monitoring-bot";
+
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const MAX_BODY_BYTES = 16_384;
-const allowedTypes = new Set(["web-vital", "runtime-error", "unhandled-rejection", "tool-error"]);
+const MAX_BATCH_METRICS = 12;
+const allowedTypes = new Set(["web-vital", "web-vital-batch", "runtime-error", "unhandled-rejection", "tool-error"]);
 
-type MonitoringPayload = {
-  type?: string;
+type MetricPayload = {
   page?: string;
   locale?: string;
   toolSlug?: string;
   name?: string;
-  message?: string;
-  stack?: string;
   value?: number;
   rating?: string;
   id?: string;
   delta?: number;
   navigationType?: string;
   timestamp?: number;
+};
+
+type MonitoringPayload = MetricPayload & {
+  type?: string;
+  message?: string;
+  stack?: string;
+  metrics?: unknown;
 };
 
 function cleanText(value: unknown, maxLength: number) {
@@ -28,9 +35,47 @@ function cleanNumber(value: unknown) {
   return typeof value === "number" && Number.isFinite(value) ? value : undefined;
 }
 
+function normalizeMetric(value: unknown) {
+  if (!value || typeof value !== "object") return null;
+  const metric = value as MetricPayload;
+  const name = cleanText(metric.name, 120);
+  if (!name) return null;
+
+  return {
+    page: cleanText(metric.page, 300),
+    locale: cleanText(metric.locale, 12),
+    toolSlug: cleanText(metric.toolSlug, 120),
+    name,
+    value: cleanNumber(metric.value),
+    rating: cleanText(metric.rating, 40),
+    id: cleanText(metric.id, 120),
+    delta: cleanNumber(metric.delta),
+    navigationType: cleanText(metric.navigationType, 80),
+    timestamp: cleanNumber(metric.timestamp),
+  };
+}
+
 function normalizePayload(value: MonitoringPayload) {
   const type = cleanText(value.type, 40);
   if (!type || !allowedTypes.has(type)) return null;
+
+  if (type === "web-vital-batch") {
+    if (!Array.isArray(value.metrics)) return null;
+    const metrics = value.metrics
+      .slice(0, MAX_BATCH_METRICS)
+      .map(normalizeMetric)
+      .filter((item): item is NonNullable<ReturnType<typeof normalizeMetric>> => item !== null);
+    if (metrics.length === 0) return null;
+
+    return {
+      type,
+      page: cleanText(value.page, 300),
+      locale: cleanText(value.locale, 12),
+      toolSlug: cleanText(value.toolSlug, 120),
+      metrics,
+      timestamp: cleanNumber(value.timestamp),
+    };
+  }
 
   return {
     type,
@@ -50,6 +95,13 @@ function normalizePayload(value: MonitoringPayload) {
 }
 
 export async function POST(request: Request) {
+  const userAgent = cleanText(request.headers.get("user-agent"), 220);
+
+  // 对明显爬虫或无头浏览器 UA 直接丢弃并跳过日志，避免产生无效函数耗时与日志噪声。
+  if (isAutomatedUserAgent(userAgent)) {
+    return Response.json({ ok: true, ignored: true }, { status: 202 });
+  }
+
   const raw = await request.text();
   if (Buffer.byteLength(raw, "utf8") > MAX_BODY_BYTES) {
     return Response.json({ error: "Monitoring payload is too large." }, { status: 413 });
@@ -65,7 +117,6 @@ export async function POST(request: Request) {
   const event = normalizePayload(parsed);
   if (!event) return Response.json({ error: "Unknown monitoring event type." }, { status: 400 });
 
-  const userAgent = cleanText(request.headers.get("user-agent"), 220);
   const referer = cleanText(request.headers.get("referer"), 300);
 
   // 生产环境可由托管平台日志采集；这里不记录用户输入内容，只记录定位错误所需的页面和指标摘要。
@@ -76,7 +127,7 @@ export async function POST(request: Request) {
     receivedAt: new Date().toISOString(),
   };
 
-  if (event.type === "web-vital") {
+  if (event.type === "web-vital" || event.type === "web-vital-batch") {
     console.info("[toolconv-monitoring:web-vital]", JSON.stringify(record));
   } else {
     console.warn("[toolconv-monitoring:runtime]", JSON.stringify(record));

@@ -9,3 +9,5 @@
 - `data/compare-pairs.ts` 的对比页工具入口先核对工具注册，再用注册表生成同语言地址。同一个工具覆盖两种转换方向时，用一个入口并在正文说明输入与输出。两种方向分别使用不同工具时，按方向列出两个工具的登记名称和链接。英中首页通过普通链接进入同语言的 `/compare/` 和 `/learn/` 索引。
 - `/tools/[slug]/` 与 `/convert/[slug]/` 复用 `components/pages/ToolDetailPageContent.tsx`。工具专属说明按类别维护在 `data/tool-content.*.ts`，使用现有的引言、步骤、场景、公式及 FAQ 字段。核对同一工具是否在多个内容文件中定义，`data/tool-content.ts` 后合并的条目优先。
 - 大多数文件和计算工具在浏览器运行。公开网页远程检查通过 `app/api/check/[slug]/route.ts` 发起，说明中须明确发送的目标地址与检查范围。
+- 所有站内链接统一使用 `components/common/AppLink.tsx`（默认 `prefetch={false}`），禁止在 `app/` 或 `components/` 直接引入 `next/link`，避免视口自动 RSC 预取风暴。
+- 监控上报（`components/monitoring/client-monitoring.ts`、`app/api/monitoring/route.ts`）共用 `lib/monitoring-bot.ts` 拦截爬虫与无头浏览器；Web Vitals 按 10% 采样并在页面隐藏/离开时合并为单次 `web-vital-batch`。`lib/static-headers.ts` 仅为 `public/` 下的 SEO 文件与静态资源配置 `Cache-Control`，不覆盖 HTML、`/api/*`、308 与 404。

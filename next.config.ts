@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { rootRedirects } from "./lib/root-redirects";
+import { staticAssetHeaders } from "./lib/static-headers";
 
 const nextConfig: NextConfig = {
   // Web 远程检查工具需要服务端 API，不能使用纯静态导出模式。
@@ -9,6 +10,9 @@ const nextConfig: NextConfig = {
   experimental: { caseSensitiveRoutes: true },
   async redirects() {
     return rootRedirects();
+  },
+  async headers() {
+    return staticAssetHeaders();
   },
   images: {
     unoptimized: true,

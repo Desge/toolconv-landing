@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { usePathname } from "next/navigation";
 import type { Locale } from "@/lib/locale";
 import { LOCALES, LOCALE_NAMES, localizedPath, switchLocalePath } from "@/lib/locale";

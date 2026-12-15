@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import type { Locale } from "@/lib/locale";
 import { localizedPath, absoluteLocalizedUrl } from "@/lib/locale";
 import { GLOSSARY } from "@/data/glossary";

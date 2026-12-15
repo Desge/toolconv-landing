@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import { auPagePath, getRelatedAuPages } from "@/data/au-pages";
 import { localizedPath, type Locale } from "@/lib/locale";
 

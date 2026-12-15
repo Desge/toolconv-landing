@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/common/AppLink";
 import type { Locale } from "@/lib/locale";
 import { absoluteLocalizedUrl, localizedPath } from "@/lib/locale";
 import { getCategoryByKey } from "@/data/categories";

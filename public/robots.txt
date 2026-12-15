@@ -1,12 +1,30 @@
-# 默认放行所有爬虫（含搜索引擎与 AI/LLM 答案引擎爬虫）
+# 默认放行常规访问与未列明的正常爬虫
 User-agent: *
 Allow: /
 
-# GEO：显式欢迎生成式引擎爬虫（ChatGPT/Perplexity/Claude/Gemini）
-# 这些爬虫用于训练与实时引用，放行是 GEO 的前提
-User-agent: GPTBot
+# 显式放行主流搜索引擎与广告审核爬虫
+User-agent: Googlebot
 Allow: /
 
+User-agent: Google-InspectionTool
+Allow: /
+
+User-agent: Mediapartners-Google
+Allow: /
+
+User-agent: AdsBot-Google
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+User-agent: DuckDuckBot
+Allow: /
+
+# 显式放行轻量实时问答搜索爬虫（用于实时检索与引用）
 User-agent: OAI-SearchBot
 Allow: /
 
@@ -16,23 +34,74 @@ Allow: /
 User-agent: PerplexityBot
 Allow: /
 
-User-agent: ClaudeBot
-Allow: /
+# 拦截高消耗、无头渲染、批量训练与商业 SEO 采集爬虫
+User-agent: meta-webindexer
+Disallow: /
 
-User-agent: anthropic-ai
-Allow: /
+User-agent: meta-externalagent
+Disallow: /
 
-User-agent: Google-Extended
-Allow: /
+User-agent: meta-externalfetcher
+Disallow: /
 
 User-agent: Bytespider
-Allow: /
+Disallow: /
 
 User-agent: CCBot
-Allow: /
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: anthropic-ai
+Disallow: /
+
+User-agent: GPTBot
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: Amazonbot
+Disallow: /
+
+User-agent: PetalBot
+Disallow: /
+
+User-agent: AhrefsBot
+Disallow: /
+
+User-agent: SemrushBot
+Disallow: /
+
+User-agent: MJ12bot
+Disallow: /
+
+User-agent: DotBot
+Disallow: /
+
+User-agent: BLEXBot
+Disallow: /
+
+User-agent: DataForSeoBot
+Disallow: /
+
+User-agent: Barkrowler
+Disallow: /
+
+User-agent: SeznamBot
+Disallow: /
+
+User-agent: Sogou
+Disallow: /
+
+User-agent: YisouSpider
+Disallow: /
+
+User-agent: Scrapy
+Disallow: /
 
 Sitemap: https://toolconv.com/sitemap.xml
 
 # GEO：LLM 工具读取的站点目录（llms.txt 协议）
 # https://toolconv.com/llms.txt
-
