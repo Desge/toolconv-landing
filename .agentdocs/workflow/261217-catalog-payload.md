@@ -31,12 +31,12 @@
 - 剥离 `<script>` 后与基线逐行对比：四页 HTML 仅脚本预加载 chunk 哈希不同，可见文本、链接与 JSON-LD 完全一致。
 - `npm run lint`、134 项单元测试、12 项 public-content、4 项 html-lang、4 项 root-host、2 项 catalog-payload 集成测试、`verify:seo`、`verify:links`（442 路由 / 334 内链）、`verify:deployment` 全部通过。
 - Playwright 浏览器验证：`/tools/` 搜索 `compress` 出现 4 条建议，方向键 + Enter 打开 `/tools/compress-pdf/`；导航 Tools 菜单进入 `/categories/pdf/`；语言切换进入 `/zh/tools/`；中文搜索 `压缩` 打开 `/zh/tools/image-compress/`；工具卡片点击进入 `/zh/tools/length-converter/`。
-- Vercel Preview 待回填。
+- Vercel Preview：`dpl_H9PpHexDPn6UunUJeeD45VX3N8MY`（`https://toolconv-landing-8sehbskay-desges-projects.vercel.app`），target preview，状态 Ready，源码提交 `56cb71b`。通过 Vercel Deployment Protection 绕过核对四页 HTML：字节数、最大 RSC 段、123 个工具链接、canonical 与 en/zh/x-default hreflang 均与本地构建一致。
 
 ## TODO
 
 - [x] 精简客户端搜索/目录载荷与纯路由模块
 - [x] 单元测试与构建产物集成回归测试
 - [x] 本地 lint、测试、校验与浏览器验收
-- [ ] Vercel Preview 部署与核验
+- [x] Vercel Preview 部署与核验
 - [ ] 协调者验收后决定是否发布生产（本轮不发布）
