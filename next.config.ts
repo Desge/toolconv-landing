@@ -7,7 +7,11 @@ const nextConfig: NextConfig = {
   trailingSlash: true,
   // 已知页面在进入路由前一次收敛，未知地址直接交给 404。
   skipTrailingSlashRedirect: true,
-  experimental: { caseSensitiveRoutes: true },
+  experimental: {
+    caseSensitiveRoutes: true,
+    // 多根布局下未匹配任何路由时，内置 404 不带 lang；启用后可自带 html/body 声明语言。
+    globalNotFound: true,
+  },
   async redirects() {
     return rootRedirects();
   },

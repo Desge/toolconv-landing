@@ -7,7 +7,7 @@
 - 用 `npm ci` 安装锁定的依赖，使用满足依赖要求的 Node.js 24 或更新版本。
 - 用 `npm run lint` 做 TypeScript 类型检查。本仓库沿用现有文件的排版约定，用 `git diff --check` 校验改动的空白与换行。
 - 用 `npx tsx --test lib/*.test.ts packages/converters/src/__tests__/*.test.ts` 运行 Node.js 原生测试。功能或工具说明发生变化时，用可复现的输入验证示例，并补充适用的页面集成检查。
-- 用 `npm run build` 构建后，通过 `npm run start -- --hostname 127.0.0.1 --port 3197` 预览生产构建。修改公开内容时运行 `npx tsx --test scripts/public-content.integration.ts`，并在浏览器验证关键交互。
+- 用 `npm run build` 构建后，通过 `npm run start -- --hostname 127.0.0.1 --port 3197` 预览生产构建。修改公开内容时运行 `npx tsx --test scripts/public-content.integration.ts`；修改根布局或语言路由时同时运行 `npx tsx --test scripts/html-lang.integration.ts`；并在浏览器验证关键交互。
 
 ## 变更边界
 

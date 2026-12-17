@@ -8,6 +8,10 @@
 
 - `release/root-site.md` 记录根域发布入口、目标确认与验证命令。准备发布 `toolconv.com` 时读取。
 
+## 当前任务文档
+
+- `workflow/261217-zh-html-lang.md` 记录中文路由 `<html lang>` 的服务端声明修正、测试与待验收范围。接续验收或发布时读取。
+
 ## 已归档任务文档
 
 - `workflow/done/261208-material-calculator-input.md` 记录瓷砖与地板计算器的小数输入、双语浏览器验收及回退部署。

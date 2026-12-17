@@ -1,20 +1,14 @@
 import type { Metadata } from "next";
-import ClientTelemetry from "@/components/monitoring/ClientTelemetry";
-import "./globals.css";
+import RootDocument from "@/components/layout/RootDocument";
+import { DEFAULT_LOCALE, SITE_URL } from "@/lib/locale";
+import "../globals.css";
 
 export const metadata: Metadata = {
   title: "toolconv — Free Online Tools & Calculators",
   description: "Free online tools: unit converter, image, PDF, audio, calculators, data, QR codes, video, web tools, and Australian tax calculators.",
-  metadataBase: new URL("https://toolconv.com"),
+  metadataBase: new URL(SITE_URL),
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <html lang="en">
-      <body className="min-h-screen bg-slate-50 text-slate-900 antialiased">
-        <ClientTelemetry />
-        {children}
-      </body>
-    </html>
-  );
+  return <RootDocument lang={DEFAULT_LOCALE}>{children}</RootDocument>;
 }
