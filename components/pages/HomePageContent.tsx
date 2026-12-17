@@ -2,6 +2,7 @@ import Link from "@/components/common/AppLink";
 import type { Locale } from "@/lib/locale";
 import { localizedPath } from "@/lib/locale";
 import { ALL_TOOLS, getToolsByCategory, toolRoutePath } from "@/data/tools-registry";
+import { getToolSearchItems } from "@/lib/tool-search-index";
 import { CATEGORIES } from "@/data/categories";
 import { isFeaturedTool } from "@/data/featured-tools";
 import ToolSearch from "@/components/tools/ToolSearch";
@@ -48,6 +49,7 @@ const taskExamples = [
 
 export default function HomePageContent({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
+  const searchItems = getToolSearchItems(locale);
   const featuredTools = ALL_TOOLS.filter((tool) => isFeaturedTool(tool.slug)).slice(0, 16);
   const quickTools = quickToolSlugs
     .map((slug) => ALL_TOOLS.find((tool) => tool.slug === slug))
@@ -72,7 +74,7 @@ export default function HomePageContent({ locale }: { locale: Locale }) {
             </p>
           </div>
           <div className="lg:pb-1">
-            <ToolSearch tools={ALL_TOOLS} locale={locale} />
+            <ToolSearch tools={searchItems} locale={locale} />
           </div>
         </div>
 
@@ -183,7 +185,11 @@ export default function HomePageContent({ locale }: { locale: Locale }) {
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {featuredTools.map((tool) => (
-            <ToolCard key={tool.slug} tool={tool} locale={locale} />
+            <ToolCard
+              key={tool.slug}
+              tool={{ slug: tool.slug, category: tool.category, title: tool.title[locale], description: tool.description[locale] }}
+              locale={locale}
+            />
           ))}
         </div>
       </section>

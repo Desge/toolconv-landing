@@ -1,10 +1,17 @@
 import Link from "@/components/common/AppLink";
 import type { Locale } from "@/lib/locale";
 import { localizedPath } from "@/lib/locale";
-import type { ToolIndexMeta } from "@/data/tools-registry";
-import { toolRoutePath } from "@/data/tools-registry";
+import { toolRoutePath } from "@/lib/tool-routes";
 
-export default function ToolCard({ tool, locale }: { tool: ToolIndexMeta; locale: Locale }) {
+// 卡片只需当前语言的短字段；服务端页面与客户端目录共用同一结构。
+export interface ToolCardItem {
+  slug: string;
+  category: string;
+  title: string;
+  description: string;
+}
+
+export default function ToolCard({ tool, locale }: { tool: ToolCardItem; locale: Locale }) {
   return (
     <Link
       href={localizedPath(locale, toolRoutePath(tool.slug))}
@@ -16,10 +23,10 @@ export default function ToolCard({ tool, locale }: { tool: ToolIndexMeta; locale
         </span>
         <div className="min-w-0">
           <h3 className="truncate text-sm font-bold text-slate-950 group-hover:text-teal-700">
-            {tool.title[locale]}
+            {tool.title}
           </h3>
           <p className="mt-1 line-clamp-2 text-xs leading-5 text-slate-600">
-            {tool.description[locale]}
+            {tool.description}
           </p>
         </div>
       </div>

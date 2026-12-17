@@ -4,9 +4,10 @@ import { absoluteLocalizedUrl, localizedPath } from "@/lib/locale";
 import type { CategoryDef } from "@/data/categories";
 import type { ToolIndexMeta } from "@/data/tools-registry";
 import { CATEGORIES } from "@/data/categories";
-import ToolCard from "@/components/tools/ToolCard";
+import ToolCatalog from "@/components/tools/ToolCatalog";
 import ToolSearch from "@/components/tools/ToolSearch";
-import { ALL_TOOLS, toolRoutePath } from "@/data/tools-registry";
+import { toolRoutePath } from "@/data/tools-registry";
+import { getToolSearchItems } from "@/lib/tool-search-index";
 import { JsonLd, breadcrumbSchema, collectionPageSchema, itemListSchema } from "@/components/seo/JsonLd";
 
 const CATEGORY_SEO: Record<string, { intro: Record<Locale, string>; tasks: Record<Locale, string[]> }> = {
@@ -85,6 +86,7 @@ export default function CategoryPageContent({
   locale: Locale;
 }) {
   const isZh = locale === "zh";
+  const searchItems = getToolSearchItems(locale);
   const seo = CATEGORY_SEO[category.key];
   const itemList = tools.slice(0, 24).map((tool) => ({ name: tool.title[locale], url: absoluteLocalizedUrl(locale, toolRoutePath(tool.slug)) }));
 
@@ -118,7 +120,7 @@ export default function CategoryPageContent({
             {tools.length} {isZh ? "个工具" : "tools"}
           </p>
         </div>
-        <ToolSearch tools={ALL_TOOLS} locale={locale} />
+        <ToolSearch tools={searchItems} locale={locale} />
       </div>
 
       {seo && (
@@ -149,9 +151,7 @@ export default function CategoryPageContent({
       </div>
 
       <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {tools.map((tool) => (
-          <ToolCard key={tool.slug} tool={tool} locale={locale} />
-        ))}
+        <ToolCatalog tools={searchItems} category={category.key} locale={locale} />
       </div>
     </div>
   );

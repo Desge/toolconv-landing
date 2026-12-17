@@ -6,6 +6,8 @@
 - Vercel 的边缘规则默认忽略大小写。根站重定向的路径前缀和 slug 均通过正则分组关闭该选项。修改规则时用带 `i` 标志的生成表达式运行回归测试，并在使用生产配置的 Vercel 候选上核对大写路径的 404。
 - `www.toolconv.com` 复用同一页面和别名清单，直接返回指向 `SITE_URL` 的绝对地址 308。Vercel 构建器会提前根级补尾斜线规则，因此相对跳转显式排除 www。SEO 文件、静态资源和 API（应用接口）各自走原路径。
 - `data/tools-registry.ts` 是目录与路由的数据源。`components/tools/ToolWorkspace.tsx` 按工具标识加载已有工作区，计算和转换行为以对应的 `lib/` 模块为准。
+- 客户端组件不得接收完整 `ALL_TOOLS`：搜索与目录统一通过 `lib/tool-search-index.ts` 的 `getToolSearchItems(locale)` 传入当前语言短字段（slug/category/title/description/keywords），目录卡片由 `components/tools/ToolCatalog.tsx` 按分类渲染，避免 FAQ/正文与另一语言文案进入初始 HTML 的 RSC 载荷。`scripts/catalog-payload.integration.ts` 守住四个目录类页面体积、RSC 段与 123 个工具链接。
+- 客户端组件引用 `toolRoutePath` / `isConvertSlug` 时从 `lib/tool-routes.ts` 引入（注册表重导出仅服务端用），避免把整份注册表数据打进客户端 JS。
 - 瓷砖和地板的数值字段接受小数。`lib/material-count.ts` 使用输入的原始十进制计算整片和整箱数量，`CalcToolWorkspace` 在这两种工具的输入发生变更时撤下结果及复制入口，等待手动重新计算。
 - `data/compare-pairs.ts` 的对比页工具入口先核对工具注册，再用注册表生成同语言地址。同一个工具覆盖两种转换方向时，用一个入口并在正文说明输入与输出。两种方向分别使用不同工具时，按方向列出两个工具的登记名称和链接。英中首页通过普通链接进入同语言的 `/compare/` 和 `/learn/` 索引。
 - `/tools/[slug]/` 与 `/convert/[slug]/` 复用 `components/pages/ToolDetailPageContent.tsx`。工具专属说明按类别维护在 `data/tool-content.*.ts`，使用现有的引言、步骤、场景、公式及 FAQ 字段。核对同一工具是否在多个内容文件中定义，`data/tool-content.ts` 后合并的条目优先。

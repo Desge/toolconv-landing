@@ -1,13 +1,15 @@
 import Link from "@/components/common/AppLink";
 import type { Locale } from "@/lib/locale";
 import { localizedPath } from "@/lib/locale";
-import { ALL_TOOLS, getToolsByCategory } from "@/data/tools-registry";
+import { getToolsByCategory } from "@/data/tools-registry";
+import { getToolSearchItems } from "@/lib/tool-search-index";
 import { CATEGORIES } from "@/data/categories";
-import ToolCard from "@/components/tools/ToolCard";
+import ToolCatalog from "@/components/tools/ToolCatalog";
 import ToolSearch from "@/components/tools/ToolSearch";
 
 export default function AllToolsPageContent({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
+  const searchItems = getToolSearchItems(locale);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 md:py-8">
@@ -28,7 +30,7 @@ export default function AllToolsPageContent({ locale }: { locale: Locale }) {
               : "Browse every tool entry inside the main toolconv site by task type."}
           </p>
         </div>
-        <ToolSearch tools={ALL_TOOLS} locale={locale} />
+        <ToolSearch tools={searchItems} locale={locale} />
       </div>
 
       <div className="mt-6 flex flex-wrap gap-2">
@@ -45,8 +47,6 @@ export default function AllToolsPageContent({ locale }: { locale: Locale }) {
 
       <div className="mt-8 space-y-10">
         {CATEGORIES.map((cat) => {
-          const tools = getToolsByCategory(cat.key);
-
           return (
             <section key={cat.key}>
               <div className="mb-3 flex items-center justify-between gap-4">
@@ -59,9 +59,7 @@ export default function AllToolsPageContent({ locale }: { locale: Locale }) {
                 </Link>
               </div>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                {tools.map((tool) => (
-                  <ToolCard key={tool.slug} tool={tool} locale={locale} />
-                ))}
+                <ToolCatalog tools={searchItems} category={cat.key} locale={locale} />
               </div>
             </section>
           );

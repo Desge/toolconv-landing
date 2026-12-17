@@ -197,7 +197,11 @@ export default function ToolDetailPageContent({ tool, locale }: { tool: ToolInde
             </h2>
             <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {relatedTools.map((relatedTool) => (
-                <ToolCard key={relatedTool.slug} tool={relatedTool} locale={locale} />
+                <ToolCard
+                  key={relatedTool.slug}
+                  tool={{ slug: relatedTool.slug, category: relatedTool.category, title: relatedTool.title[locale], description: relatedTool.description[locale] }}
+                  locale={locale}
+                />
               ))}
             </div>
           </section>

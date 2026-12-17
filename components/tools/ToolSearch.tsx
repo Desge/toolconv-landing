@@ -5,10 +5,10 @@ import Link from "@/components/common/AppLink";
 import { useRouter } from "next/navigation";
 import type { Locale } from "@/lib/locale";
 import { localizedPath } from "@/lib/locale";
-import type { ToolIndexMeta } from "@/data/tools-registry";
-import { toolRoutePath } from "@/data/tools-registry";
+import type { ToolSearchItem } from "@/lib/tool-search-index";
+import { toolRoutePath } from "@/lib/tool-routes";
 
-export default function ToolSearch({ tools, locale }: { tools: ToolIndexMeta[]; locale: Locale }) {
+export default function ToolSearch({ tools, locale }: { tools: ToolSearchItem[]; locale: Locale }) {
   const router = useRouter();
   const listId = useId();
   const [query, setQuery] = useState("");
@@ -19,10 +19,10 @@ export default function ToolSearch({ tools, locale }: { tools: ToolIndexMeta[]; 
     const q = query.toLowerCase();
     return tools.filter(
       (t) =>
-        t.title[locale].toLowerCase().includes(q) ||
-        t.description[locale].toLowerCase().includes(q) ||
+        t.title.toLowerCase().includes(q) ||
+        t.description.toLowerCase().includes(q) ||
         t.slug.includes(q) ||
-        t.keywords[locale].some((k) => k.toLowerCase().includes(q))
+        t.keywords.some((k) => k.toLowerCase().includes(q))
     ).slice(0, 12);
   }, [query, tools, locale]);
   const hasQuery = query.trim().length > 0;
@@ -95,8 +95,8 @@ export default function ToolSearch({ tools, locale }: { tools: ToolIndexMeta[]; 
                 {tool.category.slice(0, 2)}
               </span>
               <div>
-                <p className="font-semibold text-slate-950">{tool.title[locale]}</p>
-                <p className="text-xs text-slate-500">{tool.description[locale]}</p>
+                <p className="font-semibold text-slate-950">{tool.title}</p>
+                <p className="text-xs text-slate-500">{tool.description}</p>
               </div>
             </Link>
           )) : (

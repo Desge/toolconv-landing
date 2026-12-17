@@ -5,6 +5,7 @@
 // ═══════════════════════════════════════════════════════════
 
 import { localizedPath, type Locale } from "../lib/locale";
+import { isConvertSlug, toolRoutePath } from "../lib/tool-routes";
 import { TOOL_CONTENT } from "./tool-content";
 
 export interface ToolIndexMeta {
@@ -1545,18 +1546,8 @@ export function getToolsByCategory(category: string): ToolIndexMeta[] {
   return ALL_TOOLS.filter((t) => t.category === category);
 }
 
-// 转换类工具判定：slug 形如 "X-to-Y"（pdf-to-word、json-to-csv 等）路由到 /convert/，
-// 其余动作型工具（compress/resize/merge…）保持 /tools/。
-// 这样格式转换矩阵页与普通工具页分治，避免自我蚕食（审计 §2）。
-export function isConvertSlug(slug: string): boolean {
-  return /^[a-z0-9]+-to-[a-z0-9]+$/.test(slug);
-}
-
-// 工具的路由路径段（不含 locale 前缀、不含域名）。
-// 全站内链、sitemap、canonical 都应通过此函数取路径，保证转换类自动指向 /convert/。
-export function toolRoutePath(slug: string): string {
-  return isConvertSlug(slug) ? `/convert/${slug}/` : `/tools/${slug}/`;
-}
+// 转换类工具判定与路由路径实现位于 lib/tool-routes.ts，此处重新导出以保持既有引用。
+export { isConvertSlug, toolRoutePath };
 
 export function getToolUrl(tool: ToolIndexMeta, locale: Locale): string {
   return localizedPath(locale, toolRoutePath(tool.slug));
