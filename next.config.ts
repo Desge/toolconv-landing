@@ -1,8 +1,16 @@
+import path from "node:path";
 import type { NextConfig } from "next";
 import { rootRedirects } from "./lib/root-redirects";
 import { staticAssetHeaders } from "./lib/static-headers";
 
+const projectRoot = path.resolve(__dirname);
+
 const nextConfig: NextConfig = {
+  // 显式固定工作区根目录，避免主目录锁文件导致 Next.js 推断错误与无关目录扫描。
+  turbopack: {
+    root: projectRoot,
+  },
+  outputFileTracingRoot: projectRoot,
   // Web 远程检查工具需要服务端 API，不能使用纯静态导出模式。
   trailingSlash: true,
   // 已知页面在进入路由前一次收敛，未知地址直接交给 404。
