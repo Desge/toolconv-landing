@@ -1,7 +1,15 @@
-# toolconv.com 根站优化清单（Round 1）
+# toolconv.com 根站优化清单（Round 1 & Round 2）
 
-审计基线：`f90726b`（分支 `fix/toolconv-root-optimize-round1`，2026-12-18 本地生产预览 `127.0.0.1:3197`）。
-本轮执行规则：按 P0 → P1 → P2 顺序，最多执行 5 项；其余项保留在清单中等待后续轮次。
+审计基线：`f90726b`（Round 1 分支 `fix/toolconv-root-optimize-round1`）→ `72e3b6a`（Round 2 基线，分支 `fix/toolconv-root-optimize-round2`，2026-12-18 本地生产预览 `127.0.0.1:3197`）。
+执行规则：按 P0 → P1 → P2 顺序，每轮最多执行 5 项；其余项保留在清单中等待后续轮次。
+
+## Round 2 复测与增量巡检结果（2026-12-18，基线 `72e3b6a`）
+
+- 仓库校验：`npm run lint` 通过；单元测试 135 项通过；`scripts/public-content.integration.ts` 13 项、`scripts/html-lang.integration.ts` 4 项、`scripts/catalog-payload.integration.ts` 3 项、`scripts/root-host.integration.ts` 4 项全部通过；`verify:seo`（20 英文 / 5 中文工具页与分类抽样）、`verify:links`（442 条 sitemap 路由、334 条抽样内链）、`verify:internal-links`、`verify:deployment` 通过；`smoke-test.js` 18 项通过 / 0 失败。
+- O6–O14 逐项复测：均仍然存在，无「不再存在」项；其中 O7、O11、O12 的现状描述已按复测结果修正，见各条。
+- 增量巡检：`next build` 通过，剩余已知 workspace root 警告（O10）；浏览器 Chrome（桌面 1280px + 移动 390px 各 44 条代表路由）无控制台错误/警告、无网络失败、无横向溢出、`<h1>` 均为 1、图片均有 alt、链接/按钮均有可访问名称；`/zh/does-not-exist/` 与 `/zh/tools/unknown-tool/` 服务端仍为 `lang="en"`（O11）。
+- 新发现：O15（AU 计算器控件无可访问名称）、O16（未知动态子路径服务端日志打印 `NoFallbackError` 堆栈）、O17（基础安全响应头缺失与 `X-Powered-By` 暴露）。
+- 本轮执行：O6、O7、O8、O15、O9（按 P0 → P1 → P2 取前 5 项）；O10–O14、O16–O17 保留待后续。
 
 ## 审计基线结果
 
@@ -57,36 +65,42 @@
 
 - 现状与根因：`components/pages/StaticPageContent.tsx:84`（英文）称“使用第一方 locale cookie 记住语言偏好，并用浏览器本地存储记住主题选择”。代码中 `lib/i18n.tsx:36-49` 的 `setLocale` 与 `lib/i18n.tsx:62-80` 的 `useTheme` 均无 UI 调用；全站唯一的 `document.cookie` 写入就在未使用的 `setLocale` 中，`localStorage` 只在未使用的 `useTheme` 中；语言切换实际只改变 URL。中文文案存在同样描述。
 - 优化方案与验收标准：二选一：修正英中隐私政策文案为“根据 URL 路径显示语言，不设置语言/主题 Cookie 或本地存储”，或真正接入主题/语言偏好记忆后再保留描述；需同步更新对应测试断言（如 public-content 检查）。
+- 复测（2026-12-18）：存在。`StaticPageContent.tsx:82-85` 英中文案仍称使用第一方 locale cookie 与本地存储保存主题；代码中 `lib/i18n.tsx` 的 `setLocale` / `useTheme` 无调用方，全站不写入语言/主题 cookie 或 localStorage（语言仅由 URL 路径决定）。另核实：客户端监控会向 `/api/monitoring/` 上报页面路径、locale、toolSlug、Web Vitals 与错误摘要（服务端记录 UA 与 referer），OCR 运行时会从 jsDelivr 加载 tesseract 语言/核心文件；「第三方服务」章节以 FFmpeg 为 CDN 示例不准确（FFmpeg 实际自托管于 `/ffmpeg/`）。
 - 状态：[ ] 待后续
 
 ### O7（P1，待后续）AU 指南页内容单薄且英中不一致
 
 - 现状与根因：`app/(en)/au/[slug]/page.tsx:33-53` 的 `GuideSection` 对所有 6 个产品抵扣指南复用同一组三条“Key rules”，且 `eofy-work-purchase-guide` 也走通用分支；中文版 `app/(zh)/[locale]/au/[slug]/page.tsx:39-79` 为 `eofy-work-purchase-guide` 单独维护了更完整内容与计算器入口。旧组件 `components/au/ProductGuide.tsx` 未被任何路由引用（`grep ProductGuide app` 无结果），仍使用旧 `brand-*` 配色与原生 `<a>` 内链。
 - 优化方案与验收标准：为 EN `eofy-work-purchase-guide` 补齐与中文对等的详细内容与计算器链接；为 6 个产品指南按各自产品补充差异化要点（或复用并本地化现有 `ProductGuide` 数据），不提与工具真实行为不符的文案；同步修改 `scripts/public-content.integration.ts` 的 AU 内容断言。验收：20 个 AU 子页内容不再共用同一组产品规则、英中结构对齐、内部链接测试通过。
+- 复测（2026-12-18）：存在。EN `app/(en)/au/[slug]/page.tsx:33-53` 的 `GuideSection` 对 `eofy-work-purchase-guide` 与 6 个 product 指南全部输出同一组三条 Key rules，且带“Use the EOFY Tax Savings Calculator”链接；ZH `app/(zh)/[locale]/au/[slug]/page.tsx:39-79` 为 `eofy-work-purchase-guide` 维护了独立的“可以抵扣的项目 / 关键规则”两段内容（同样没有计算器链接，原清单“含计算器入口”的描述已修正），6 个 product 指南与 EN 一样共用通用四条规则；`components/au/ProductGuide.tsx`、`MiniCalculator.tsx` 仍无引用。
 - 状态：[ ] 待后续
 
 ### O8（P1，待后续）文件上传组件无法通过键盘聚焦
 
 - 现状与根因：`components/tools/FileDropzone.tsx:31-38` 的文件输入框使用 `className="hidden"`（`display: none`），键盘 Tab 无法聚焦，也无法用 Enter/空格唤起文件选择器；标签本身也不可聚焦，缺少 `focus-within` 可见焦点提示。影响所有使用该组件的上传型工具。
 - 优化方案与验收标准：把输入框改为 `sr-only`（或用按钮代理触发），为外层 label 增加 `focus-within:ring-2 focus-within:ring-teal-500` 等可见焦点样式；在浏览器用键盘 Tab/Enter 验证可选文件，并补充静态/浏览器检查。
+- 复测（2026-12-18）：存在。`components/tools/FileDropzone.tsx:31` 的 `<input type="file" className="hidden">` 计算样式为 `display: none`；在 `/tools/compress-pdf/` 连续 Tab 时焦点跳过上传区直接到达质量按钮，外层 `<label>` 无 `focus-within` 可见焦点样式。
 - 状态：[ ] 待后续
 
 ### O9（P2，待后续）普通计算器空输入被静默当作 0
 
 - 现状与根因：`lib/calc-processing.ts:429-433` 的 `numberValue` 使用 `Number(values[key])`，空字符串或纯空格会被转成 `0`；普通计算器字段没有 `required`，实测 `/tools/percentage-calculator/` 清空两个输入后点击 Calculate 输出 `0` / `0%`，没有错误提示。材料类计算器（瓷砖/地板）已通过 `materialInputMessage` 单独处理。
 - 优化方案与验收标准：在 `numberValue` 中拒绝空字符串/纯空白（`trim() === ""` 抛 `CalcProcessingError("Enter a valid number.", key)`），并确认 `CalcToolWorkspace` 对所有 calculator 显示 `role="alert"` 错误提示；补充 `lib/calc-processing.test.ts` 空输入用例。注意不要影响材料类计算器的独立规则与既有默认值行为。
+- 复测（2026-12-18）：存在。`lib/calc-processing.ts:429-433` `numberValue` 直接 `Number(values[key])`；浏览器实测 `/tools/percentage-calculator/` 清空两个数值输入后点击 Calculate，输出 `Result 0` / `0%`，`role="alert"` 为空。
 - 状态：[ ] 待后续
 
 ### O10（P2，待后续）构建与启动提示 workspace root 推断警告
 
 - 现状与根因：`next.config.ts` 未配置 `turbopack.root` / `outputFileTracingRoot`；由于主目录存在 `/Users/wubin/package-lock.json`，`next build` 与 `next start` 均输出 `Next.js inferred your workspace root, but it may not be correct` 警告，并额外扫描无关目录。
 - 优化方案与验收标准：在 `next.config.ts` 显式设置 `turbopack.root` 与 `outputFileTracingRoot` 为项目根目录（`path.resolve(__dirname)` 或 `import.meta.dirname` 兼容形式）；验收：`npm run build` 与 `next start` 不再出现该警告，路由、构建产物与部署检查均无变化。
+- 复测（2026-12-18）：存在。`npm run start` 与 `npm run build` 仍输出 `Next.js inferred your workspace root` 警告，提示检测到 `/Users/wubin/package-lock.json` 与项目 `package-lock.json` 两个锁文件。
 - 状态：[ ] 待后续
 
 ### O11（P2，待后续）中文 404 的服务端 `<html lang>` 与页面外壳缺失
 
 - 现状与根因：`app/global-not-found.tsx:6-14` 固定输出 `<html lang="en">`、英文 `<title>404 - toolconv</title>`，`app/(zh)/[locale]/not-found.tsx` 位于动态路由组内，无法拦截未匹配的 `/zh/*` 路径（由 `global-not-found` 处理）。`/zh/does-not-exist/`、`/zh/tools/unknown-tool/` 服务端 HTML 为 `lang="en"`，`NotFoundContent` 仅在客户端 `useEffect` 中切换中文文案；且全局 404 不含导航栏、页脚与站内搜索入口。受多根布局 + `experimental.globalNotFound` 架构限制，修复需评估新增 catch-all 路由或中间件方案。
 - 优化方案与验收标准：如需修复，优先评估 `/zh/[...missing]` 与 `/[...missing]` 的显式 404 路由（必须保证 HTTP 404、`<html lang>` 服务端正确、不劫持既有路由与重定向）；至少为 404 页面补全站导航/搜索入口与 `noindex`。验收：`/zh/does-not-exist/` 服务端 HTML 含 `lang="zh"` 与中文 404 内容，未知 `en` 路径保持 `lang="en"`，现有 442 条路由与 308 规则不受影响。
+- 复测（2026-12-18）：存在。`/zh/does-not-exist/`、`/zh/tools/unknown-tool/` 服务端 HTML 仍为 `<html lang="en">`，`<h1>` 中文由客户端 `useEffect` 切换；`<meta name="robots" content="noindex">` 已由 404 文档输出（原清单需补 noindex 的表述已修正），但无导航栏、页脚与搜索入口。
 - 状态：[ ] 待后续
 
 ### O12（P2，待后续）死代码、重复资产与未使用导出清理
@@ -97,25 +111,50 @@
   - 根目录 `messages/*.json` 与 `public/messages/*.json` 内容重复；`de/es/fr/ja/ko/pt` 六个语言文件不在 `LOCALES` 中，`public/messages` 仅被未使用的 `setLocale` 请求。
   - `npx tsc --noEmit --noUnusedLocals --noUnusedParameters` 报告未使用项：`components/au/*`、`components/calculator/*` 中的 `b` 解构，`components/tools/image/SvgEditorWorkspace.tsx:86` `escapeText`，`scripts/generate-llms-txt.ts:24` `CATEGORY_BY_KEY`，`scripts/monitor-geo-seo.ts` 多个未使用导入。
 - 优化方案与验收标准：删除无引用组件与死 hook（保留被引用的 i18n `t` 能力）；统一或删除重复的 `public/messages` 及未启用语言文件前，先确认 `cdn-optimization.test.ts` 对 `/messages/:path*` 缓存头的断言；清理未使用变量与导入。验收：`tsc --noEmit`、`--noUnusedLocals --noUnusedParameters` 无输出，所有测试与构建通过，页面可见内容不变。
+- 复测（2026-12-18）：存在。`tsc --noEmit --noUnusedLocals --noUnusedParameters` 仍报 11 处未使用项（`components/au/EOFYSavingsContent.tsx`、`WFHDeductionContent.tsx`、`components/au/MiniCalculator.tsx`、`components/calculator/*` 的 `b`，`SvgEditorWorkspace.tsx` 的 `escapeText`，`scripts/generate-llms-txt.ts` 的 `CATEGORY_BY_KEY`，`scripts/monitor-geo-seo.ts` 的 5 处）；`components/au/ProductGuide.tsx` 仅引用 `MiniCalculator`，两者均未被路由引用；另确认 `components/calculator/EOFYSavingsCalculator.tsx`、`WFHDeductionCalculator.tsx` 也未被任何页面引用；`messages/{en,zh}.json` 与 `public/messages/` 同名文件内容一致，其余 6 个语言文件不在 `LOCALES`。
 - 状态：[ ] 待后续
 
 ### O13（P2，待后续）目录与专区页缺少结构化数据
 
 - 现状与根因：实测 `/tools/`、`/au/`、`/us/`、`/about/`、`/contact/` 没有 `application/ld+json` 输出；分类页已有 `CollectionPage + ItemList + BreadcrumbList`，对比/术语索引页也有对应结构化数据。首页有 `WebSite + Organization`。
 - 优化方案与验收标准：为 `/tools/` 增加 `CollectionPage + ItemList + BreadcrumbList`，为 `/au/`、`/us/` 增加 `CollectionPage + ItemList + BreadcrumbList`，为 About/Contact 增加 `Organization`/`ContactPage` 等与可见内容一致的结构化数据；复用 `components/seo/JsonLd.tsx` 现有 helper，保持 URL 为同语言绝对地址。验收：JSON-LD 解析通过并与页面可见条目一致。
+- 复测（2026-12-18）：存在。实测 `/tools/`、`/zh/tools/`、`/au/`、`/zh/au/`、`/us/`、`/zh/us/`、`/about/`、`/zh/about/`、`/contact/`、`/zh/contact/` 共 10 条路由 `application/ld+json` 数量均为 0。
 - 状态：[ ] 待后续
 
 ### O14（P2，待后续）全站主导航未暴露对比 / 术语 / 美国金融入口
 
 - 现状与根因：`components/layout/Navbar.tsx:20-105` 只有“工具（分类）/ 澳洲税务 / 语言切换”入口，`Footer.tsx` 只有分类与关于类链接；`/compare/`、`/learn/`、`/us/` 只能从首页正文或相关页进入。首页虽然已有入口，但全站任意深层页面缺少直达路径。
 - 优化方案与验收标准：在 Navbar 或 Footer 中补充 Compare、Learn、US 入口（中英对照、`AppLink`）；验收：普通页面可直接导航到三处索引，现有移动端导航宽度不溢出，所有内链检查通过。需注意不要破坏现有测试对首页入口顺序的断言。
+- 复测（2026-12-18）：存在。`components/layout/Navbar.tsx` 仅含工具分类菜单、AU Tax 与语言切换；`Footer.tsx` 仅含分类与关于类链接；全站无直达 `/compare/`、`/learn/`、`/us/` 的全局入口。
+- 状态：[ ] 待后续
+
+### O15（P1，待后续）AU 计算器表单控件缺少可访问名称与 label 关联
+
+- 现状与根因：`components/au/EOFYSavingsContent.tsx:143-265` 与 `components/au/WFHDeductionContent.tsx:30-70` 中 `<label>` 未设置 `htmlFor`，对应 `<select>` / `<input type="number">` / `<input type="range">` 也没有 `id` 或 `aria-label`。浏览器扫描实测 `/au/eofy-tax-savings-calculator/`、`/zh/au/eofy-tax-savings-calculator/` 各有 6 个未命名控件（2 个 select、3 个 number、1 个 range）；`/au/work-from-home-deduction-calculator/` 同样存在。US 专区计算器（如 `components/us/CompoundGrowthCalculator.tsx:42-99`）已使用 `htmlFor` + `id`，仅 AU 两个计算器缺失；`ChecklistContent.tsx` 使用包裹式 label 已满足。
+- 复现：`/au/eofy-tax-savings-calculator/` 在浏览器中统计无 label 关联/无 aria-label 的 `input:not([type=hidden]), select, textarea` 为 6 个；读屏时所有控件只播报“编辑框/滑块/组合框”无名称。
+- 优化方案与验收标准：为 AU 两个计算器每个控件分配唯一 `id` 并由 label `htmlFor` 关联（或补充 `aria-label`），保留现有文案与交互；在 `scripts/public-content.integration.ts` 增加 AU 两张计算器页 HTML 断言（控件均有 `id` 且存在对应 `for` 或 `aria-label`）。验收：桌面与移动端浏览器扫描 0 个未命名控件，交互与现有测试通过。
+- 状态：[ ] 待后续
+
+### O16（P2，待后续）未登记动态子路径请求时服务端日志输出 `NoFallbackError` 堆栈
+
+- 现状与根因：本地生产预览（`next start`）中每次请求未登记的英文动态子路径（如 `/tools/unknown-tool/`）都会在服务端 stderr 打印 `Error: Internal: NoFallbackError` 堆栈（每次请求新增一条）。用户侧响应正确（HTTP 404 + 完整全局 404 文档 + `lang="en"`）。疑似与 `dynamicParams = false` 命中 `generateStaticParams` 之外的路径时 Next 内部走 fallback 拒绝流程有关，可能污染日志与告警。
+- 复现：统计服务日志中 `NoFallbackError` 行数 → `curl -s -o /dev/null http://127.0.0.1:3197/tools/unknown-tool/` → 行数 +1；请求正常页面不增加。
+- 优化方案与验收标准：定位触发条件，评估用显式 catch-all 404 路由或调整 `dynamicParams`/`globalNotFound` 配置消除内部异常日志，同时保持未知路径返回服务端渲染的 404 文档、既有 308 与 442 条路由不变。验收：复现请求后服务端日志无 `NoFallbackError` 堆栈，`public-content.integration.ts` 未知路径断言继续通过。
+- 状态：[ ] 待后续
+
+### O17（P2，待后续）基础安全响应头缺失与 `X-Powered-By` 暴露
+
+- 现状与根因：`curl -sI http://127.0.0.1:3197/` 的响应只有 Next.js 默认头，缺少 `X-Content-Type-Options: nosniff`、`Referrer-Policy`、`Permissions-Policy`、`X-Frame-Options`（或 frame-ancestors）等基础安全头，并暴露 `X-Powered-By: Next.js`。`next.config.ts:13-16` 的 `headers()` 只返回 `staticAssetHeaders()`，未覆盖全站 HTML；也未设置 `poweredByHeader: false`。
+- 复现：`curl -sI http://127.0.0.1:3197/ | grep -i 'x-powered-by\|x-content-type\|referrer-policy\|permissions-policy\|x-frame-options'` 可看到 `X-Powered-By: Next.js` 存在而其余安全头缺失。
+- 优化方案与验收标准：在 `next.config.ts` 设置 `poweredByHeader: false`，并在 `headers()` 追加全站基础安全头（不引入可能阻断现有内联脚本/样式的严格 CSP，或先以 `Content-Security-Policy-Report-Only` 观察）；保持 `/api/*`、308、404 与静态资源 Cache-Control 不受影响。验收：代表路由 HTTP 响应包含上述基础头、不再返回 `X-Powered-By`，全部集成测试、构建与浏览器回归通过。
 - 状态：[ ] 待后续
 
 ## 本轮执行顺序与边界
 
-1. O1 → O2 → O3 → O4 → O5，每项独立提交，提交后分别运行对应验证命令。
-2. 每项完成后更新本清单状态为 `[x]`；如两次修复仍失败则回滚该项并标记 `[Blocked]`。
-3. 不发布生产，不修改 `.env`、生产配置、域名与部署脚本。
+Round 1：O1 → O2 → O3 → O4 → O5，每项独立提交，提交后分别运行对应验证命令。
+Round 2：O6 → O7 → O8 → O15 → O9，每项独立提交并按影响范围运行集成测试与浏览器回归。
+每项完成后更新本清单状态为 `[x]`；如两次修复仍失败则回滚该项并标记 `[Blocked]`。
+不发布生产，不修改 `.env`、生产配置、域名与部署脚本。
 
 ## 本轮最终回归验证（2026-12-18）
 
@@ -128,3 +167,10 @@
 - 全量 sitemap 扫描：442 条路由 0 条 description / canonical / lang / h1 异常；全站 442 条内部链接均可 200 直达，无 localhost 链接泄漏。
 - 工具页客户端脚本：百分比计算器 1,480 KB → 589 KB，二维码 1,480 KB → 621 KB，CSV 转 JSON 1,480 KB → 575 KB，合并 PDF 1,480 KB → 1,076 KB；目录类页面（约 541–546 KB）与 HTML 体积阈值保持不变。
 - 本轮未执行 `vercel --prod` 或任何生产部署/域名操作；Preview 状态见任务汇报。
+
+## 累计待验收摘要（Round 1 + Round 2）
+
+- 分支：`fix/toolconv-root-optimize-round1`（首轮，提交基线 `f90726b`，首轮候选 `72e3b6a`）；Round 2 分支 `fix/toolconv-root-optimize-round2`（待验收，基于 `72e3b6a`）。
+- 已完成项：Round 1 = O1–O5；Round 2 = 待执行后回填。
+- 待后续项：O10、O11、O12、O13、O14、O16、O17。
+- 说明：本轮不发布生产；验收通过后再由所有者决定合并与发布。
