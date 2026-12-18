@@ -6,6 +6,8 @@ import { ALL_TOOLS, getToolBySlug, isConvertSlug, toolRoutePath } from "@/data/t
 import { DEFAULT_LOCALE, absoluteLocalizedUrl, localizedAlternates } from "@/lib/locale";
 
 // 仅对转换类工具（X-to-Y）生成静态页；en 默认无 locale 前缀
+export const dynamicParams = false;
+
 export async function generateStaticParams() {
   return ALL_TOOLS.filter((t) => isConvertSlug(t.slug)).map((tool) => ({ slug: tool.slug }));
 }

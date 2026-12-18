@@ -6,6 +6,8 @@ import { COMPARE_PAIRS, getComparePair } from "@/data/compare-pairs";
 import { DEFAULT_LOCALE, absoluteLocalizedUrl, localizedAlternates } from "@/lib/locale";
 
 // en 根级对比页：无 locale 前缀，用 SiteFrame 包装
+export const dynamicParams = false;
+
 export async function generateStaticParams() {
   return COMPARE_PAIRS.map((pair) => ({ slug: pair.slug }));
 }

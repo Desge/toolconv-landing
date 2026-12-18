@@ -6,6 +6,8 @@ import { GLOSSARY, getGlossaryEntry } from "@/data/glossary";
 import { DEFAULT_LOCALE, absoluteLocalizedUrl, localizedAlternates } from "@/lib/locale";
 
 // en 根级：为每个术语生成静态页（无 locale 前缀）
+export const dynamicParams = false;
+
 export async function generateStaticParams() {
   return GLOSSARY.map((entry) => ({ term: entry.slug }));
 }

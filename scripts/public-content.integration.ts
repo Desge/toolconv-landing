@@ -244,6 +244,28 @@ test("无效语言前缀和未确认的旧地址直接返回真实 404", async (
   }
 });
 
+test("未登记的动态子路径返回服务端 404 文档，不使用客户端错误壳", async () => {
+  const paths = [
+    "/tools/unknown-tool/",
+    "/convert/unknown-slug/",
+    "/categories/unknown/",
+    "/compare/unknown/",
+    "/learn/unknown/",
+  ];
+  for (const path of paths) {
+    const response = await fetch(new URL(path, base), { redirect: "manual", signal: AbortSignal.timeout(10_000) });
+    assert.equal(response.status, 404, path);
+    assert.equal(response.headers.get("location"), null, path);
+    const html = await response.text();
+    assert.doesNotMatch(html, /__next_error__/, path);
+    assert.match(html, /<html[^>]*\blang="en"/, path);
+    assert.match(html, /<title>404 - toolconv<\/title>/, path);
+    const markup = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "");
+    assert.match(markup, /Page Not Found/, path);
+    assert.match(markup, /name="robots" content="noindex"/i, path);
+  }
+});
+
 test("双语瓷砖与地板页面支持小数测量并保留正确的示例和普通采购链接", async () => {
   const cases = [
     {

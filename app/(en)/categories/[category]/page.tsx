@@ -6,6 +6,8 @@ import { CATEGORIES, getCategoryByKey } from "@/data/categories";
 import { getToolsByCategory } from "@/data/tools-registry";
 import { DEFAULT_LOCALE, absoluteLocalizedUrl, localizedAlternates } from "@/lib/locale";
 
+export const dynamicParams = false;
+
 export async function generateStaticParams() {
   return CATEGORIES.map((cat) => ({ category: cat.key }));
 }
