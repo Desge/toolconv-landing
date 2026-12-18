@@ -13,6 +13,7 @@
 - `workflow/261217-zh-html-lang.md` 记录中文路由 `<html lang>` 的服务端声明修正、测试与待验收范围。接续验收或发布时读取。
 - `workflow/261217-catalog-payload.md` 记录首页与工具目录初始 HTML / RSC 载荷缩减方案、回归校验与候选验收范围。
 - `workflow/261218-favicon.md` 记录根站 favicon 资产、中英页面头部图标声明、测试与 Preview 候选验收范围。
+- `workflow/261218-root-optimize-round3.md` 记录第 3 轮累积候选生产发布、双入口线上验收结果与回退目标。
 
 ## 已归档任务文档
 
