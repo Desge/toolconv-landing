@@ -1,4 +1,4 @@
-# toolconv.com 根站优化清单（Round 1 & Round 2）
+# toolconv.com 根站优化清单（Round 1–Round 3）
 
 审计基线：`f90726b`（Round 1 分支 `fix/toolconv-root-optimize-round1`）→ `72e3b6a`（Round 2 基线，分支 `fix/toolconv-root-optimize-round2`，2026-12-18 本地生产预览 `127.0.0.1:3197`）。
 执行规则：按 P0 → P1 → P2 顺序，每轮最多执行 5 项；其余项保留在清单中等待后续轮次。
@@ -10,6 +10,13 @@
 - 增量巡检：`next build` 通过，剩余已知 workspace root 警告（O10）；浏览器 Chrome（桌面 1280px + 移动 390px 各 44 条代表路由）无控制台错误/警告、无网络失败、无横向溢出、`<h1>` 均为 1、图片均有 alt、链接/按钮均有可访问名称；`/zh/does-not-exist/` 与 `/zh/tools/unknown-tool/` 服务端仍为 `lang="en"`（O11）。
 - 新发现：O15（AU 计算器控件无可访问名称）、O16（未知动态子路径服务端日志打印 `NoFallbackError` 堆栈）、O17（基础安全响应头缺失与 `X-Powered-By` 暴露）。
 - 本轮执行：O6、O7、O8、O15、O9（按 P0 → P1 → P2 取前 5 项）；O10–O14、O16–O17 保留待后续。
+
+## Round 3 复测结果（2026-12-18，基线 `3f6ac53`，分支 `fix/toolconv-root-optimize-round3`）
+
+- 仓库校验基线：`npm run lint` 通过；单元测试 136 项通过；`scripts/public-content.integration.ts` 16 项、`scripts/html-lang.integration.ts` 4 项、`scripts/catalog-payload.integration.ts` 3 项通过；`verify:seo`（20 英文 / 5 中文工具页与分类抽样）、`verify:links`（442 条 sitemap 路由、334 条抽样内链）、`verify:internal-links`、`verify:deployment` 通过；`smoke-test.js`（Chrome）20 项通过 / 0 失败。
+- O10–O13 逐项复测：均仍然存在。O10：`npm run build` 与 `npm run start` 仍输出 `Next.js inferred your workspace root` 警告；O11：`/zh/does-not-exist/`、`/zh/tools/unknown-tool/`、`/zh/deep/unknown/path/` 服务端仍为 `<html lang="en">`，无导航/页脚/搜索入口；O12：`tsc --noEmit --noUnusedLocals --noUnusedParameters` 仍报 12 处未使用项，`components/au/ProductGuide.tsx`、`MiniCalculator.tsx`、`components/calculator/EOFYSavingsCalculator.tsx`、`WFHDeductionCalculator.tsx` 无页面引用，`messages/*.json` 与 `public/messages/*.json` 重复且 6 个语言文件不在 `LOCALES`；O13：`/tools/`、`/zh/tools/`、`/au/`、`/zh/au/`、`/us/`、`/zh/us/`、`/about/`、`/zh/about/`、`/contact/`、`/zh/contact/` 共 10 条路由 `application/ld+json` 数量均为 0。
+- 本轮执行：O10、O11、O12、O13（按顺序逐项提交与验证）。
+- 增量巡检：待本轮改动完成后记录（见文末 Round 3 回归验证）。
 
 ## 审计基线结果
 
@@ -89,21 +96,21 @@
 - 复测（2026-12-18）：存在。`lib/calc-processing.ts:429-433` `numberValue` 直接 `Number(values[key])`；浏览器实测 `/tools/percentage-calculator/` 清空两个数值输入后点击 Calculate，输出 `Result 0` / `0%`，`role="alert"` 为空。
 - 状态：[x] 已完成（2026-12-18：`numberValue` 拒绝空串与纯空白并抛 `CalcProcessingError`，材料类损耗字段维持空串按 0 的既有规则；`CalcToolWorkspace` 所有计算器错误提示使用 `role="alert"` 并补充中文空值提示；新增单元测试与 smoke-test 断言，20 项冒烟通过）
 
-### O10（P2，待后续）构建与启动提示 workspace root 推断警告
+### O10（P2，Round 3 执行）构建与启动提示 workspace root 推断警告
 
 - 现状与根因：`next.config.ts` 未配置 `turbopack.root` / `outputFileTracingRoot`；由于主目录存在 `/Users/wubin/package-lock.json`，`next build` 与 `next start` 均输出 `Next.js inferred your workspace root, but it may not be correct` 警告，并额外扫描无关目录。
 - 优化方案与验收标准：在 `next.config.ts` 显式设置 `turbopack.root` 与 `outputFileTracingRoot` 为项目根目录（`path.resolve(__dirname)` 或 `import.meta.dirname` 兼容形式）；验收：`npm run build` 与 `next start` 不再出现该警告，路由、构建产物与部署检查均无变化。
 - 复测（2026-12-18）：存在。`npm run start` 与 `npm run build` 仍输出 `Next.js inferred your workspace root` 警告，提示检测到 `/Users/wubin/package-lock.json` 与项目 `package-lock.json` 两个锁文件。
-- 状态：[ ] 待后续
+- 状态：[x] 已完成（2026-12-18：`next.config.ts` 显式设置 `turbopack.root` 与 `outputFileTracingRoot`，构建与启动不再输出警告，444 条预渲染页面与路由清单不变）
 
-### O11（P2，待后续）中文 404 的服务端 `<html lang>` 与页面外壳缺失
+### O11（P2，Round 3 执行）中文 404 的服务端 `<html lang>` 与页面外壳缺失
 
 - 现状与根因：`app/global-not-found.tsx:6-14` 固定输出 `<html lang="en">`、英文 `<title>404 - toolconv</title>`，`app/(zh)/[locale]/not-found.tsx` 位于动态路由组内，无法拦截未匹配的 `/zh/*` 路径（由 `global-not-found` 处理）。`/zh/does-not-exist/`、`/zh/tools/unknown-tool/` 服务端 HTML 为 `lang="en"`，`NotFoundContent` 仅在客户端 `useEffect` 中切换中文文案；且全局 404 不含导航栏、页脚与站内搜索入口。受多根布局 + `experimental.globalNotFound` 架构限制，修复需评估新增 catch-all 路由或中间件方案。
 - 优化方案与验收标准：如需修复，优先评估 `/zh/[...missing]` 与 `/[...missing]` 的显式 404 路由（必须保证 HTTP 404、`<html lang>` 服务端正确、不劫持既有路由与重定向）；至少为 404 页面补全站导航/搜索入口与 `noindex`。验收：`/zh/does-not-exist/` 服务端 HTML 含 `lang="zh"` 与中文 404 内容，未知 `en` 路径保持 `lang="en"`，现有 442 条路由与 308 规则不受影响。
 - 复测（2026-12-18）：存在。`/zh/does-not-exist/`、`/zh/tools/unknown-tool/` 服务端 HTML 仍为 `<html lang="en">`，`<h1>` 中文由客户端 `useEffect` 切换；`<meta name="robots" content="noindex">` 已由 404 文档输出（原清单需补 noindex 的表述已修正），但无导航栏、页脚与搜索入口。
-- 状态：[ ] 待后续
+- 状态：[x] 已完成（2026-12-18：改用 `proxy.ts` 仅为 `/zh`、`/zh/:path*` 注入 `x-site-locale: zh` 请求头，`global-not-found` 动态读取后服务端输出 `lang="zh"`、中文 404 文案、导航/页脚/站内搜索外壳与 `noindex`；英文未知路径保持 `lang="en"`。评估记录：显式 `/[...missing]` 与 `/zh/[...missing]` 动态 catch-all 路由在请求期调用 `notFound()` 会流式返回 `__next_error__` 错误壳，故此方案弃用；已回滚试验文件。`html-lang.integration.ts` 新增 404 语言/外壳断言（5 项通过），442 条路由、308 规则、部署与链接校验全部通过）
 
-### O12（P2，待后续）死代码、重复资产与未使用导出清理
+### O12（P2，Round 3 执行）死代码、重复资产与未使用导出清理
 
 - 现状与根因：
   - `components/au/ProductGuide.tsx` 与 `components/au/MiniCalculator.tsx` 未被任何路由引用，且使用旧 `brand-*` 配色、原生 `<a href="/...">`（违反全站统一 `AppLink` 约定）。
@@ -114,7 +121,7 @@
 - 复测（2026-12-18）：存在。`tsc --noEmit --noUnusedLocals --noUnusedParameters` 仍报 11 处未使用项（`components/au/EOFYSavingsContent.tsx`、`WFHDeductionContent.tsx`、`components/au/MiniCalculator.tsx`、`components/calculator/*` 的 `b`，`SvgEditorWorkspace.tsx` 的 `escapeText`，`scripts/generate-llms-txt.ts` 的 `CATEGORY_BY_KEY`，`scripts/monitor-geo-seo.ts` 的 5 处）；`components/au/ProductGuide.tsx` 仅引用 `MiniCalculator`，两者均未被路由引用；另确认 `components/calculator/EOFYSavingsCalculator.tsx`、`WFHDeductionCalculator.tsx` 也未被任何页面引用；`messages/{en,zh}.json` 与 `public/messages/` 同名文件内容一致，其余 6 个语言文件不在 `LOCALES`。
 - 状态：[ ] 待后续
 
-### O13（P2，待后续）目录与专区页缺少结构化数据
+### O13（P2，Round 3 执行）目录与专区页缺少结构化数据
 
 - 现状与根因：实测 `/tools/`、`/au/`、`/us/`、`/about/`、`/contact/` 没有 `application/ld+json` 输出；分类页已有 `CollectionPage + ItemList + BreadcrumbList`，对比/术语索引页也有对应结构化数据。首页有 `WebSite + Organization`。
 - 优化方案与验收标准：为 `/tools/` 增加 `CollectionPage + ItemList + BreadcrumbList`，为 `/au/`、`/us/` 增加 `CollectionPage + ItemList + BreadcrumbList`，为 About/Contact 增加 `Organization`/`ContactPage` 等与可见内容一致的结构化数据；复用 `components/seo/JsonLd.tsx` 现有 helper，保持 URL 为同语言绝对地址。验收：JSON-LD 解析通过并与页面可见条目一致。

@@ -1,6 +1,6 @@
 import { NotFoundContent } from "@/components/layout/NotFoundContent";
 
-// [locale] 段下的 404 页：NotFoundContent 客户端从 URL 路径提取 locale 渲染对应语言
+// [locale] 路由组下的 404 页：路由组仅服务中文，直接按 zh 服务端渲染。
 export default function NotFound() {
-  return <NotFoundContent />;
+  return <NotFoundContent locale="zh" />;
 }

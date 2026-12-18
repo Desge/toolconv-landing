@@ -128,6 +128,29 @@ test("中英代表路由的服务端 HTML 声明正确的 lang，canonical 与 h
   }
 });
 
+test("中英未知路径的 404 文档在服务端声明对应 lang 并输出导航、页脚与搜索入口", async () => {
+  const cases = [
+    { path: "/zh/does-not-exist/", lang: "zh", heading: "页面未找到", searchLabel: "搜索 ToolConv 工具" },
+    { path: "/zh/tools/unknown-tool/", lang: "zh", heading: "页面未找到", searchLabel: "搜索 ToolConv 工具" },
+    { path: "/zh/deep/unknown/path/", lang: "zh", heading: "页面未找到", searchLabel: "搜索 ToolConv 工具" },
+    { path: "/does-not-exist/", lang: "en", heading: "Page Not Found", searchLabel: "Search ToolConv tools" },
+    { path: "/tools/unknown-tool/", lang: "en", heading: "Page Not Found", searchLabel: "Search ToolConv tools" },
+  ];
+  for (const { path: pathname, lang, heading, searchLabel } of cases) {
+    const response = await fetch(new URL(pathname, base), { redirect: "manual", signal: AbortSignal.timeout(10_000) });
+    assert.equal(response.status, 404, pathname);
+    const html = await response.text();
+    assert.doesNotMatch(html, /__next_error__/, pathname);
+    assert.match(html, new RegExp(`<html[^>]*\\blang="${lang}"`), `${pathname} html lang`);
+    const markup = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "");
+    assert.ok(markup.includes(heading), `${pathname} heading`);
+    assert.ok(markup.includes('id="nav-tools-button"'), `${pathname} navbar`);
+    assert.ok(markup.includes("<footer"), `${pathname} footer`);
+    assert.ok(markup.includes(searchLabel), `${pathname} tool search`);
+    assert.match(markup, /name="robots" content="noindex"/i, pathname);
+  }
+});
+
 test("442 条规范网址的预渲染 HTML 均按路径前缀声明 lang", () => {
   assert.deepEqual(sitemapShardPaths().sort(), Object.keys(EXPECTED_SHARD_COUNTS).sort());
   for (const [shard, expected] of Object.entries(EXPECTED_SHARD_COUNTS)) {

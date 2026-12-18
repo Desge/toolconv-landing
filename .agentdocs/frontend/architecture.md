@@ -1,6 +1,6 @@
 # 根站前端架构
 
-- 路由按 `app/(en)` 与 `app/(zh)/[locale]` 两个路由组组织，各自拥有根布局并通过 `components/layout/RootDocument.tsx` 输出 `<html lang>`：英语路由为 `en`，中文路由为 `zh`。新增页面必须放入对应路由组，`<html lang>` 不得依赖客户端脚本修正。未匹配路由由 `app/global-not-found.tsx`（`experimental.globalNotFound`）返回 404 并声明 `en`。
+- 路由按 `app/(en)` 与 `app/(zh)/[locale]` 两个路由组组织，各自拥有根布局并通过 `components/layout/RootDocument.tsx` 输出 `<html lang>`：英语路由为 `en`，中文路由为 `zh`。新增页面必须放入对应路由组，`<html lang>` 不得依赖客户端脚本修正。未匹配路由由 `app/global-not-found.tsx`（`experimental.globalNotFound`）返回 404：`proxy.ts` 仅对 `/zh`、`/zh/:path*` 请求注入 `x-site-locale: zh` 请求头，全局 404 在服务端据此输出 `lang="zh"`、中文文案以及带导航、页脚与站内搜索的完整站点外壳（其余路径保持 `lang="en"`）。全局 404 读取请求头保持动态渲染，新增或调整 404 行为时同步更新 `scripts/html-lang.integration.ts` 断言。
 站点图标由 `lib/site-icons.ts` 的 `SITE_ICONS` 统一声明，两个根布局的 metadata 与 `app/global-not-found.tsx` 的 head 都输出 `/favicon.ico` 与 `/icon.svg`，资产位于 `public/`；`scripts/html-lang.integration.ts` 校验两者的可访问性与 `rel="icon"` 声明。
 - 根站使用 Next.js App Router、React、TypeScript 与 Tailwind CSS。英语使用无前缀路径，简体中文使用 `/zh/`，通过 `lib/locale.ts` 生成本地化路径与 canonical。`lib/root-redirects.ts` 与 sitemap 共用公开页面清单，为已知 `/en/` 入口、迁移后的旧转换工具地址和缺少尾斜线的规范页提供单跳 308。新页面若需兼容别名，先登记等价路径。未知地址返回 404。
 - `lib/sitemaps.ts` 按公开页面清单生成根站地图。只有来自页面实质更新或子地图 XML 更新的可靠日期才可输出对应的 `lastmod`。缺少这种来源时省略字段。
