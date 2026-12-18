@@ -16,7 +16,7 @@
 - 仓库校验基线：`npm run lint` 通过；单元测试 136 项通过；`scripts/public-content.integration.ts` 16 项、`scripts/html-lang.integration.ts` 4 项、`scripts/catalog-payload.integration.ts` 3 项通过；`verify:seo`（20 英文 / 5 中文工具页与分类抽样）、`verify:links`（442 条 sitemap 路由、334 条抽样内链）、`verify:internal-links`、`verify:deployment` 通过；`smoke-test.js`（Chrome）20 项通过 / 0 失败。
 - O10–O13 逐项复测：均仍然存在。O10：`npm run build` 与 `npm run start` 仍输出 `Next.js inferred your workspace root` 警告；O11：`/zh/does-not-exist/`、`/zh/tools/unknown-tool/`、`/zh/deep/unknown/path/` 服务端仍为 `<html lang="en">`，无导航/页脚/搜索入口；O12：`tsc --noEmit --noUnusedLocals --noUnusedParameters` 仍报 12 处未使用项，`components/au/ProductGuide.tsx`、`MiniCalculator.tsx`、`components/calculator/EOFYSavingsCalculator.tsx`、`WFHDeductionCalculator.tsx` 无页面引用，`messages/*.json` 与 `public/messages/*.json` 重复且 6 个语言文件不在 `LOCALES`；O13：`/tools/`、`/zh/tools/`、`/au/`、`/zh/au/`、`/us/`、`/zh/us/`、`/about/`、`/zh/about/`、`/contact/`、`/zh/contact/` 共 10 条路由 `application/ld+json` 数量均为 0。
 - 本轮执行：O10、O11、O12、O13（按顺序逐项提交与验证）。
-- 增量巡检：待本轮改动完成后记录（见文末 Round 3 回归验证）。
+- 增量巡检：未发现新增 P0/P1 问题；O14、O16、O17 仍存在并保留待后续（O16 的未知动态子路径 `NoFallbackError` 服务端日志在本次 404 巡检中仍可见）。
 
 ## 审计基线结果
 
@@ -160,6 +160,7 @@
 
 Round 1：O1 → O2 → O3 → O4 → O5，每项独立提交，提交后分别运行对应验证命令。
 Round 2：O6 → O7 → O8 → O15 → O9，每项独立提交并按影响范围运行集成测试与浏览器回归。
+Round 3：O10 → O11 → O12 → O13，每项独立提交并按影响范围运行集成测试与浏览器回归。
 每项完成后更新本清单状态为 `[x]`；如两次修复仍失败则回滚该项并标记 `[Blocked]`。
 不发布生产，不修改 `.env`、生产配置、域名与部署脚本。
 
@@ -185,10 +186,22 @@ Round 2：O6 → O7 → O8 → O15 → O9，每项独立提交并按影响范围
 - 浏览器（Chrome）回归：`smoke-test.js` 20 项通过 / 0 失败（含新增上传键盘可达性与普通计算器空输入断言）；桌面 1280px 与移动 390px 各 44 条代表路由扫描均无控制台错误/警告、无网络失败、无横向溢出、`<h1>` 均为 1、图片均有 alt、链接/按钮均有可访问名称、未命名表单控件 0 个；未知路径 404 行为不变（`/zh/*` 的 `lang="en"` 属 O11 待后续项）。
 - 本轮未执行 `vercel --prod`、生产 alias/域名或部署配置变更；Preview 候选状态见任务汇报。
 
-## 累计待验收摘要（Round 1 + Round 2）
+## Round 3 最终回归验证（2026-12-18）
 
-- 分支：`fix/toolconv-root-optimize-round1`（首轮，提交基线 `f90726b`，首轮候选 `72e3b6a`）；Round 2 分支 `fix/toolconv-root-optimize-round2`（待验收，基于 `72e3b6a`，提交范围 `72e3b6a..fix/toolconv-root-optimize-round2`）。
-- 已完成项：Round 1 = O1–O5；Round 2 = O6、O7、O8、O15、O9。
-- 待后续项：O10、O11、O12、O13、O14、O16、O17。
+- `npm run lint`（`tsc --noEmit`）与 `tsc --noEmit --noUnusedLocals --noUnusedParameters`：均无输出、通过。
+- 单元测试 `npx tsx --test lib/*.test.ts packages/converters/src/__tests__/*.test.ts`：136 项通过。
+- 集成测试：`public-content.integration.ts` 17 项、`html-lang.integration.ts` 5 项、`catalog-payload.integration.ts` 3 项、`root-host.integration.ts` 4 项全部通过。
+- `verify:seo`（20 英文 / 5 中文工具页与分类抽样）、`verify:links`（442 条 sitemap 路由、334 条抽样内链）、`verify:internal-links`、`verify:deployment`（444 条静态生成页、318 条内容路由、442 条 sitemap 路由）全部通过。
+- `npm run build` 通过，无 workspace root 推断警告、无构建告警；`git diff --check` 通过。
+- 浏览器（Chrome）回归：`smoke-test.js` 20 项通过 / 0 失败；桌面 1280px 与移动 390px 共 90 次页面检查（45 条路由，含 38 条原页面与 7 条中英未知 404）全部满足预期状态码、`<h1>` 为 1、`lang` 正确、无横向溢出、图片均有 alt、无 console 报错/警告；404 页导航/页脚/搜索建议可用；工具目录、AU/US 专区与 About/Contact 的 JSON-LD 类型在浏览器中均可解析；移动端工具菜单位于视口内并支持 Escape 关闭；工具搜索建议正常。
+- 页面可见内容：O12 前后 16 条代表路由的可见文本逐字一致；O13 的 JSON-LD 10 条路由均解析通过并与可见条目一致。
+- 本轮未执行 `vercel --prod`、生产 alias/域名或部署脚本变更；Preview 候选见下方累计摘要。
+
+## 累计待验收摘要（Round 1–Round 3）
+
+- 分支：`fix/toolconv-root-optimize-round1`（首轮，提交基线 `f90726b`，首轮候选 `72e3b6a`）；Round 2 分支 `fix/toolconv-root-optimize-round2`（待验收，基于 `72e3b6a`，提交范围 `72e3b6a..fix/toolconv-root-optimize-round2`）；Round 3 分支 `fix/toolconv-root-optimize-round3`（待验收，基于 `3f6ac53`，提交范围 `3f6ac53..fix/toolconv-root-optimize-round3`，代码提交 `4941acd`、`485626c`、`f7c7a76`、`50ecf5f`）。
+- 已完成项：Round 1 = O1–O5；Round 2 = O6、O7、O8、O15、O9；Round 3 = O10、O11、O12、O13。
+- 待后续项：O14、O16、O17。
 - 说明：本轮不发布生产；验收通过后再由所有者决定合并与发布。
-- Preview 候选：`dpl_CYc4nthGfiiGr66opYLMDWywiSTH`（`https://toolconv-landing-3cdhgvde3-desges-projects.vercel.app`），target preview、environment preview、状态 Ready；部署源码等于推送分支 `fix/toolconv-root-optimize-round2` 的 `725c118`（其后仅追加本清单的 Preview 记录）。通过 `vercel curl` 绕过 Deployment Protection 核对 `/`、`/zh/`、`/privacy/`、`/zh/privacy/`、`/au/eofy-work-purchase-guide/`、`/zh/au/eofy-work-purchase-guide/`、`/au/macbook-tax-deduction-australia/`、`/au/work-from-home-deduction-calculator/`、`/tools/percentage-calculator/`、`/tools/image-compress/` 均返回 200，未知 `/tools/unknown-tool/` 返回 404 且无 `__next_error__`，本轮隐私文案、AU 指南差异化内容、表单 label 关联、上传 `sr-only` 均已在 Preview 生效。
+- Preview 候选（Round 3）：`dpl_GZPVR8eNVJz2dRDrUzjGrtJ1DEXH`（`https://toolconv-landing-h06gz0xr7-desges-projects.vercel.app`），`vercel deploy --target=preview` 生成，状态 READY，源码等于推送分支 `fix/toolconv-root-optimize-round3` 的 `50ecf5f`（其后仅追加本清单与发布文档记录）。已通过 `vercel curl --deployment` 核对 `/`、`/zh/`、`/tools/`、`/zh/tools/`、`/au/`、`/zh/au/`、`/us/`、`/zh/us/`、`/about/`、`/zh/about/`、`/contact/`、`/zh/contact/` 返回 200 且对应语言 JSON-LD 正常；`/zh/does-not-exist/`、`/zh/tools/unknown-tool/` 返回 404 且服务端 `lang="zh"`、中文标题与完整外壳；`/tools/unknown-tool/`、`/does-not-exist/` 返回 404 且 `lang="en"`；`/en/tools/image-compress/` 返回 308 单跳。
+- Preview 候选（Round 2）：`dpl_CYc4nthGfiiGr66opYLMDWywiSTH`（`https://toolconv-landing-3cdhgvde3-desges-projects.vercel.app`），target preview、environment preview、状态 Ready；部署源码等于推送分支 `fix/toolconv-root-optimize-round2` 的 `725c118`（其后仅追加本清单的 Preview 记录）。通过 `vercel curl` 绕过 Deployment Protection 核对 `/`、`/zh/`、`/privacy/`、`/zh/privacy/`、`/au/eofy-work-purchase-guide/`、`/zh/au/eofy-work-purchase-guide/`、`/au/macbook-tax-deduction-australia/`、`/au/work-from-home-deduction-calculator/`、`/tools/percentage-calculator/`、`/tools/image-compress/` 均返回 200，未知 `/tools/unknown-tool/` 返回 404 且无 `__next_error__`，本轮隐私文案、AU 指南差异化内容、表单 label 关联、上传 `sr-only` 均已在 Preview 生效。
