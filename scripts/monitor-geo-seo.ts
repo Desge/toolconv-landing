@@ -5,15 +5,11 @@
 // GSC 索引率/点击等需认证的指标见文件末尾「需手动接入」说明。
 // ═══════════════════════════════════════════════════════════
 
-import { readFileSync } from "node:fs";
-import path from "node:path";
-import { ALL_TOOLS, isConvertSlug, toolRoutePath } from "../data/tools-registry";
-import { CATEGORIES } from "../data/categories";
+import { ALL_TOOLS, isConvertSlug } from "../data/tools-registry";
 import { COMPARE_PAIRS } from "../data/compare-pairs";
 import { GLOSSARY } from "../data/glossary";
 import { TOOL_CONTENT } from "../data/tool-content";
 
-const ROOT = path.resolve(__dirname, "..");
 const BASE_URL = (process.env.MONITOR_BASE_URL || "https://toolconv.com").replace(/\/+$/, "");
 const PRODUCTION_ORIGIN = "https://toolconv.com";
 const TIMEOUT_MS = Number(process.env.MONITOR_TIMEOUT_MS || 15000);
@@ -23,10 +19,6 @@ const checks: { category: string; name: string; pass: boolean; detail: string }[
 
 function check(category: string, name: string, pass: boolean, detail: string) {
   checks.push({ category, name, pass, detail });
-}
-
-function sleep(ms: number) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 async function fetchWithTimeout(url: string) {

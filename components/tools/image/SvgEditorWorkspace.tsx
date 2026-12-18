@@ -83,10 +83,6 @@ function compactSvg(svg: string): string {
   return svg.replace(/>\s+</g, "><").replace(/\s{2,}/g, " ").trim();
 }
 
-function escapeText(value: string): string {
-  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-}
-
 function svgToPngBlob(svg: string, width: number): Promise<Blob> {
   return new Promise((resolve, reject) => {
     const svgBlob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });

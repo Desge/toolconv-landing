@@ -64,7 +64,7 @@ export default function WFHDeductionContent() {
             <label htmlFor="wfh-income-bracket" className="block text-sm font-medium text-slate-700 mb-1.5">{t("calc.income")}</label>
             <select id="wfh-income-bracket" value={bracketIdx} onChange={(e) => setBracketIdx(Number(e.target.value))}
               className="w-full px-4 py-2.5 rounded border border-slate-300 bg-white text-slate-950 focus:border-teal-500 focus:ring-2 focus:ring-teal-100 focus:outline-none">
-              {BRACKETS.map((b, i) => <option key={i} value={i}>{t(`bracket.${i}`)}</option>)}
+              {BRACKETS.map((_, i) => <option key={i} value={i}>{t(`bracket.${i}`)}</option>)}
             </select>
           </div>
           <div className="flex gap-3 pt-2">

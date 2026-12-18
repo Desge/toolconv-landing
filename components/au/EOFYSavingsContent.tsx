@@ -264,7 +264,7 @@ export default function EOFYSavingsContent() {
               onChange={(e) => setBracketIdx(Number(e.target.value))}
               className="w-full px-4 py-2.5 rounded border border-slate-300 bg-white text-slate-950 focus:border-teal-500 focus:ring-2 focus:ring-teal-100 focus:outline-none"
             >
-              {BRACKETS.map((b, i) => (
+              {BRACKETS.map((_, i) => (
                 <option key={i} value={i}>
                   {t(`bracket.${i}`)}
                 </option>

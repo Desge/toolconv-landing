@@ -20,9 +20,6 @@ const SITE = "https://toolconv.com";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = resolve(__dirname, "..", "public");
 
-// 分类中文名映射，用于工具描述的本地化（llms.txt 以英文为主，便于 LLM 引用）
-const CATEGORY_BY_KEY = new Map(CATEGORIES.map((c) => [c.key, c]));
-
 // 生成工具的绝对 URL（默认 en，无前缀）。转换类工具走 /convert/，其余 /tools/
 function toolUrl(slug: string, locale: Locale = "en"): string {
   return `${SITE}${localizedPath(locale, toolRoutePath(slug))}`;

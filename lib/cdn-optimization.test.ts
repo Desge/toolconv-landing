@@ -361,7 +361,7 @@ test("静态资产缓存头覆盖 SEO 与 public 资源，且不污染 HTML 页�
   const rules = staticAssetHeaders();
   const bySource = new Map(rules.map((rule) => [rule.source, rule.headers[0]?.value]));
 
-  for (const source of ["/robots.txt", "/ads.txt", "/llms.txt", "/llms-full.txt", "/sitemap.xml", "/messages/:path*"]) {
+  for (const source of ["/robots.txt", "/ads.txt", "/llms.txt", "/llms-full.txt", "/sitemap.xml"]) {
     assert.equal(bySource.get(source), SEO_STATIC_CACHE_CONTROL, source);
   }
   assert.equal(bySource.get("/:file(sitemap-[a-z0-9-]+\\.xml)"), SEO_STATIC_CACHE_CONTROL);

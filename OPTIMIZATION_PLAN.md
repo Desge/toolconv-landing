@@ -119,7 +119,7 @@
   - `npx tsc --noEmit --noUnusedLocals --noUnusedParameters` 报告未使用项：`components/au/*`、`components/calculator/*` 中的 `b` 解构，`components/tools/image/SvgEditorWorkspace.tsx:86` `escapeText`，`scripts/generate-llms-txt.ts:24` `CATEGORY_BY_KEY`，`scripts/monitor-geo-seo.ts` 多个未使用导入。
 - 优化方案与验收标准：删除无引用组件与死 hook（保留被引用的 i18n `t` 能力）；统一或删除重复的 `public/messages` 及未启用语言文件前，先确认 `cdn-optimization.test.ts` 对 `/messages/:path*` 缓存头的断言；清理未使用变量与导入。验收：`tsc --noEmit`、`--noUnusedLocals --noUnusedParameters` 无输出，所有测试与构建通过，页面可见内容不变。
 - 复测（2026-12-18）：存在。`tsc --noEmit --noUnusedLocals --noUnusedParameters` 仍报 11 处未使用项（`components/au/EOFYSavingsContent.tsx`、`WFHDeductionContent.tsx`、`components/au/MiniCalculator.tsx`、`components/calculator/*` 的 `b`，`SvgEditorWorkspace.tsx` 的 `escapeText`，`scripts/generate-llms-txt.ts` 的 `CATEGORY_BY_KEY`，`scripts/monitor-geo-seo.ts` 的 5 处）；`components/au/ProductGuide.tsx` 仅引用 `MiniCalculator`，两者均未被路由引用；另确认 `components/calculator/EOFYSavingsCalculator.tsx`、`WFHDeductionCalculator.tsx` 也未被任何页面引用；`messages/{en,zh}.json` 与 `public/messages/` 同名文件内容一致，其余 6 个语言文件不在 `LOCALES`。
-- 状态：[ ] 待后续
+- 状态：[x] 已完成（2026-12-18：删除无引用的 `ProductGuide.tsx`、`MiniCalculator.tsx`、`components/calculator/EOFYSavingsCalculator.tsx`、`WFHDeductionCalculator.tsx`；移除 `lib/i18n.tsx` 中无调用的 `setLocale`/主题 hook 并精简 Provider；删除根目录 6 个未启用语言文件与重复的 `public/messages/`，同步移除 `/messages/:path*` 缓存规则及 `cdn-optimization.test.ts` 断言；清理 5 处未使用变量/函数/导入。`tsc --noEmit --noUnusedLocals --noUnusedParameters` 无输出，136 项单元测试、全部集成与校验脚本、20 项冒烟通过；16 条代表路由可见文本逐字一致）
 
 ### O13（P2，Round 3 执行）目录与专区页缺少结构化数据
 

@@ -10,7 +10,6 @@ const SEO_STATIC_SOURCES = [
   "/llms-full.txt",
   "/sitemap.xml",
   "/:file(sitemap-[a-z0-9-]+\\.xml)",
-  "/messages/:path*",
 ];
 
 const ASSET_STATIC_SOURCES = [
