@@ -138,10 +138,11 @@ export default function EOFYSavingsContent() {
         <div className="space-y-5">
           {/* 资产类型 */}
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">
+            <label htmlFor="eofy-asset-type" className="block text-sm font-medium text-slate-700 mb-1.5">
               {isZh ? "资产类型" : "Asset type"}
             </label>
             <select
+              id="eofy-asset-type"
               value={assetKey}
               onChange={(e) => handleAssetChange(e.target.value)}
               className="w-full px-4 py-2.5 rounded border border-slate-300 bg-white text-slate-950 focus:border-teal-500 focus:ring-2 focus:ring-teal-100 focus:outline-none"
@@ -156,13 +157,14 @@ export default function EOFYSavingsContent() {
 
           {/* 有效寿命（折旧年限） */}
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">
+            <label htmlFor="eofy-effective-life" className="block text-sm font-medium text-slate-700 mb-1.5">
               {isZh ? "有效寿命（折旧年限）" : "Effective life (depreciation years)"}
               <span className="ml-1 text-xs font-normal text-slate-400">
                 {isZh ? "用于超过 $300 的资产" : "for assets over $300"}
               </span>
             </label>
             <input
+              id="eofy-effective-life"
               type="number"
               min={1}
               max={20}
@@ -174,10 +176,11 @@ export default function EOFYSavingsContent() {
 
           {/* 折扣前价格 */}
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">{t("calc.priceBefore")}</label>
+            <label htmlFor="eofy-price-before" className="block text-sm font-medium text-slate-700 mb-1.5">{t("calc.priceBefore")}</label>
             <div className="relative">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">$</span>
               <input
+                id="eofy-price-before"
                 type="number"
                 value={priceBefore}
                 onChange={(e) => setPriceBefore(e.target.value)}
@@ -189,10 +192,11 @@ export default function EOFYSavingsContent() {
 
           {/* EOFY 折扣价 */}
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">{t("calc.salePrice")}</label>
+            <label htmlFor="eofy-sale-price" className="block text-sm font-medium text-slate-700 mb-1.5">{t("calc.salePrice")}</label>
             <div className="relative">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">$</span>
               <input
+                id="eofy-sale-price"
                 type="number"
                 value={salePrice}
                 onChange={(e) => setSalePrice(e.target.value)}
@@ -221,10 +225,11 @@ export default function EOFYSavingsContent() {
 
           {/* 工作用途比例 */}
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">
+            <label htmlFor="eofy-work-use" className="block text-sm font-medium text-slate-700 mb-1.5">
               {t("calc.workUse")}: <span className="text-teal-700 font-bold">{workUse}%</span>
             </label>
             <input
+              id="eofy-work-use"
               type="range"
               min={0}
               max={100}
@@ -252,8 +257,9 @@ export default function EOFYSavingsContent() {
 
           {/* 年收入区间 */}
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">{t("calc.income")}</label>
+            <label htmlFor="eofy-income-bracket" className="block text-sm font-medium text-slate-700 mb-1.5">{t("calc.income")}</label>
             <select
+              id="eofy-income-bracket"
               value={bracketIdx}
               onChange={(e) => setBracketIdx(Number(e.target.value))}
               className="w-full px-4 py-2.5 rounded border border-slate-300 bg-white text-slate-950 focus:border-teal-500 focus:ring-2 focus:ring-teal-100 focus:outline-none"

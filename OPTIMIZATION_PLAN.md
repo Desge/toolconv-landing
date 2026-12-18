@@ -128,12 +128,12 @@
 - 复测（2026-12-18）：存在。`components/layout/Navbar.tsx` 仅含工具分类菜单、AU Tax 与语言切换；`Footer.tsx` 仅含分类与关于类链接；全站无直达 `/compare/`、`/learn/`、`/us/` 的全局入口。
 - 状态：[ ] 待后续
 
-### O15（P1，待后续）AU 计算器表单控件缺少可访问名称与 label 关联
+### O15（P1，本轮执行）AU 计算器表单控件缺少可访问名称与 label 关联
 
 - 现状与根因：`components/au/EOFYSavingsContent.tsx:143-265` 与 `components/au/WFHDeductionContent.tsx:30-70` 中 `<label>` 未设置 `htmlFor`，对应 `<select>` / `<input type="number">` / `<input type="range">` 也没有 `id` 或 `aria-label`。浏览器扫描实测 `/au/eofy-tax-savings-calculator/`、`/zh/au/eofy-tax-savings-calculator/` 各有 6 个未命名控件（2 个 select、3 个 number、1 个 range）；`/au/work-from-home-deduction-calculator/` 同样存在。US 专区计算器（如 `components/us/CompoundGrowthCalculator.tsx:42-99`）已使用 `htmlFor` + `id`，仅 AU 两个计算器缺失；`ChecklistContent.tsx` 使用包裹式 label 已满足。
 - 复现：`/au/eofy-tax-savings-calculator/` 在浏览器中统计无 label 关联/无 aria-label 的 `input:not([type=hidden]), select, textarea` 为 6 个；读屏时所有控件只播报“编辑框/滑块/组合框”无名称。
 - 优化方案与验收标准：为 AU 两个计算器每个控件分配唯一 `id` 并由 label `htmlFor` 关联（或补充 `aria-label`），保留现有文案与交互；在 `scripts/public-content.integration.ts` 增加 AU 两张计算器页 HTML 断言（控件均有 `id` 且存在对应 `for` 或 `aria-label`）。验收：桌面与移动端浏览器扫描 0 个未命名控件，交互与现有测试通过。
-- 状态：[ ] 待后续
+- 状态：[x] 已完成（2026-12-18：`EOFYSavingsContent` 与 `WFHDeductionContent` 共 12 个 select/input/range 补齐 id 与 label `htmlFor`；新增 public-content 断言，16 项集成测试通过；桌面与移动端浏览器扫描未命名控件 0 个）
 
 ### O16（P2，待后续）未登记动态子路径请求时服务端日志输出 `NoFallbackError` 堆栈
 

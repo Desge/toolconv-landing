@@ -27,8 +27,8 @@ export default function WFHDeductionContent() {
       <div className="rounded border border-slate-200 bg-white p-6 sm:p-8">
         <div className="space-y-5">
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">{t("calc.wfh.financialYear")}</label>
-            <select className="w-full px-4 py-2.5 rounded border border-slate-300 bg-white text-slate-950 outline-none" disabled>
+            <label htmlFor="wfh-financial-year" className="block text-sm font-medium text-slate-700 mb-1.5">{t("calc.wfh.financialYear")}</label>
+            <select id="wfh-financial-year" className="w-full px-4 py-2.5 rounded border border-slate-300 bg-white text-slate-950 outline-none" disabled>
               <option>2025-26 (1 July 2025 - 30 June 2026)</option>
             </select>
           </div>
@@ -37,32 +37,32 @@ export default function WFHDeductionContent() {
             <span className="font-bold text-teal-700">${WFH_FIXED_RATE.toFixed(2)}/hour</span>
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">{t("calc.wfh.hoursWeek")}</label>
-            <input type="number" value={hoursPerWeek} onChange={(e) => setHoursPerWeek(e.target.value)}
+            <label htmlFor="wfh-hours" className="block text-sm font-medium text-slate-700 mb-1.5">{t("calc.wfh.hoursWeek")}</label>
+            <input id="wfh-hours" type="number" value={hoursPerWeek} onChange={(e) => setHoursPerWeek(e.target.value)}
               className="w-full px-4 py-2.5 rounded border border-slate-300 bg-white text-slate-950 placeholder-slate-400 focus:border-teal-500 focus:ring-2 focus:ring-teal-100 focus:outline-none" placeholder="30" />
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">{t("calc.wfh.weeks")}</label>
-            <input type="number" value={weeks} onChange={(e) => setWeeks(e.target.value)}
+            <label htmlFor="wfh-weeks" className="block text-sm font-medium text-slate-700 mb-1.5">{t("calc.wfh.weeks")}</label>
+            <input id="wfh-weeks" type="number" value={weeks} onChange={(e) => setWeeks(e.target.value)}
               className="w-full px-4 py-2.5 rounded border border-slate-300 bg-white text-slate-950 placeholder-slate-400 focus:border-teal-500 focus:ring-2 focus:ring-teal-100 focus:outline-none" placeholder="48" />
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">{t("calc.wfh.equipmentCost")}</label>
+            <label htmlFor="wfh-equipment-cost" className="block text-sm font-medium text-slate-700 mb-1.5">{t("calc.wfh.equipmentCost")}</label>
             <div className="relative">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">$</span>
-              <input type="number" value={equipmentCost} onChange={(e) => setEquipmentCost(e.target.value)}
+              <input id="wfh-equipment-cost" type="number" value={equipmentCost} onChange={(e) => setEquipmentCost(e.target.value)}
                 className="w-full pl-8 pr-4 py-2.5 rounded border border-slate-300 bg-white text-slate-950 placeholder-slate-400 focus:border-teal-500 focus:ring-2 focus:ring-teal-100 focus:outline-none" placeholder="800" />
             </div>
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">
+            <label htmlFor="wfh-equipment-use" className="block text-sm font-medium text-slate-700 mb-1.5">
               {t("calc.wfh.equipmentWorkUse")}: <span className="text-teal-700 font-bold">{equipWorkUse}%</span>
             </label>
-            <input type="range" min="0" max="100" value={equipWorkUse} onChange={(e) => setEquipWorkUse(Number(e.target.value))} className="w-full accent-teal-500" />
+            <input id="wfh-equipment-use" type="range" min="0" max="100" value={equipWorkUse} onChange={(e) => setEquipWorkUse(Number(e.target.value))} className="w-full accent-teal-500" />
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">{t("calc.income")}</label>
-            <select value={bracketIdx} onChange={(e) => setBracketIdx(Number(e.target.value))}
+            <label htmlFor="wfh-income-bracket" className="block text-sm font-medium text-slate-700 mb-1.5">{t("calc.income")}</label>
+            <select id="wfh-income-bracket" value={bracketIdx} onChange={(e) => setBracketIdx(Number(e.target.value))}
               className="w-full px-4 py-2.5 rounded border border-slate-300 bg-white text-slate-950 focus:border-teal-500 focus:ring-2 focus:ring-teal-100 focus:outline-none">
               {BRACKETS.map((b, i) => <option key={i} value={i}>{t(`bracket.${i}`)}</option>)}
             </select>

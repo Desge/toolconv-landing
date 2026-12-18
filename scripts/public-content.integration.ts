@@ -390,6 +390,25 @@ test("双语澳洲税务专区目录链出全部 10 个同语言子页，全部 
   }
 });
 
+test("双语澳洲计算器表单控件均有可访问名称与 label 关联", async () => {
+  for (const locale of LOCALES) {
+    for (const slug of ["eofy-tax-savings-calculator", "work-from-home-deduction-calculator"]) {
+      const route = `/au/${slug}/`;
+      const html = await readPage(localizedPath(locale, route));
+      const markup = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "");
+      const controls = [...markup.matchAll(/<(input|select)\b([^>]*)>/g)].filter(([, tag, attrs]) => !(tag === "input" && /type="hidden"/.test(attrs)));
+      assert.ok(controls.length >= 6, `${locale} ${route} expected at least 6 form controls, got ${controls.length}`);
+      for (const [, tag, attrs] of controls) {
+        const id = attrs.match(/\sid="([^"]+)"/)?.[1];
+        assert.ok(id, `${locale} ${route} ${tag} is missing an id`);
+        const hasLabel = new RegExp(`<label\\b[^>]*\\sfor="${id}"`).test(markup);
+        const hasAriaLabel = /\saria-label="[^"]+"/.test(attrs);
+        assert.ok(hasLabel || hasAriaLabel, `${locale} ${route} control #${id} has no associated label`);
+      }
+    }
+  }
+});
+
 test("双语澳洲指南与 6 个产品抵扣页使用各自差异化规则且英中结构对齐", async () => {
   const guideSlugs = AU_PAGE_SLUGS.filter((slug) => getAuGuideContent(slug));
   assert.deepEqual(guideSlugs.sort(), [
