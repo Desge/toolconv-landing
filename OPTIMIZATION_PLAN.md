@@ -51,7 +51,7 @@
   - 全站 442 条路由均没有 `og:*` / `twitter:*` 标签（`curl -s / | grep 'property="og:'` 计数为 0），但 `public/og-image.png`（1200×630）已存在且仅在 JSON-LD 中引用；根布局 `app/(en)/layout.tsx:7-13` 与 `app/(zh)/[locale]/layout.tsx:22-38` 未声明 `openGraph` / `twitter`。
 - 复现：`curl -s http://127.0.0.1:3197/contact/ | grep -E 'name="description"|property="og:'`。
 - 优化方案与验收标准：为 6 个静态页补 `description: getStaticPageDescription(...)`；在两个根布局 metadata 中增加共享 `openGraph`（`type: "website"`、`siteName: "toolconv"`、`images: [{ url: "/og-image.png", width: 1200, height: 630, alt: ... }]`、`locale`）与 `twitter` 配置，不写死 `title`/`description`，由 Next.js 从当页 metadata 继承；在 `scripts/html-lang.integration.ts` 或 `scripts/public-content.integration.ts` 增加代表路由的 `og:title` / `og:description` / `og:image` / `twitter:card` 断言。验收：6 个静态页输出独立 description；代表页面（首页、工具详情、分类、对比、术语、AU/US、静态页）均输出与当前页匹配的 OG/Twitter 标题与描述、绝对地址 OG 图片；canonical/hreflang/lang 不变。
-- 状态：[ ] 待执行
+- 状态：[x] 已完成（2026-12-18；6 个静态页补齐独立 description，根布局输出共享 Open Graph / Twitter 基线并由当页标题描述继承；442 条 sitemap 路由 description 扫描 0 异常，新增 html-lang 集成断言）
 
 ### O6（P1，待后续）隐私政策文案与实际实现不一致
 

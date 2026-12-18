@@ -151,3 +151,41 @@ test("442 条规范网址的预渲染 HTML 均按路径前缀声明 lang", () =>
   }
   assert.deepEqual(mismatches, [], `html lang mismatches: ${mismatches.slice(0, 12).join(", ")}`);
 });
+
+const GENERIC_DESCRIPTIONS = new Set([
+  "Free online tools: unit converter, image, PDF, audio, calculators, data, QR codes, video, web tools, and Australian tax calculators.",
+  "免费在线工具：单位换算、图片工具、PDF 工具、音频工具、计算器、数据工具、二维码、视频工具、网页工具和澳洲税务计算器。",
+]);
+
+function metaContent(html: string, attribute: "name" | "property", key: string) {
+  const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return html.match(new RegExp(`<meta ${attribute}="${escaped}" content="([^"]*)"`))?.[1] ?? null;
+}
+
+test("代表路由输出页面级 description 与 Open Graph / Twitter 社交卡片元数据", async () => {
+  for (const locale of LOCALES) {
+    for (const route of REPRESENTATIVE_ROUTES) {
+      const pathname = localizedPath(locale, route);
+      const html = await readPage(pathname);
+      const title = html.match(/<title>([^<]*)<\/title>/)?.[1] ?? "";
+      const description = metaContent(html, "name", "description");
+      assert.ok(title, `${pathname} title`);
+      assert.ok(description, `${pathname} description`);
+      assert.ok(!GENERIC_DESCRIPTIONS.has(description), `${pathname} description should be page-specific`);
+
+      const ogTitle = metaContent(html, "property", "og:title");
+      const ogDescription = metaContent(html, "property", "og:description");
+      assert.equal(ogTitle, title, `${pathname} og:title`);
+      assert.equal(ogDescription, description, `${pathname} og:description`);
+      assert.equal(metaContent(html, "property", "og:type"), "website", `${pathname} og:type`);
+      assert.equal(metaContent(html, "property", "og:site_name"), "toolconv", `${pathname} og:site_name`);
+      assert.equal(metaContent(html, "property", "og:locale"), locale === "zh" ? "zh_CN" : "en_US", `${pathname} og:locale`);
+      assert.equal(metaContent(html, "property", "og:image"), "https://toolconv.com/og-image.png", `${pathname} og:image`);
+
+      assert.equal(metaContent(html, "name", "twitter:card"), "summary_large_image", `${pathname} twitter:card`);
+      assert.equal(metaContent(html, "name", "twitter:title"), title, `${pathname} twitter:title`);
+      assert.equal(metaContent(html, "name", "twitter:description"), description, `${pathname} twitter:description`);
+      assert.equal(metaContent(html, "name", "twitter:image"), "https://toolconv.com/og-image.png", `${pathname} twitter:image`);
+    }
+  }
+});

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import StaticPageContent, { getStaticPageTitle } from "@/components/pages/StaticPageContent";
+import StaticPageContent, { getStaticPageDescription, getStaticPageTitle } from "@/components/pages/StaticPageContent";
 import {
   DEFAULT_LOCALE,
   PREFIXED_LOCALES,
@@ -19,6 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
   return {
     title: `${getStaticPageTitle("privacy", locale)} | toolconv`,
+    description: getStaticPageDescription("privacy", locale),
     alternates: {
       canonical: absoluteLocalizedUrl(locale, "/privacy/"),
       languages: localizedAlternates("/privacy/"),

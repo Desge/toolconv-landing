@@ -13,6 +13,7 @@ import {
   type Locale,
 } from "@/lib/locale";
 import "../../globals.css";
+import { siteOpenGraph, siteTwitter } from "@/lib/site-metadata";
 
 export const dynamicParams = false;
 
@@ -32,6 +33,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       : "Free online tools: unit converter, image, PDF, audio, calculators, data, QR codes, video, web tools, and Australian tax calculators.",
     metadataBase: new URL(SITE_URL),
     icons: SITE_ICONS,
+    openGraph: siteOpenGraph(locale),
+    twitter: siteTwitter(),
     alternates: {
       canonical: absoluteLocalizedUrl(locale),
       languages: localizedAlternates(),
