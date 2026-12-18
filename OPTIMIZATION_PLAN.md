@@ -184,3 +184,4 @@ Round 2：O6 → O7 → O8 → O15 → O9，每项独立提交并按影响范围
 - 已完成项：Round 1 = O1–O5；Round 2 = O6、O7、O8、O15、O9。
 - 待后续项：O10、O11、O12、O13、O14、O16、O17。
 - 说明：本轮不发布生产；验收通过后再由所有者决定合并与发布。
+- Preview 候选：`dpl_CYc4nthGfiiGr66opYLMDWywiSTH`（`https://toolconv-landing-3cdhgvde3-desges-projects.vercel.app`），target preview、environment preview、状态 Ready；部署源码等于推送分支 `fix/toolconv-root-optimize-round2` 的 `725c118`（其后仅追加本清单的 Preview 记录）。通过 `vercel curl` 绕过 Deployment Protection 核对 `/`、`/zh/`、`/privacy/`、`/zh/privacy/`、`/au/eofy-work-purchase-guide/`、`/zh/au/eofy-work-purchase-guide/`、`/au/macbook-tax-deduction-australia/`、`/au/work-from-home-deduction-calculator/`、`/tools/percentage-calculator/`、`/tools/image-compress/` 均返回 200，未知 `/tools/unknown-tool/` 返回 404 且无 `__next_error__`，本轮隐私文案、AU 指南差异化内容、表单 label 关联、上传 `sr-only` 均已在 Preview 生效。
