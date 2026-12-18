@@ -61,12 +61,12 @@
 - 优化方案与验收标准：为 6 个静态页补 `description: getStaticPageDescription(...)`；在两个根布局 metadata 中增加共享 `openGraph`（`type: "website"`、`siteName: "toolconv"`、`images: [{ url: "/og-image.png", width: 1200, height: 630, alt: ... }]`、`locale`）与 `twitter` 配置，不写死 `title`/`description`，由 Next.js 从当页 metadata 继承；在 `scripts/html-lang.integration.ts` 或 `scripts/public-content.integration.ts` 增加代表路由的 `og:title` / `og:description` / `og:image` / `twitter:card` 断言。验收：6 个静态页输出独立 description；代表页面（首页、工具详情、分类、对比、术语、AU/US、静态页）均输出与当前页匹配的 OG/Twitter 标题与描述、绝对地址 OG 图片；canonical/hreflang/lang 不变。
 - 状态：[x] 已完成（2026-12-18；6 个静态页补齐独立 description，根布局输出共享 Open Graph / Twitter 基线并由当页标题描述继承；442 条 sitemap 路由 description 扫描 0 异常，新增 html-lang 集成断言）
 
-### O6（P1，待后续）隐私政策文案与实际实现不一致
+### O6（P1，本轮执行）隐私政策文案与实际实现不一致
 
 - 现状与根因：`components/pages/StaticPageContent.tsx:84`（英文）称“使用第一方 locale cookie 记住语言偏好，并用浏览器本地存储记住主题选择”。代码中 `lib/i18n.tsx:36-49` 的 `setLocale` 与 `lib/i18n.tsx:62-80` 的 `useTheme` 均无 UI 调用；全站唯一的 `document.cookie` 写入就在未使用的 `setLocale` 中，`localStorage` 只在未使用的 `useTheme` 中；语言切换实际只改变 URL。中文文案存在同样描述。
 - 优化方案与验收标准：二选一：修正英中隐私政策文案为“根据 URL 路径显示语言，不设置语言/主题 Cookie 或本地存储”，或真正接入主题/语言偏好记忆后再保留描述；需同步更新对应测试断言（如 public-content 检查）。
 - 复测（2026-12-18）：存在。`StaticPageContent.tsx:82-85` 英中文案仍称使用第一方 locale cookie 与本地存储保存主题；代码中 `lib/i18n.tsx` 的 `setLocale` / `useTheme` 无调用方，全站不写入语言/主题 cookie 或 localStorage（语言仅由 URL 路径决定）。另核实：客户端监控会向 `/api/monitoring/` 上报页面路径、locale、toolSlug、Web Vitals 与错误摘要（服务端记录 UA 与 referer），OCR 运行时会从 jsDelivr 加载 tesseract 语言/核心文件；「第三方服务」章节以 FFmpeg 为 CDN 示例不准确（FFmpeg 实际自托管于 `/ffmpeg/`）。
-- 状态：[ ] 待后续
+- 状态：[x] 已完成（2026-12-18：英中隐私政策的 Cookie/本地存储、性能与错误诊断、第三方服务章节与实现对齐；新增 public-content 隐私文案断言，14 项集成测试通过）
 
 ### O7（P1，待后续）AU 指南页内容单薄且英中不一致
 

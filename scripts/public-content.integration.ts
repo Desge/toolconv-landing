@@ -59,6 +59,20 @@ test("首页示例和 About 指引链接到同语言的实际页面", async () =
   }
 });
 
+test("隐私政策文案与实际存储行为和第三方请求一致", async () => {
+  for (const locale of LOCALES) {
+    const zh = locale === "zh";
+    const html = await readPage(localizedPath(locale, "/privacy/"));
+    assert.ok(!html.includes("first-party locale cookie"), `${locale} should not claim a locale cookie`);
+    assert.ok(!html.includes("第一方 locale cookie"), `${locale} should not claim a locale cookie`);
+    assert.ok(!html.includes("local storage to remember your theme choice"), `${locale} should not claim theme local storage`);
+    assert.ok(!html.includes("本地存储记住主题选择"), `${locale} should not claim theme local storage`);
+    assert.ok(html.includes(zh ? "英文位于根路径" : "English at the root"), `${locale} privacy should state URL-based language`);
+    assert.ok(html.includes("/api/monitoring/"), `${locale} privacy should disclose performance monitoring`);
+    assert.ok(html.includes("jsDelivr"), `${locale} privacy should disclose CDN-delivered OCR files`);
+  }
+});
+
 test("英中首页的格式对比和术语百科入口是可抓取的同语言链接", async () => {
   const guides = [
     { index: "/compare/", page: "/compare/png-vs-jpg/", text: { en: "format comparisons", zh: "格式对比" } },

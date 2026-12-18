@@ -81,15 +81,22 @@ const PAGE_COPY: Record<StaticPageKey, PageCopy> = {
       {
         heading: { en: "Cookies and local storage", zh: "Cookie 与本地存储" },
         body: {
-          en: "We use a first-party locale cookie to remember your language preference and browser local storage to remember your theme choice. No tracking or advertising cookies are set by toolconv.",
-          zh: "我们使用第一方 locale cookie 记住你的语言偏好，并使用浏览器本地存储记住主题选择。toolconv 不设置任何跟踪或广告 Cookie。",
+          en: "The interface language follows the URL path: English at the root and Simplified Chinese under /zh/. toolconv does not write a language or theme cookie and does not store theme or language preferences in browser local storage. No tracking or advertising cookies are set by toolconv.",
+          zh: "界面语言由 URL 路径决定：英文位于根路径，简体中文位于 /zh/ 下。toolconv 不写入语言或主题 Cookie，也不使用浏览器本地存储保存主题或语言偏好，且不设置任何跟踪或广告 Cookie。",
+        },
+      },
+      {
+        heading: { en: "Performance and error diagnostics", zh: "性能与错误诊断" },
+        body: {
+          en: "To keep the site reliable, the browser may send sampled page performance metrics (Web Vitals) and client-side error details such as the page path, language, tool slug, error message, and stack trace to our own /api/monitoring/ endpoint. These diagnostics are used only for reliability monitoring and do not include the contents of files processed locally. Our hosting provider also processes standard request logs such as IP address, user agent, and referrer.",
+          zh: "为保障站点稳定，浏览器可能向本站自己的 /api/monitoring/ 接口上报抽样的页面性能指标（Web Vitals）以及客户端错误信息（如页面路径、语言、工具标识、错误消息和堆栈）。这些诊断信息仅用于可靠性监控，不包含本地处理的文件内容。托管服务商也会处理 IP 地址、浏览器标识和来源页面等常规访问日志。",
         },
       },
       {
         heading: { en: "Third-party services", zh: "第三方服务" },
         body: {
-          en: "Pages may load CDN-hosted open-source libraries (for example FFmpeg compiled to WebAssembly) required by specific tools. These libraries run locally in your browser. We do not sell or share data with advertising networks.",
-          zh: "页面可能加载由 CDN 托管的开源库（例如编译为 WebAssembly 的 FFmpeg），这些库由具体工具所需并在浏览器本地运行。我们不会向广告网络出售或分享数据。",
+          en: "Some tools load open-source libraries and data files required at runtime. FFmpeg compiled to WebAssembly is served from this site, while OCR language and engine files are fetched from public CDNs such as jsDelivr. These libraries run locally in your browser, and the files you process are not sent to those CDNs. We do not sell or share data with advertising networks.",
+          zh: "部分工具会加载运行时所需的开源库与数据文件。编译为 WebAssembly 的 FFmpeg 由本站提供，OCR 的语言包与引擎文件则从 jsDelivr 等公共 CDN 获取。这些库在浏览器本地运行，你处理的文件不会发送给这些 CDN。我们不会向广告网络出售或分享数据。",
         },
       },
       {
