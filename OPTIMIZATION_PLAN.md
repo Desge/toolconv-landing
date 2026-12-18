@@ -116,3 +116,15 @@
 1. O1 → O2 → O3 → O4 → O5，每项独立提交，提交后分别运行对应验证命令。
 2. 每项完成后更新本清单状态为 `[x]`；如两次修复仍失败则回滚该项并标记 `[Blocked]`。
 3. 不发布生产，不修改 `.env`、生产配置、域名与部署脚本。
+
+## 本轮最终回归验证（2026-12-18）
+
+- `npm run lint`（`tsc --noEmit`）：通过。
+- 单元测试：135 项通过。
+- 集成测试：`public-content.integration.ts` 13 项、`html-lang.integration.ts` 4 项、`catalog-payload.integration.ts` 3 项全部通过。
+- `npm run verify:seo`（20 英文 / 5 中文工具页与分类抽样）、`npm run verify:links`（442 条 sitemap 路由、334 条抽样内链）、`npm run verify:internal-links`、`npm run verify:deployment` 全部通过。
+- `npm run build` 通过，仅剩已知的 workspace root 推断警告（列入 O10）；`git diff --check` 通过。
+- 浏览器（Chrome）回归：`smoke-test.js` 18 项通过 / 0 失败；桌面 52 条路由无控制台错误（404 文档资源日志除外）、无横向溢出、`<h1>` 均为 1；移动端 390px 22 条路由无横向溢出，导航下拉面板完全位于视口内（工具菜单 `x=16, width=358`）；工具搜索、导航菜单、百分比计算器、单位换算、二维码、CSV 转 JSON、图片压缩与合并 PDF 工作区 hydration 与交互正常。
+- 全量 sitemap 扫描：442 条路由 0 条 description / canonical / lang / h1 异常；全站 442 条内部链接均可 200 直达，无 localhost 链接泄漏。
+- 工具页客户端脚本：百分比计算器 1,480 KB → 589 KB，二维码 1,480 KB → 621 KB，CSV 转 JSON 1,480 KB → 575 KB，合并 PDF 1,480 KB → 1,076 KB；目录类页面（约 541–546 KB）与 HTML 体积阈值保持不变。
+- 本轮未执行 `vercel --prod` 或任何生产部署/域名操作；Preview 状态见任务汇报。
