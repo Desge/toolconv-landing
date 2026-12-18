@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SITE_ICONS } from "@/lib/site-icons";
 import { notFound } from "next/navigation";
 import RootDocument from "@/components/layout/RootDocument";
 import SiteFrame from "@/components/layout/SiteFrame";
@@ -30,6 +31,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       ? "免费在线工具：单位换算、图片工具、PDF 工具、音频工具、计算器、数据工具、二维码、视频工具、网页工具和澳洲税务计算器。"
       : "Free online tools: unit converter, image, PDF, audio, calculators, data, QR codes, video, web tools, and Australian tax calculators.",
     metadataBase: new URL(SITE_URL),
+    icons: SITE_ICONS,
     alternates: {
       canonical: absoluteLocalizedUrl(locale),
       languages: localizedAlternates(),

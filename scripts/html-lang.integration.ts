@@ -79,6 +79,36 @@ function prerenderedHtmlPath(pathname: string) {
   return path.join(APP_HTML_DIR, relative ? `${relative}.html` : "index.html");
 }
 
+function assertHeadIcons(html: string, pathname: string) {
+  const head = html.match(/<head[^>]*>([\s\S]*?)<\/head>/)?.[1] ?? "";
+  assert.match(head, /<link\b[^>]*rel="icon"[^>]*href="\/favicon\.ico"[^>]*>/i, `${pathname} head favicon.ico`);
+  assert.match(head, /<link\b[^>]*rel="icon"[^>]*href="\/icon\.svg"[^>]*>/i, `${pathname} head icon.svg`);
+}
+
+test("/favicon.ico 返回 200 图标资源，中英页面与 404 的 head 均声明 rel=\"icon\"", async () => {
+  const icon = await fetch(new URL("/favicon.ico", base), { redirect: "manual", signal: AbortSignal.timeout(10_000) });
+  assert.equal(icon.status, 200, "/favicon.ico status");
+  assert.match(icon.headers.get("content-type") ?? "", /^image\/(x-icon|vnd\.microsoft\.icon)/i, "/favicon.ico content-type");
+  const bytes = new Uint8Array(await icon.arrayBuffer());
+  assert.deepEqual([...bytes.slice(0, 4)], [0, 0, 1, 0], "/favicon.ico header");
+  assert.ok(bytes.length > 0, "/favicon.ico body");
+
+  const svg = await fetch(new URL("/icon.svg", base), { redirect: "manual", signal: AbortSignal.timeout(10_000) });
+  assert.equal(svg.status, 200, "/icon.svg status");
+  assert.match(svg.headers.get("content-type") ?? "", /^image\/svg\+xml/i, "/icon.svg content-type");
+
+  for (const locale of LOCALES) {
+    for (const route of ["/", "/tools/"]) {
+      const pathname = localizedPath(locale, route);
+      assertHeadIcons(await readPage(pathname), pathname);
+    }
+  }
+
+  const missing = await fetch(new URL("/missing-toolconv-favicon-audit/", base), { redirect: "manual", signal: AbortSignal.timeout(10_000) });
+  assert.equal(missing.status, 404, "global not-found status");
+  assertHeadIcons(await missing.text(), "/missing-toolconv-favicon-audit/");
+});
+
 test("中英代表路由的服务端 HTML 声明正确的 lang，canonical 与 hreflang 保持不变", async () => {
   for (const locale of LOCALES) {
     for (const route of REPRESENTATIVE_ROUTES) {
