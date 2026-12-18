@@ -168,9 +168,19 @@ Round 2：O6 → O7 → O8 → O15 → O9，每项独立提交并按影响范围
 - 工具页客户端脚本：百分比计算器 1,480 KB → 589 KB，二维码 1,480 KB → 621 KB，CSV 转 JSON 1,480 KB → 575 KB，合并 PDF 1,480 KB → 1,076 KB；目录类页面（约 541–546 KB）与 HTML 体积阈值保持不变。
 - 本轮未执行 `vercel --prod` 或任何生产部署/域名操作；Preview 状态见任务汇报。
 
+## Round 2 最终回归验证（2026-12-18）
+
+- `npm run lint`（`tsc --noEmit`）：通过。
+- 单元测试 `npx tsx --test lib/*.test.ts packages/converters/src/__tests__/*.test.ts`：136 项通过。
+- 集成测试：`public-content.integration.ts` 16 项、`html-lang.integration.ts` 4 项、`catalog-payload.integration.ts` 3 项、`root-host.integration.ts` 4 项全部通过。
+- `verify:seo`（20 英文 / 5 中文工具页与分类抽样）、`verify:links`（442 条 sitemap 路由、334 条抽样内链）、`verify:internal-links`、`verify:deployment`（318 条内容路由、442 条 sitemap 路由）全部通过。
+- `npm run build` 通过，仅剩已知 workspace root 警告（O10）；`git diff --check` 通过。
+- 浏览器（Chrome）回归：`smoke-test.js` 20 项通过 / 0 失败（含新增上传键盘可达性与普通计算器空输入断言）；桌面 1280px 与移动 390px 各 44 条代表路由扫描均无控制台错误/警告、无网络失败、无横向溢出、`<h1>` 均为 1、图片均有 alt、链接/按钮均有可访问名称、未命名表单控件 0 个；未知路径 404 行为不变（`/zh/*` 的 `lang="en"` 属 O11 待后续项）。
+- 本轮未执行 `vercel --prod`、生产 alias/域名或部署配置变更；Preview 候选状态见任务汇报。
+
 ## 累计待验收摘要（Round 1 + Round 2）
 
-- 分支：`fix/toolconv-root-optimize-round1`（首轮，提交基线 `f90726b`，首轮候选 `72e3b6a`）；Round 2 分支 `fix/toolconv-root-optimize-round2`（待验收，基于 `72e3b6a`）。
+- 分支：`fix/toolconv-root-optimize-round1`（首轮，提交基线 `f90726b`，首轮候选 `72e3b6a`）；Round 2 分支 `fix/toolconv-root-optimize-round2`（待验收，基于 `72e3b6a`，提交范围 `72e3b6a..fix/toolconv-root-optimize-round2`）。
 - 已完成项：Round 1 = O1–O5；Round 2 = O6、O7、O8、O15、O9。
 - 待后续项：O10、O11、O12、O13、O14、O16、O17。
 - 说明：本轮不发布生产；验收通过后再由所有者决定合并与发布。

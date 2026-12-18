@@ -18,3 +18,7 @@
 - 英语路由组中带 `generateStaticParams` 的动态页（工具、转换、分类、对比、术语）必须声明 `export const dynamicParams = false`，让未登记子路径由服务端直接输出全局 404 文档；否则请求期 `notFound()` 只会返回依赖 hydration 的 `__next_error__` 壳。`scripts/public-content.integration.ts` 校验未知动态子路径的 404 HTML。
 - 工具工作区按类型拆分客户端 chunk：`components/tools/ToolWorkspace.tsx` 在服务端判定工作区类型并只传最小字段，`components/tools/ToolWorkspaceClient.tsx` 用 `next/dynamic({ ssr: true })` 懒加载对应工作区，保证 `#tool-workspace` 仍在初始 SSR HTML 中。新增工作区须同时登记服务端类型判定与客户端动态导入；`scripts/catalog-payload.integration.ts` 守住工具页不预加载无关重型库。
 - 根布局通过 `lib/site-metadata.ts` 输出共享的 Open Graph / Twitter 基线（只配置站点、语言与 `/og-image.png`，不写死标题描述），由 Next.js 从当页 `title` / `description` 继承；每个公开页面须提供页面级 `description`，`scripts/html-lang.integration.ts` 校验代表路由的社交卡片元数据。
+- 澳洲税务专区的指南与产品抵扣页（`eofy-work-purchase-guide` 与 6 个产品指南）通过 `data/au-guides.ts` 维护英中一一对应的差异化正文，由 `components/au/AUGuideContent.tsx` 统一渲染并链接 EOFY 计算器；计算器与清单页仍使用各自内容组件，新增指南页时同步补充该数据与 `scripts/public-content.integration.ts` 断言。
+- 文件上传控件必须可通过键盘聚焦：优先使用 `components/tools/FileDropzone.tsx`；其他上传按钮把 `<input type="file">` 设为 `sr-only` 放在 `<label>` 内并为 label 添加 `focus-within` 焦点环，禁止用 `hidden`（`display: none`）隐藏输入。
+- 普通计算器的数值字段通过 `lib/calc-processing.ts` 的 `numberValue` 读取，空串或纯空白抛出 `CalcProcessingError`；仅瓷砖与地板计算器的 `wastePercent` 保留“留空按 0”规则。`CalcToolWorkspace` 的错误提示统一使用 `role="alert"`。
+- 隐私政策（`components/pages/StaticPageContent.tsx`）关于 Cookie/本地存储、性能与错误诊断、第三方请求的描述须与实现一致：语言由 URL 路径决定而非 cookie/localStorage；匿名 Web Vitals 与错误摘要上报至 `/api/monitoring/`；OCR 语言与引擎文件从 jsDelivr 获取。修改相关实现时同步更新文案与 `public-content.integration.ts` 断言。
