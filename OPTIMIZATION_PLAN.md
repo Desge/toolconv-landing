@@ -42,7 +42,7 @@
 - 现状与根因：`components/tools/ToolWorkspace.tsx:14-23` 静态导入全部 10 个工作区组件（PDF、图片、媒体、数据、二维码、网页、计算器、单位换算、SVG 编辑器）。任意工具页（如 `/tools/percentage-calculator/`）都会加载全部工作区及其依赖：实测 `/tools/percentage-calculator/` 传输 JS 约 1,480 KB（目录页约 541 KB），其中含 `pdf-lib` 379 KB chunk、`docx`/`ffmpeg`/`data-processing`/`web-processing` 等与当前工具无关的代码；目录页无此问题（`lib/tool-search-index.ts` 已做过载荷裁剪）。
 - 复现：Playwright 统计 `/tools/percentage-calculator/` 脚本资源（14 个 chunk，总计 1,480 KB）；`/tools/` 为 541 KB。
 - 优化方案与验收标准：服务端 `ToolWorkspace` 负责判定工作区类型（保持现有 `isMigrated*` 判定逻辑），将类型、slug、分类、legacy 外链地址与语言传给新的客户端分发组件；客户端使用 `next/dynamic`（`ssr: true`）按类型懒加载对应工作区，每个类型独立 chunk。验收：页面初始 SSR HTML 仍包含完整 `id="tool-workspace"` 与当前工具控件（现有 public-content 集成断言全部通过）；百分比计算器页实际加载的脚本不含 `pdf-lib` / FFmpeg / 二维码等无关工作区代码；总 JS 体积明显下降（目标接近目录页 + 单工作区），浏览器交互回归通过。
-- 状态：[ ] 待执行
+- 状态：[x] 已完成（2026-12-18；实测工具页脚本载荷：百分比计算器 1,480 KB → 589 KB，二维码 1,480 KB → 621 KB，CSV 转 JSON 1,480 KB → 575 KB，合并 PDF 1,480 KB → 1,076 KB；SSR `#tool-workspace` 内容完整保留，新增 `catalog-payload.integration.ts` 拆包回归断言）
 
 ### O5（P1，本轮执行）静态页缺少独立 description，全站缺少 Open Graph / Twitter 卡片元数据
 

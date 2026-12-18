@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { ALL_TOOLS, toolRoutePath } from "../data/tools-registry";
@@ -70,4 +70,24 @@ test("工具目录仍包含全部 123 个工具链接与 9 个分类入口", () 
     const categoryLinks = new Set(links.filter((href) => href.startsWith(localizedPath(locale, "/categories/"))));
     assert.equal(categoryLinks.size, CATEGORIES.length, `${locale} category link count`);
   }
+});
+
+test("工具页只预加载当前工作区的客户端脚本，不加载无关重型库", () => {
+  const chunksDir = path.join(ROOT, ".next", "static", "chunks");
+  const chunkFiles = readdirSync(chunksDir).filter((name) => name.endsWith(".js"));
+  const pdfLibChunk = chunkFiles.find((name) => readFileSync(path.join(chunksDir, name), "utf8").includes("pdf-lib does not support"));
+  assert.ok(pdfLibChunk, "未找到 pdf-lib 所在的客户端 chunk");
+
+  const referencedChunks = (file: string) => {
+    const html = readPrerenderedHtml(file);
+    return new Set([...html.matchAll(/\/_next\/static\/chunks\/([a-z0-9_-]+\.js)/g)].map((match) => match[1]));
+  };
+  const totalJsBytes = (file: string) =>
+    [...referencedChunks(file)].reduce((sum, name) => sum + statSync(path.join(chunksDir, name)).size, 0);
+
+  for (const file of ["tools/percentage-calculator.html", "zh/tools/percentage-calculator.html", "tools/url-qr-code-generator.html"]) {
+    assert.ok(!referencedChunks(file).has(pdfLibChunk), `${file} 不应加载 pdf-lib chunk`);
+    assert.ok(totalJsBytes(file) <= 800 * 1024, `${file} 引用脚本 ${totalJsBytes(file)} 字节超过 800 KB`);
+  }
+  assert.ok(referencedChunks("tools/merge-pdf.html").has(pdfLibChunk), "merge-pdf 应加载 pdf-lib chunk");
 });
