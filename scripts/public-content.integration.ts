@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { AU_PAGE_SLUGS, US_PAGE_SLUGS } from "../data/public-pages";
+import { getAuGuideContent } from "../data/au-guides";
 import { ALL_TOOLS, toolRoutePath } from "../data/tools-registry";
 import { LOCALES, absoluteLocalizedUrl, localizedAlternates, localizedPath, type Locale } from "../lib/locale";
 
@@ -385,6 +386,40 @@ test("双语澳洲税务专区目录链出全部 10 个同语言子页，全部 
       for (const href of relatedHrefs) {
         assert.ok(expectedSubpages.includes(href), `${pagePath} unexpected related link ${href}`);
       }
+    }
+  }
+});
+
+test("双语澳洲指南与 6 个产品抵扣页使用各自差异化规则且英中结构对齐", async () => {
+  const guideSlugs = AU_PAGE_SLUGS.filter((slug) => getAuGuideContent(slug));
+  assert.deepEqual(guideSlugs.sort(), [
+    "eofy-work-purchase-guide",
+    "headphones-tax-deduction-australia",
+    "laptop-tax-deduction-australia",
+    "macbook-tax-deduction-australia",
+    "monitor-tax-deduction-australia",
+    "office-chair-tax-deduction-australia",
+    "phone-tax-deduction-australia",
+  ]);
+
+  const productRuleSets: string[] = [];
+  for (const slug of guideSlugs) {
+    const guide = getAuGuideContent(slug);
+    assert.ok(guide, slug);
+    for (const locale of LOCALES) {
+      const html = await readPage(localizedPath(locale, `/au/${slug}/`));
+      for (const section of guide.sections) {
+        assert.ok(html.includes(section.heading[locale]), `${locale} ${slug} heading ${section.heading[locale]}`);
+        for (const item of section.items) {
+          assert.ok(html.includes(item[locale]), `${locale} ${slug} item ${item[locale]}`);
+        }
+      }
+      assert.ok(html.includes(`href="${localizedPath(locale, "/au/eofy-tax-savings-calculator/")}"`), `${locale} ${slug} missing calculator link`);
+    }
+    if (slug.endsWith("-australia")) {
+      const rules = guide.sections[0].items.map((item) => item.en).join("|");
+      assert.ok(!productRuleSets.includes(rules), `${slug} repeats another product's rules`);
+      productRuleSets.push(rules);
     }
   }
 });

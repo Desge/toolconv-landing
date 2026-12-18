@@ -68,12 +68,12 @@
 - 复测（2026-12-18）：存在。`StaticPageContent.tsx:82-85` 英中文案仍称使用第一方 locale cookie 与本地存储保存主题；代码中 `lib/i18n.tsx` 的 `setLocale` / `useTheme` 无调用方，全站不写入语言/主题 cookie 或 localStorage（语言仅由 URL 路径决定）。另核实：客户端监控会向 `/api/monitoring/` 上报页面路径、locale、toolSlug、Web Vitals 与错误摘要（服务端记录 UA 与 referer），OCR 运行时会从 jsDelivr 加载 tesseract 语言/核心文件；「第三方服务」章节以 FFmpeg 为 CDN 示例不准确（FFmpeg 实际自托管于 `/ffmpeg/`）。
 - 状态：[x] 已完成（2026-12-18：英中隐私政策的 Cookie/本地存储、性能与错误诊断、第三方服务章节与实现对齐；新增 public-content 隐私文案断言，14 项集成测试通过）
 
-### O7（P1，待后续）AU 指南页内容单薄且英中不一致
+### O7（P1，本轮执行）AU 指南页内容单薄且英中不一致
 
 - 现状与根因：`app/(en)/au/[slug]/page.tsx:33-53` 的 `GuideSection` 对所有 6 个产品抵扣指南复用同一组三条“Key rules”，且 `eofy-work-purchase-guide` 也走通用分支；中文版 `app/(zh)/[locale]/au/[slug]/page.tsx:39-79` 为 `eofy-work-purchase-guide` 单独维护了更完整内容与计算器入口。旧组件 `components/au/ProductGuide.tsx` 未被任何路由引用（`grep ProductGuide app` 无结果），仍使用旧 `brand-*` 配色与原生 `<a>` 内链。
 - 优化方案与验收标准：为 EN `eofy-work-purchase-guide` 补齐与中文对等的详细内容与计算器链接；为 6 个产品指南按各自产品补充差异化要点（或复用并本地化现有 `ProductGuide` 数据），不提与工具真实行为不符的文案；同步修改 `scripts/public-content.integration.ts` 的 AU 内容断言。验收：20 个 AU 子页内容不再共用同一组产品规则、英中结构对齐、内部链接测试通过。
 - 复测（2026-12-18）：存在。EN `app/(en)/au/[slug]/page.tsx:33-53` 的 `GuideSection` 对 `eofy-work-purchase-guide` 与 6 个 product 指南全部输出同一组三条 Key rules，且带“Use the EOFY Tax Savings Calculator”链接；ZH `app/(zh)/[locale]/au/[slug]/page.tsx:39-79` 为 `eofy-work-purchase-guide` 维护了独立的“可以抵扣的项目 / 关键规则”两段内容（同样没有计算器链接，原清单“含计算器入口”的描述已修正），6 个 product 指南与 EN 一样共用通用四条规则；`components/au/ProductGuide.tsx`、`MiniCalculator.tsx` 仍无引用。
-- 状态：[ ] 待后续
+- 状态：[x] 已完成（2026-12-18：新增 `data/au-guides.ts` 与 `components/au/AUGuideContent.tsx`，`eofy-work-purchase-guide` 与 6 个产品指南按产品差异化并英中结构对齐，统一带 EOFY 计算器入口；新增 public-content 断言，15 项集成测试与内部链接校验通过）
 
 ### O8（P1，待后续）文件上传组件无法通过键盘聚焦
 
