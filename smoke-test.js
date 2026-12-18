@@ -205,6 +205,40 @@ const results = { pass: [], fail: [], warnings: [], shots: [] };
     results.fail.push({ item: '工具搜索收起交互', reason: e.message });
   }
 
+  // ---------- 10. 文件上传区支持键盘 Tab 聚焦与 Enter 选择文件 ----------
+  try {
+    await page.goto(BASE + '/tools/image-compress/', { waitUntil: 'networkidle' });
+    const dropzoneLabel = page.locator('#tool-workspace label').filter({ hasText: 'Drop or choose' });
+    const fileInput = dropzoneLabel.locator('input[type=file]');
+    const inputStyle = await fileInput.evaluate((el) => {
+      const style = getComputedStyle(el);
+      const focusables = [...document.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')];
+      const previous = focusables[focusables.indexOf(el) - 1];
+      if (previous) previous.focus();
+      return { display: style.display, previousTag: previous && previous.tagName };
+    });
+    assert.notEqual(inputStyle.display, 'none');
+    await page.keyboard.press('Tab');
+    const active = await page.evaluate(() => ({
+      sameInput: document.activeElement === [...document.querySelectorAll('#tool-workspace label')].find((label) => label.textContent.includes('Drop or choose'))?.querySelector('input[type=file]'),
+      focusWithin: Boolean(document.activeElement && document.activeElement.closest('label') && document.activeElement.closest('label').matches(':focus-within')),
+      ring: document.activeElement && document.activeElement.closest('label') ? getComputedStyle(document.activeElement.closest('label')).boxShadow : 'none',
+    }));
+    assert.ok(active.sameInput, 'Tab 应聚焦到文件输入框');
+    assert.ok(active.focusWithin, '上传区应显示 focus-within 状态');
+    assert.notEqual(active.ring, 'none', '上传区应显示焦点环');
+    const [chooser] = await Promise.all([
+      page.waitForEvent('filechooser', { timeout: 5000 }),
+      page.keyboard.press('Enter'),
+    ]);
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64');
+    await chooser.setFiles({ name: 'keyboard-test.png', mimeType: 'image/png', buffer: png });
+    await page.locator('#tool-workspace img[alt="keyboard-test.png"]').waitFor({ timeout: 10000 });
+    results.pass.push('文件上传区支持键盘 Tab 聚焦、焦点环与 Enter 选择文件');
+  } catch (e) {
+    results.fail.push({ item: '文件上传键盘可达性', reason: e.message });
+  }
+
   await browser.close();
 
   // 输出汇总

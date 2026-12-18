@@ -200,9 +200,9 @@ export default function SvgEditorWorkspace({ locale }: { locale: Locale }) {
             {isZh ? "编辑 SVG 代码、插入基础形状，并导出 SVG 或 PNG。" : "Edit SVG markup, insert basic shapes, and export SVG or PNG."}
           </p>
         </div>
-        <label className="inline-flex cursor-pointer items-center justify-center rounded bg-teal-700 px-4 py-2 text-sm font-bold text-white hover:bg-teal-800">
+        <label className="inline-flex cursor-pointer items-center justify-center rounded bg-teal-700 px-4 py-2 text-sm font-bold text-white hover:bg-teal-800 focus-within:ring-2 focus-within:ring-teal-500 focus-within:ring-offset-2">
           {isZh ? "上传 SVG" : "Upload SVG"}
-          <input type="file" accept=".svg,image/svg+xml" className="hidden" onChange={(event) => handleUpload(event.target.files?.[0])} />
+          <input type="file" accept=".svg,image/svg+xml" className="sr-only" onChange={(event) => handleUpload(event.target.files?.[0])} />
         </label>
       </div>
 

@@ -461,13 +461,13 @@ export default function ImageToolWorkspace({
             <h2 className="mt-1 text-2xl font-black tracking-tight text-slate-950">{title}</h2>
             <p className="mt-2 text-sm leading-6 text-slate-600">{helperText}</p>
           </div>
-          <label className="inline-flex cursor-pointer items-center justify-center rounded bg-teal-700 px-4 py-2 text-sm font-bold text-white hover:bg-teal-800">
+          <label className="inline-flex cursor-pointer items-center justify-center rounded bg-teal-700 px-4 py-2 text-sm font-bold text-white hover:bg-teal-800 focus-within:ring-2 focus-within:ring-teal-500 focus-within:ring-offset-2">
             {collageFiles.length > 0 ? (isZh ? "更换图片" : "Change images") : (isZh ? "选择图片" : "Choose images")}
             <input
               type="file"
               accept="image/*"
               multiple
-              className="hidden"
+              className="sr-only"
               onChange={(event) => event.target.files && handleCollageFiles(event.target.files)}
             />
           </label>
@@ -632,12 +632,12 @@ export default function ImageToolWorkspace({
             {helperText}
           </p>
         </div>
-        <label className="inline-flex cursor-pointer items-center justify-center rounded bg-teal-700 px-4 py-2 text-sm font-bold text-white hover:bg-teal-800">
+        <label className="inline-flex cursor-pointer items-center justify-center rounded bg-teal-700 px-4 py-2 text-sm font-bold text-white hover:bg-teal-800 focus-within:ring-2 focus-within:ring-teal-500 focus-within:ring-offset-2">
           {file ? (isZh ? "更换图片" : "Change image") : (isZh ? "选择图片" : "Choose image")}
           <input
             type="file"
             accept={fileAccept}
-            className="hidden"
+            className="sr-only"
             onChange={(event) => handleFile(event.target.files?.[0])}
           />
         </label>

@@ -75,12 +75,12 @@
 - 复测（2026-12-18）：存在。EN `app/(en)/au/[slug]/page.tsx:33-53` 的 `GuideSection` 对 `eofy-work-purchase-guide` 与 6 个 product 指南全部输出同一组三条 Key rules，且带“Use the EOFY Tax Savings Calculator”链接；ZH `app/(zh)/[locale]/au/[slug]/page.tsx:39-79` 为 `eofy-work-purchase-guide` 维护了独立的“可以抵扣的项目 / 关键规则”两段内容（同样没有计算器链接，原清单“含计算器入口”的描述已修正），6 个 product 指南与 EN 一样共用通用四条规则；`components/au/ProductGuide.tsx`、`MiniCalculator.tsx` 仍无引用。
 - 状态：[x] 已完成（2026-12-18：新增 `data/au-guides.ts` 与 `components/au/AUGuideContent.tsx`，`eofy-work-purchase-guide` 与 6 个产品指南按产品差异化并英中结构对齐，统一带 EOFY 计算器入口；新增 public-content 断言，15 项集成测试与内部链接校验通过）
 
-### O8（P1，待后续）文件上传组件无法通过键盘聚焦
+### O8（P1，本轮执行）文件上传组件无法通过键盘聚焦
 
 - 现状与根因：`components/tools/FileDropzone.tsx:31-38` 的文件输入框使用 `className="hidden"`（`display: none`），键盘 Tab 无法聚焦，也无法用 Enter/空格唤起文件选择器；标签本身也不可聚焦，缺少 `focus-within` 可见焦点提示。影响所有使用该组件的上传型工具。
 - 优化方案与验收标准：把输入框改为 `sr-only`（或用按钮代理触发），为外层 label 增加 `focus-within:ring-2 focus-within:ring-teal-500` 等可见焦点样式；在浏览器用键盘 Tab/Enter 验证可选文件，并补充静态/浏览器检查。
 - 复测（2026-12-18）：存在。`components/tools/FileDropzone.tsx:31` 的 `<input type="file" className="hidden">` 计算样式为 `display: none`；在 `/tools/compress-pdf/` 连续 Tab 时焦点跳过上传区直接到达质量按钮，外层 `<label>` 无 `focus-within` 可见焦点样式。
-- 状态：[ ] 待后续
+- 状态：[x] 已完成（2026-12-18：`FileDropzone` 输入改为 `sr-only` 并增加 `focus-within` 焦点环；同步修复 `ImageToolWorkspace`（主上传与拼贴）、`SvgEditorWorkspace`、`ExcelDataToolWorkspace` 的隐藏文件输入；`smoke-test.js` 新增 Tab 聚焦 + 焦点环 + Enter 选择文件断言，19 项通过）
 
 ### O9（P2，待后续）普通计算器空输入被静默当作 0
 

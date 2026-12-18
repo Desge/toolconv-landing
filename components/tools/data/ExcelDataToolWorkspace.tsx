@@ -87,13 +87,13 @@ export default function ExcelDataToolWorkspace({ toolSlug, locale }: { toolSlug:
       <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-4 rounded border border-slate-200 bg-slate-50 p-4">
           {needsFile ? (
-            <label className="flex min-h-[180px] cursor-pointer flex-col items-center justify-center rounded border-2 border-dashed border-slate-300 bg-white px-4 py-8 text-center hover:border-teal-400 hover:bg-teal-50">
+            <label className="flex min-h-[180px] cursor-pointer flex-col items-center justify-center rounded border-2 border-dashed border-slate-300 bg-white px-4 py-8 text-center hover:border-teal-400 hover:bg-teal-50 focus-within:border-teal-500 focus-within:bg-teal-50 focus-within:ring-2 focus-within:ring-teal-500 focus-within:ring-offset-2">
               <span className="text-sm font-black text-slate-950">{file ? file.name : label(locale, "Choose an .xlsx file", "选择 .xlsx 文件")}</span>
               <span className="mt-2 text-xs text-slate-500">.xlsx</span>
               <input
                 type="file"
                 accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                className="hidden"
+                className="sr-only"
                 onChange={(event) => {
                   setFile(event.target.files?.[0] ?? null);
                   setResult(null);
