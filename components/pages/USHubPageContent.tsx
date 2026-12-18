@@ -6,7 +6,8 @@ import {
   usPagePath,
   type UsPageItem,
 } from "@/data/us-pages";
-import { localizedPath, type Locale } from "@/lib/locale";
+import { absoluteLocalizedUrl, localizedPath, type Locale } from "@/lib/locale";
+import { JsonLd, breadcrumbSchema, collectionPageSchema, itemListSchema } from "@/components/seo/JsonLd";
 
 interface HubGroupConfig {
   id: string;
@@ -52,6 +53,14 @@ const US_HUB_GROUPS: readonly HubGroupConfig[] = [
 // 美国金融专区双语目录内容（服务端渲染，按主题分组直接输出全部 10 个同语言子页入口）
 export default function USHubPageContent({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
+  const title = isZh ? "美国个人金融计算器" : "US Personal Finance Calculators";
+  const description = isZh
+    ? "免费美国个人金融计算器专区，涵盖退休规划（Roth IRA、401(k)、HSA）、债务与储蓄（应急基金、债务雪崩法、提前还贷、储蓄目标）、净资产追踪及 FIRE 数字测算。全部工具基于标准金融数学公式，不依赖逐年税法限额。"
+    : "Free US personal finance calculators for retirement planning (Roth IRA, 401(k), HSA), debt payoff and savings (emergency fund, debt avalanche, mortgage payoff, savings goals), net worth tracking, and FIRE planning. Based on standard finance formulas rather than year-specific tax figures.";
+  const itemList = US_HUB_GROUPS.flatMap((group) => group.items).map((item) => ({
+    name: item.hub[locale].title,
+    url: absoluteLocalizedUrl(locale, `/us/${item.slug}/`),
+  }));
 
   // 注意：使用说明位于全部 3 组卡片之后，所有方位词均指向上方卡片区
   const guideSteps = isZh
@@ -86,6 +95,13 @@ export default function USHubPageContent({ locale }: { locale: Locale }) {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
+      <JsonLd data={breadcrumbSchema([
+        { name: isZh ? "首页" : "Home", url: absoluteLocalizedUrl(locale) },
+        { name: isZh ? "美国金融" : "US Finance", url: absoluteLocalizedUrl(locale, "/us/") },
+      ])} />
+      <JsonLd data={collectionPageSchema(title, description, absoluteLocalizedUrl(locale, "/us/"))} />
+      <JsonLd data={itemListSchema(title, itemList)} />
+
       <nav aria-label={isZh ? "面包屑导航" : "Breadcrumb"} className="mb-6 text-sm text-slate-500">
         <Link
           href={localizedPath(locale)}
@@ -98,12 +114,10 @@ export default function USHubPageContent({ locale }: { locale: Locale }) {
       </nav>
 
       <h1 className="text-3xl font-black tracking-tight text-slate-950 md:text-4xl">
-        {isZh ? "美国个人金融计算器" : "US Personal Finance Calculators"}
+        {title}
       </h1>
       <p className="mt-3 max-w-3xl text-base leading-7 text-slate-600">
-        {isZh
-          ? "免费美国个人金融计算器专区，涵盖退休规划（Roth IRA、401(k)、HSA）、债务与储蓄（应急基金、债务雪崩法、提前还贷、储蓄目标）、净资产追踪及 FIRE 数字测算。全部工具基于标准金融数学公式，不依赖逐年税法限额。"
-          : "Free US personal finance calculators for retirement planning (Roth IRA, 401(k), HSA), debt payoff and savings (emergency fund, debt avalanche, mortgage payoff, savings goals), net worth tracking, and FIRE planning. Based on standard finance formulas rather than year-specific tax figures."}
+        {description}
       </p>
 
       {US_HUB_GROUPS.map((group) => (

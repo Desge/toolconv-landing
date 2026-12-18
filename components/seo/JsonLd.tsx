@@ -25,13 +25,33 @@ export function websiteSchema(locale: Locale) {
   };
 }
 
-export function organizationSchema() {
+export function organizationSchema(locale: Locale = "en") {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
     name: "toolconv",
-    url: "https://toolconv.com",
+    url: absoluteLocalizedUrl(locale),
     logo: "https://toolconv.com/og-image.png",
+  };
+}
+
+export function aboutPageSchema(name: string, description: string, url: string) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "AboutPage",
+    name,
+    description,
+    url,
+  };
+}
+
+export function contactPageSchema(name: string, description: string, url: string) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ContactPage",
+    name,
+    description,
+    url,
   };
 }
 

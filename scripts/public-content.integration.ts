@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { AU_PAGE_SLUGS, US_PAGE_SLUGS } from "../data/public-pages";
 import { getAuGuideContent } from "../data/au-guides";
+import { AU_CORE_PAGES, AU_PRODUCT_PAGES } from "../data/au-pages";
+import { US_PAGE_ITEMS } from "../data/us-pages";
 import { ALL_TOOLS, toolRoutePath } from "../data/tools-registry";
 import { LOCALES, absoluteLocalizedUrl, localizedAlternates, localizedPath, type Locale } from "../lib/locale";
 
@@ -550,6 +552,125 @@ test("双语美国金融专区目录、总览页去重直达链接、中文工�
 
     for (const [href, count] of inlinkCounts.entries()) {
       assert.ok(count >= 1, `${href} must have >= 1 inlink from sibling US pages, got ${count}`);
+    }
+  }
+});
+
+function parseJsonLd(html: string) {
+  const scripts = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+  assert.ok(scripts.length > 0, "missing JSON-LD blocks");
+  return scripts.map(([, raw]) => JSON.parse(raw) as Record<string, any>);
+}
+
+function decodeHtmlText(value: string) {
+  return value
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#x27;|&#39;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">");
+}
+
+function assertSameLanguageUrls(urls: string[], locale: Locale, pathname: string) {
+  const expectedPrefix = locale === "zh" ? "https://toolconv.com/zh/" : "https://toolconv.com/";
+  for (const url of urls) {
+    assert.ok(url.startsWith(expectedPrefix), `${pathname} URL must be same-language absolute: ${url}`);
+    if (locale === "en") assert.ok(!url.startsWith("https://toolconv.com/zh/"), `${pathname} leaked zh URL: ${url}`);
+  }
+}
+
+test("工具目录、AU/US 专区与 About/Contact 输出与可见内容一致的结构化数据", async () => {
+  const directoryCases: Array<{
+    route: string;
+    itemNames: (locale: Locale) => string[];
+    sectionLabel: Record<Locale, string>;
+  }> = [
+    {
+      route: "/tools/",
+      itemNames: (locale) => ALL_TOOLS.map((tool) => tool.title[locale]),
+      sectionLabel: { en: "All Tools", zh: "全部工具" },
+    },
+    {
+      route: "/au/",
+      itemNames: (locale) => [...AU_CORE_PAGES, ...AU_PRODUCT_PAGES].map((item) => item.hub[locale].title),
+      sectionLabel: { en: "AU Tax", zh: "澳洲税务" },
+    },
+    {
+      route: "/us/",
+      itemNames: (locale) => US_PAGE_ITEMS.map((item) => item.hub[locale].title),
+      sectionLabel: { en: "US Finance", zh: "美国金融" },
+    },
+  ];
+
+  for (const locale of LOCALES) {
+    for (const { route, itemNames, sectionLabel } of directoryCases) {
+      const pathname = localizedPath(locale, route);
+      const html = await readPage(pathname);
+      const markup = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "");
+      const visibleMarkup = decodeHtmlText(markup);
+      const schemas = parseJsonLd(html);
+      const byType = new Map(schemas.map((schema) => [schema["@type"], schema]));
+      for (const type of ["CollectionPage", "ItemList", "BreadcrumbList"]) {
+        assert.ok(byType.has(type), `${pathname} missing ${type}`);
+      }
+
+      const h1 = decodeHtmlText(markup.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)?.[1].replace(/<[^>]*>/g, "") ?? "");
+      const collection = byType.get("CollectionPage")!;
+      assert.equal(collection.name, h1, `${pathname} CollectionPage name matches h1`);
+      assert.equal(collection.url, absoluteLocalizedUrl(locale, route), `${pathname} CollectionPage url`);
+      assert.ok(visibleMarkup.includes(collection.description), `${pathname} CollectionPage description visible`);
+
+      const breadcrumbs = byType.get("BreadcrumbList")!.itemListElement as Array<{ name: string; item: string }>;
+      assert.equal(breadcrumbs.length, 2, `${pathname} breadcrumb depth`);
+      assert.deepEqual(breadcrumbs.map((entry) => entry.name), [locale === "zh" ? "首页" : "Home", sectionLabel[locale]], `${pathname} breadcrumb names`);
+      assertSameLanguageUrls(breadcrumbs.map((entry) => entry.item), locale, pathname);
+
+      const itemList = byType.get("ItemList")!;
+      const entries = itemList.itemListElement as Array<{ name: string; url: string }>;
+      const expectedNames = itemNames(locale);
+      assert.equal(entries.length, expectedNames.length, `${pathname} ItemList length`);
+      assert.deepEqual(entries.map((entry) => entry.name).sort(), [...expectedNames].sort(), `${pathname} ItemList names match source entries`);
+      for (const name of expectedNames) assert.ok(visibleMarkup.includes(name), `${pathname} item visible: ${name}`);
+      assertSameLanguageUrls(entries.map((entry) => entry.url), locale, pathname);
+
+      const prefix = localizedPath(locale, route);
+      const toolPrefixes = route === "/tools/" ? [localizedPath(locale, "/tools/"), localizedPath(locale, "/convert/")] : [prefix];
+      const visibleUrls = [...new Set(pageLinks(markup).map(({ href }) => href)
+        .filter((href): href is string => Boolean(href))
+        .filter((href) => href !== prefix && toolPrefixes.some((itemPrefix) => href.startsWith(itemPrefix))))]
+        .map((href) => `https://toolconv.com${href}`)
+        .sort();
+      assert.deepEqual(entries.map((entry) => entry.url).sort(), visibleUrls, `${pathname} ItemList matches visible links`);
+    }
+
+    for (const { route, type, headingKey } of [
+      { route: "/about/", type: "AboutPage", headingKey: "about" },
+      { route: "/contact/", type: "ContactPage", headingKey: "contact" },
+    ]) {
+      const pathname = localizedPath(locale, route);
+      const html = await readPage(pathname);
+      const markup = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "");
+      const visibleMarkup = decodeHtmlText(markup);
+      const schemas = parseJsonLd(html);
+      const byType = new Map(schemas.map((schema) => [schema["@type"], schema]));
+      for (const schemaType of [type, "BreadcrumbList", "Organization"]) {
+        assert.ok(byType.has(schemaType), `${pathname} missing ${schemaType}`);
+      }
+
+      const h1 = decodeHtmlText(markup.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)?.[1].replace(/<[^>]*>/g, "") ?? "");
+      const pageSchema = byType.get(type)!;
+      assert.equal(pageSchema.name, h1, `${pathname} ${type} name matches h1`);
+      assert.equal(pageSchema.url, absoluteLocalizedUrl(locale, route), `${pathname} ${type} url`);
+      assert.ok(visibleMarkup.includes(pageSchema.description), `${pathname} ${type} description visible`);
+      assert.ok(headingKey);
+
+      const organization = byType.get("Organization")!;
+      assert.equal(organization.name, "toolconv", `${pathname} Organization name`);
+      assert.equal(organization.url, absoluteLocalizedUrl(locale), `${pathname} Organization locale url`);
+
+      const breadcrumbs = byType.get("BreadcrumbList")!.itemListElement as Array<{ name: string; item: string }>;
+      assert.deepEqual(breadcrumbs.map((entry) => entry.name), [locale === "zh" ? "首页" : "Home", h1], `${pathname} breadcrumb names`);
+      assertSameLanguageUrls([...breadcrumbs.map((entry) => entry.item), pageSchema.url, organization.url], locale, pathname);
     }
   }
 });

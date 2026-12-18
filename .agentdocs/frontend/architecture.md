@@ -21,5 +21,6 @@
 - 澳洲税务专区的指南与产品抵扣页（`eofy-work-purchase-guide` 与 6 个产品指南）通过 `data/au-guides.ts` 维护英中一一对应的差异化正文，由 `components/au/AUGuideContent.tsx` 统一渲染并链接 EOFY 计算器；计算器与清单页仍使用各自内容组件，新增指南页时同步补充该数据与 `scripts/public-content.integration.ts` 断言。
 - 文件上传控件必须可通过键盘聚焦：优先使用 `components/tools/FileDropzone.tsx`；其他上传按钮把 `<input type="file">` 设为 `sr-only` 放在 `<label>` 内并为 label 添加 `focus-within` 焦点环，禁止用 `hidden`（`display: none`）隐藏输入。
 - 普通计算器的数值字段通过 `lib/calc-processing.ts` 的 `numberValue` 读取，空串或纯空白抛出 `CalcProcessingError`；仅瓷砖与地板计算器的 `wastePercent` 保留“留空按 0”规则。`CalcToolWorkspace` 的错误提示统一使用 `role="alert"`。
+- 目录与专区页（`/tools/`、`/au/`、`/us/` 及 `/zh/` 对应路由）通过 `components/seo/JsonLd.tsx` 输出同语言绝对地址的 `CollectionPage + ItemList + BreadcrumbList`，`ItemList` 条目与页面可见卡片一致；About / Contact 输出 `AboutPage` / `ContactPage`、`Organization` 与 `BreadcrumbList`。新增目录、专区或静态说明页时按此模式补充并同步 `scripts/public-content.integration.ts` 断言。
 - 界面语言仅由 URL 路径决定，翻译文案来自根目录 `messages/{en,zh}.json` 并由 `SiteFrame` 注入 `I18nProvider`；不提供运行时切换语言/主题的客户端 hook，也不维护 `public/messages/` 公共资源。
 - 隐私政策（`components/pages/StaticPageContent.tsx`）关于 Cookie/本地存储、性能与错误诊断、第三方请求的描述须与实现一致：语言由 URL 路径决定而非 cookie/localStorage；匿名 Web Vitals 与错误摘要上报至 `/api/monitoring/`；OCR 语言与引擎文件从 jsDelivr 获取。修改相关实现时同步更新文案与 `public-content.integration.ts` 断言。

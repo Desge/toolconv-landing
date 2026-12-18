@@ -126,7 +126,7 @@
 - 现状与根因：实测 `/tools/`、`/au/`、`/us/`、`/about/`、`/contact/` 没有 `application/ld+json` 输出；分类页已有 `CollectionPage + ItemList + BreadcrumbList`，对比/术语索引页也有对应结构化数据。首页有 `WebSite + Organization`。
 - 优化方案与验收标准：为 `/tools/` 增加 `CollectionPage + ItemList + BreadcrumbList`，为 `/au/`、`/us/` 增加 `CollectionPage + ItemList + BreadcrumbList`，为 About/Contact 增加 `Organization`/`ContactPage` 等与可见内容一致的结构化数据；复用 `components/seo/JsonLd.tsx` 现有 helper，保持 URL 为同语言绝对地址。验收：JSON-LD 解析通过并与页面可见条目一致。
 - 复测（2026-12-18）：存在。实测 `/tools/`、`/zh/tools/`、`/au/`、`/zh/au/`、`/us/`、`/zh/us/`、`/about/`、`/zh/about/`、`/contact/`、`/zh/contact/` 共 10 条路由 `application/ld+json` 数量均为 0。
-- 状态：[ ] 待后续
+- 状态：[x] 已完成（2026-12-18：`/tools/`（含 `/zh/tools/`）输出 `CollectionPage + ItemList（148 项，与页面卡片一致）+ BreadcrumbList`；`/au/`、`/us/`（含中文）输出 `CollectionPage + ItemList（各 10 个子页）+ BreadcrumbList`；`/about/`、`/contact/`（含中文）输出 `AboutPage`/`ContactPage`、`Organization` 与 `BreadcrumbList`，全部使用同语言绝对地址；`Organization` 支持 locale 参数并同步中文首页。新增 public-content 集成断言（17 项通过），10 条路由 JSON-LD 解析正常）
 
 ### O14（P2，待后续）全站主导航未暴露对比 / 术语 / 美国金融入口
 

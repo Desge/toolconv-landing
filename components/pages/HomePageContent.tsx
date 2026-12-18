@@ -59,7 +59,7 @@ export default function HomePageContent({ locale }: { locale: Locale }) {
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 md:py-8">
       <JsonLd data={websiteSchema(locale)} />
-      <JsonLd data={organizationSchema()} />
+      <JsonLd data={organizationSchema(locale)} />
 
       <section className="border-b border-slate-200 pb-6">
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-end">

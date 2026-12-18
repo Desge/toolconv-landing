@@ -1,10 +1,19 @@
 import Link from "@/components/common/AppLink";
 import { AU_CORE_PAGES, AU_PRODUCT_PAGES, auPagePath } from "@/data/au-pages";
-import { localizedPath, type Locale } from "@/lib/locale";
+import { absoluteLocalizedUrl, localizedPath, type Locale } from "@/lib/locale";
+import { JsonLd, breadcrumbSchema, collectionPageSchema, itemListSchema } from "@/components/seo/JsonLd";
 
 // 澳洲税务专区双语目录内容（服务端渲染，直接输出全部 10 个同语言子页入口）
 export default function AUHubPageContent({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
+  const title = isZh ? "澳洲 EOFY 税务工具 2026" : "Australian EOFY Tax Tools 2026";
+  const description = isZh
+    ? "面向 2025-26 财年的 EOFY 购买省税估算、居家办公抵扣计算器、2026 报税清单与常见办公设备抵扣指南。"
+    : "EOFY work purchase tax savings estimator, work-from-home deduction calculator, 2026 tax return checklist, and product deduction guides for 2025-26.";
+  const itemList = [...AU_CORE_PAGES, ...AU_PRODUCT_PAGES].map((item) => ({
+    name: item.hub[locale].title,
+    url: absoluteLocalizedUrl(locale, `/au/${item.slug}/`),
+  }));
 
   const guideSteps = isZh
     ? [
@@ -38,6 +47,13 @@ export default function AUHubPageContent({ locale }: { locale: Locale }) {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
+      <JsonLd data={breadcrumbSchema([
+        { name: isZh ? "首页" : "Home", url: absoluteLocalizedUrl(locale) },
+        { name: isZh ? "澳洲税务" : "AU Tax", url: absoluteLocalizedUrl(locale, "/au/") },
+      ])} />
+      <JsonLd data={collectionPageSchema(title, description, absoluteLocalizedUrl(locale, "/au/"))} />
+      <JsonLd data={itemListSchema(title, itemList)} />
+
       <nav aria-label={isZh ? "面包屑导航" : "Breadcrumb"} className="mb-6 text-sm text-slate-500">
         <Link
           href={localizedPath(locale)}
@@ -50,12 +66,10 @@ export default function AUHubPageContent({ locale }: { locale: Locale }) {
       </nav>
 
       <h1 className="text-3xl font-black tracking-tight text-slate-950 md:text-4xl">
-        {isZh ? "澳洲 EOFY 税务工具 2026" : "Australian EOFY Tax Tools 2026"}
+        {title}
       </h1>
       <p className="mt-3 max-w-3xl text-base leading-7 text-slate-600">
-        {isZh
-          ? "面向 2025-26 财年的 EOFY 购买省税估算、居家办公抵扣计算器、2026 报税清单与常见办公设备抵扣指南。"
-          : "EOFY work purchase tax savings estimator, work-from-home deduction calculator, 2026 tax return checklist, and product deduction guides for 2025-26."}
+        {description}
       </p>
 
       {/* 核心工具与综合指南（保留原有 4 张卡片） */}

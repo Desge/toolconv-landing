@@ -1,6 +1,7 @@
 import Link from "@/components/common/AppLink";
 import type { Locale } from "@/lib/locale";
-import { localizedPath } from "@/lib/locale";
+import { absoluteLocalizedUrl, localizedPath } from "@/lib/locale";
+import { JsonLd, aboutPageSchema, breadcrumbSchema, contactPageSchema, organizationSchema } from "@/components/seo/JsonLd";
 
 type StaticPageKey = "about" | "privacy" | "terms" | "contact";
 
@@ -227,9 +228,28 @@ export function getStaticPageDescription(page: StaticPageKey, locale: Locale) {
 export default function StaticPageContent({ page, locale }: { page: StaticPageKey; locale: Locale }) {
   const copy = PAGE_COPY[page];
   const isZh = locale === "zh";
+  const pageUrl = absoluteLocalizedUrl(locale, `/${page}/`);
+  const breadcrumb = breadcrumbSchema([
+    { name: isZh ? "首页" : "Home", url: absoluteLocalizedUrl(locale) },
+    { name: copy.title[locale], url: pageUrl },
+  ]);
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8">
+      {page === "about" && (
+        <>
+          <JsonLd data={breadcrumb} />
+          <JsonLd data={aboutPageSchema(copy.title[locale], copy.intro[locale], pageUrl)} />
+          <JsonLd data={organizationSchema(locale)} />
+        </>
+      )}
+      {page === "contact" && (
+        <>
+          <JsonLd data={breadcrumb} />
+          <JsonLd data={contactPageSchema(copy.title[locale], copy.intro[locale], pageUrl)} />
+          <JsonLd data={organizationSchema(locale)} />
+        </>
+      )}
       <nav className="mb-6 text-sm text-slate-500">
         <Link href={localizedPath(locale)} className="hover:text-teal-700">{isZh ? "首页" : "Home"}</Link>
         <span className="mx-2">/</span>
