@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import Link from "@/components/common/AppLink";
 import { useRouter } from "next/navigation";
 import type { Locale } from "@/lib/locale";
@@ -11,8 +11,10 @@ import { toolRoutePath } from "@/lib/tool-routes";
 export default function ToolSearch({ tools, locale }: { tools: ToolSearchItem[]; locale: Locale }) {
   const router = useRouter();
   const listId = useId();
+  const containerRef = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
+  const [open, setOpen] = useState(false);
 
   const filtered = useMemo(() => {
     if (!query.trim()) return [];
@@ -24,30 +26,60 @@ export default function ToolSearch({ tools, locale }: { tools: ToolSearchItem[];
         t.slug.includes(q) ||
         t.keywords.some((k) => k.toLowerCase().includes(q))
     ).slice(0, 12);
-  }, [query, tools, locale]);
+  }, [query, tools]);
   const hasQuery = query.trim().length > 0;
   const hasResults = filtered.length > 0;
   const activeTool = filtered[activeIndex];
+  const showSuggestions = hasQuery && open;
+
+  // 点击搜索框外部时收起建议列表，避免浮层遮挡页面。
+  useEffect(() => {
+    if (!showSuggestions) return;
+    function handlePointerDown(event: PointerEvent) {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    }
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => document.removeEventListener("pointerdown", handlePointerDown);
+  }, [showSuggestions]);
 
   function updateQuery(value: string) {
     setQuery(value);
+    setActiveIndex(0);
+    setOpen(value.trim().length > 0);
+  }
+
+  function closeSuggestions() {
+    setQuery("");
+    setOpen(false);
     setActiveIndex(0);
   }
 
   function openActiveTool() {
     if (!activeTool) return;
-    setQuery("");
+    closeSuggestions();
     router.push(localizedPath(locale, toolRoutePath(activeTool.slug)));
   }
 
   return (
-    <div className="relative">
+    <div className="relative" ref={containerRef}>
       <input
         type="text"
         value={query}
         onChange={(e) => updateQuery(e.target.value)}
+        onFocus={() => {
+          if (query.trim()) setOpen(true);
+        }}
         onKeyDown={(event) => {
-          if (!hasResults) return;
+          if (event.key === "Escape") {
+            if (showSuggestions) {
+              event.preventDefault();
+              closeSuggestions();
+            }
+            return;
+          }
+          if (!showSuggestions || !hasResults) return;
           if (event.key === "ArrowDown") {
             event.preventDefault();
             setActiveIndex((index) => (index + 1) % filtered.length);
@@ -60,20 +92,18 @@ export default function ToolSearch({ tools, locale }: { tools: ToolSearchItem[];
             event.preventDefault();
             openActiveTool();
           }
-          if (event.key === "Escape") {
-            setQuery("");
-          }
         }}
         placeholder={locale === "zh" ? "搜索工具...（如：压缩、PDF、计算器）" : "Search tools... (e.g., compress, PDF, calculator)"}
         role="combobox"
+        aria-haspopup="listbox"
         aria-autocomplete="list"
-        aria-expanded={hasQuery}
-        aria-controls={hasQuery ? listId : undefined}
-        aria-activedescendant={activeTool ? `${listId}-${activeTool.slug}` : undefined}
+        aria-expanded={showSuggestions}
+        aria-controls={showSuggestions ? listId : undefined}
+        aria-activedescendant={showSuggestions && activeTool ? `${listId}-${activeTool.slug}` : undefined}
         aria-label={locale === "zh" ? "搜索 ToolConv 工具" : "Search ToolConv tools"}
         className="w-full rounded border border-slate-300 bg-white px-4 py-3 text-slate-950 placeholder-slate-400 shadow-sm focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-100"
       />
-      {hasQuery && (
+      {showSuggestions && (
         <div
           id={listId}
           role="listbox"
@@ -87,7 +117,7 @@ export default function ToolSearch({ tools, locale }: { tools: ToolSearchItem[];
               role="option"
               aria-selected={index === activeIndex}
               href={localizedPath(locale, toolRoutePath(tool.slug))}
-              onClick={() => setQuery("")}
+              onClick={closeSuggestions}
               onMouseEnter={() => setActiveIndex(index)}
               className={`flex items-center gap-3 rounded px-3 py-2 text-sm text-slate-700 hover:bg-teal-50 ${index === activeIndex ? "bg-teal-50" : ""}`}
             >

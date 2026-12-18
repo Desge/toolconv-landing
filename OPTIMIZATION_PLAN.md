@@ -35,7 +35,7 @@
 - 现状与根因：`components/tools/ToolSearch.tsx:49-65` 的 `onKeyDown` 先执行 `if (!hasResults) return;`，导致无结果时 Escape 分支永远不执行（输入 `zzzzzz` 后按 Escape，输入值不清空、列表仍显示“No matching tools found”）；`components/tools/ToolSearch.tsx:76` 只由 `hasQuery` 控制显示，没有外部点击关闭逻辑（点击页面空白后 `role="listbox"` 仍可见，输入值保留）。按钮/输入框的 `aria-expanded` 与实际展开状态将无法保持一致。
 - 复现：`/tools/` 搜索 `pdf` 后点击页面空白，建议列表仍覆盖页面；搜索 `zzzzzz` 后按 Escape，输入值仍为 `zzzzzz`。
 - 优化方案与验收标准：引入显式 `open` 状态包裹输入聚焦（有查询时重新打开）、外部点击关闭、Escape 始终清空并关闭（放在 `hasResults` 判断之前）、选中项/回车导航后关闭；补充 `aria-haspopup="listbox"`，并让 `aria-expanded` / `aria-controls` / `aria-activedescendant` 与实际展开状态一致。验收：上述场景下拉关闭、Escape 生效、键盘上下键 + Enter 跳转仍正常，无控制台错误。
-- 状态：[ ] 待执行
+- 状态：[x] 已完成（2026-12-18）
 
 ### O4（P1，本轮执行）工具详情页首屏加载全部工具工作区代码（约 1.48 MB JS）
 

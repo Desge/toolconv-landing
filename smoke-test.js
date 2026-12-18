@@ -181,6 +181,30 @@ const results = { pass: [], fail: [], warnings: [], shots: [] };
     results.fail.push({ item: '导航下拉交互', reason: e.message });
   }
 
+  // ---------- 9. 工具搜索：外部点击与空结果 Escape 收起建议 ----------
+  try {
+    await page.goto(BASE + '/tools/', { waitUntil: 'networkidle' });
+    const searchInput = page.locator('input[role="combobox"]');
+    const searchList = page.getByRole('listbox');
+    await searchInput.fill('zzzzzz');
+    await searchList.waitFor({ timeout: 5000 });
+    await searchInput.press('Escape');
+    await searchList.waitFor({ state: 'hidden', timeout: 5000 });
+    assert.equal(await searchInput.inputValue(), '');
+    assert.equal(await searchInput.getAttribute('aria-expanded'), 'false');
+
+    await searchInput.fill('pdf');
+    await searchList.waitFor({ timeout: 5000 });
+    await page.mouse.click(5, 300);
+    await searchList.waitFor({ state: 'hidden', timeout: 5000 });
+    assert.equal(await searchInput.getAttribute('aria-expanded'), 'false');
+    await searchInput.focus();
+    await searchList.waitFor({ timeout: 5000 });
+    results.pass.push('工具搜索支持外部点击与空结果 Escape 收起，aria-expanded 同步');
+  } catch (e) {
+    results.fail.push({ item: '工具搜索收起交互', reason: e.message });
+  }
+
   await browser.close();
 
   // 输出汇总
