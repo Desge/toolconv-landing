@@ -152,6 +152,35 @@ const results = { pass: [], fail: [], warnings: [], shots: [] };
     results.fail.push({ item: '中文百分比示例', reason: e.message });
   }
 
+  // ---------- 8. 导航下拉：外部点击、Escape 与路由切换后收起 ----------
+  try {
+    await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+    const toolsButton = page.getByRole('button', { name: 'Tools' });
+    await toolsButton.click();
+    await page.getByText('Browse by Category').waitFor({ timeout: 5000 });
+    assert.equal(await toolsButton.getAttribute('aria-expanded'), 'true');
+    await page.keyboard.press('Escape');
+    await page.getByText('Browse by Category').waitFor({ state: 'hidden', timeout: 5000 });
+    assert.equal(await toolsButton.getAttribute('aria-expanded'), 'false');
+    const focusedId = await page.evaluate(() => document.activeElement && document.activeElement.id);
+    assert.equal(focusedId, 'nav-tools-button');
+
+    await toolsButton.click();
+    await page.getByText('Browse by Category').waitFor({ timeout: 5000 });
+    await page.mouse.click(5, 300);
+    await page.getByText('Browse by Category').waitFor({ state: 'hidden', timeout: 5000 });
+
+    await page.goto(BASE + '/zh/', { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: '工具' }).click();
+    await page.getByText('按分类浏览').waitFor({ timeout: 5000 });
+    await page.getByRole('link', { name: '澳洲税务' }).click();
+    await page.waitForURL('**/zh/au/');
+    await page.getByText('按分类浏览').waitFor({ state: 'hidden', timeout: 5000 });
+    results.pass.push('导航下拉支持外部点击 / Escape / 路由切换收起并同步 aria-expanded');
+  } catch (e) {
+    results.fail.push({ item: '导航下拉交互', reason: e.message });
+  }
+
   await browser.close();
 
   // 输出汇总
