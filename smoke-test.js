@@ -239,6 +239,22 @@ const results = { pass: [], fail: [], warnings: [], shots: [] };
     results.fail.push({ item: '文件上传键盘可达性', reason: e.message });
   }
 
+  // ---------- 11. 普通计算器空输入显示错误提示且不输出 0 ----------
+  try {
+    await page.goto(BASE + '/tools/percentage-calculator/', { waitUntil: 'networkidle' });
+    const spinbuttons = page.locator('#tool-workspace input[type=number]');
+    await spinbuttons.nth(0).fill('');
+    await spinbuttons.nth(1).fill('');
+    await page.getByRole('button', { name: 'Calculate' }).click();
+    const alert = page.locator('#tool-workspace [role="alert"]');
+    await alert.waitFor({ timeout: 5000 });
+    assert.match(await alert.innerText(), /Enter a valid number\./);
+    assert.ok((await page.locator('#tool-workspace').innerText()).includes('Enter valid values to see the result.'));
+    results.pass.push('普通计算器空输入显示 role=alert 错误提示，不再输出 0');
+  } catch (e) {
+    results.fail.push({ item: '普通计算器空输入', reason: e.message });
+  }
+
   await browser.close();
 
   // 输出汇总

@@ -53,7 +53,10 @@ export default function CalcToolWorkspace({ toolSlug, locale }: { toolSlug: Calc
         ? definition.fields.find(({ key }) => key === failure.field)
         : undefined;
       const fallback = isZh ? "计算失败，请检查输入。" : "Calculation failed. Check the inputs.";
-      setError(field ? materialInputMessage(field, locale) : (!isMaterial && failure instanceof Error ? failure.message : fallback));
+      const message = !isMaterial && failure instanceof Error
+        ? (isZh && failure instanceof CalcProcessingError && failure.message === "Enter a valid number." ? "请输入有效的数值。" : failure.message)
+        : fallback;
+      setError(field ? materialInputMessage(field, locale) : message);
     }
   }, [definition, isMaterial, isZh, locale, toolSlug, values]);
 
@@ -139,7 +142,7 @@ export default function CalcToolWorkspace({ toolSlug, locale }: { toolSlug: Calc
             ))}
           </div>
 
-          {error && <p role={isMaterial ? "alert" : undefined} className="mt-4 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p>}
+          {error && <p role="alert" className="mt-4 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p>}
 
           <button type="submit" className="mt-4 w-full rounded bg-teal-700 px-4 py-3 text-sm font-black text-white hover:bg-teal-800">
             {isZh ? "计算" : "Calculate"}

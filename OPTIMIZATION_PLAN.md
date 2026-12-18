@@ -82,12 +82,12 @@
 - 复测（2026-12-18）：存在。`components/tools/FileDropzone.tsx:31` 的 `<input type="file" className="hidden">` 计算样式为 `display: none`；在 `/tools/compress-pdf/` 连续 Tab 时焦点跳过上传区直接到达质量按钮，外层 `<label>` 无 `focus-within` 可见焦点样式。
 - 状态：[x] 已完成（2026-12-18：`FileDropzone` 输入改为 `sr-only` 并增加 `focus-within` 焦点环；同步修复 `ImageToolWorkspace`（主上传与拼贴）、`SvgEditorWorkspace`、`ExcelDataToolWorkspace` 的隐藏文件输入；`smoke-test.js` 新增 Tab 聚焦 + 焦点环 + Enter 选择文件断言，19 项通过）
 
-### O9（P2，待后续）普通计算器空输入被静默当作 0
+### O9（P2，本轮执行）普通计算器空输入被静默当作 0
 
 - 现状与根因：`lib/calc-processing.ts:429-433` 的 `numberValue` 使用 `Number(values[key])`，空字符串或纯空格会被转成 `0`；普通计算器字段没有 `required`，实测 `/tools/percentage-calculator/` 清空两个输入后点击 Calculate 输出 `0` / `0%`，没有错误提示。材料类计算器（瓷砖/地板）已通过 `materialInputMessage` 单独处理。
 - 优化方案与验收标准：在 `numberValue` 中拒绝空字符串/纯空白（`trim() === ""` 抛 `CalcProcessingError("Enter a valid number.", key)`），并确认 `CalcToolWorkspace` 对所有 calculator 显示 `role="alert"` 错误提示；补充 `lib/calc-processing.test.ts` 空输入用例。注意不要影响材料类计算器的独立规则与既有默认值行为。
 - 复测（2026-12-18）：存在。`lib/calc-processing.ts:429-433` `numberValue` 直接 `Number(values[key])`；浏览器实测 `/tools/percentage-calculator/` 清空两个数值输入后点击 Calculate，输出 `Result 0` / `0%`，`role="alert"` 为空。
-- 状态：[ ] 待后续
+- 状态：[x] 已完成（2026-12-18：`numberValue` 拒绝空串与纯空白并抛 `CalcProcessingError`，材料类损耗字段维持空串按 0 的既有规则；`CalcToolWorkspace` 所有计算器错误提示使用 `role="alert"` 并补充中文空值提示；新增单元测试与 smoke-test 断言，20 项冒烟通过）
 
 ### O10（P2，待后续）构建与启动提示 workspace root 推断警告
 
@@ -171,6 +171,6 @@ Round 2：O6 → O7 → O8 → O15 → O9，每项独立提交并按影响范围
 ## 累计待验收摘要（Round 1 + Round 2）
 
 - 分支：`fix/toolconv-root-optimize-round1`（首轮，提交基线 `f90726b`，首轮候选 `72e3b6a`）；Round 2 分支 `fix/toolconv-root-optimize-round2`（待验收，基于 `72e3b6a`）。
-- 已完成项：Round 1 = O1–O5；Round 2 = 待执行后回填。
+- 已完成项：Round 1 = O1–O5；Round 2 = O6、O7、O8、O15、O9。
 - 待后续项：O10、O11、O12、O13、O14、O16、O17。
 - 说明：本轮不发布生产；验收通过后再由所有者决定合并与发布。

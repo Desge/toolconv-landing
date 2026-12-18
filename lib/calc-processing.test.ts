@@ -219,3 +219,29 @@ test("rejects invalid mortgage down payment", () => {
     (error) => error instanceof CalcProcessingError && error.field === "downPayment"
   );
 });
+
+test("普通计算器拒绝空或纯空白的数值输入而不按 0 计算", () => {
+  for (const blank of ["", "   "]) {
+    assert.throws(
+      () => calculateTool("percentage-calculator", { percent: blank, value: "240" }, "en"),
+      { name: "CalcProcessingError", message: "Enter a valid number.", field: "percent" }
+    );
+    assert.throws(
+      () => calculateTool("percentage-calculator", { percent: "15", value: blank }, "en"),
+      { name: "CalcProcessingError", message: "Enter a valid number.", field: "value" }
+    );
+    assert.throws(
+      () => calculateTool("discount-calculator", { originalPrice: "100", discountPercent: "20", taxPercent: blank }, "en"),
+      { name: "CalcProcessingError", field: "taxPercent" }
+    );
+    assert.throws(
+      () => calculateTool("loan-calculator", { loanAmount: "10000", interestRate: blank, loanTerm: "5" }, "en"),
+      { name: "CalcProcessingError", field: "interestRate" }
+    );
+    assert.throws(
+      () => calculateTool("hours-calculator", { startHour: "9", endHour: blank, breakMinutes: "30" }, "en"),
+      { name: "CalcProcessingError", field: "endHour" }
+    );
+  }
+  assert.equal(calculateTool("percentage-calculator", { percent: " 15 ", value: "240" }, "en").primary.value, "36");
+});

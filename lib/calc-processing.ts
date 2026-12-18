@@ -427,9 +427,18 @@ function formatDate(locale: Locale, date: Date): string {
 }
 
 function numberValue(values: Record<string, string>, key: string): number {
-  const value = Number(values[key]);
+  const raw = values[key];
+  if (typeof raw !== "string" || raw.trim() === "") throw new CalcProcessingError("Enter a valid number.", key);
+  const value = Number(raw);
   if (!Number.isFinite(value)) throw new CalcProcessingError("Enter a valid number.", key);
   return value;
+}
+
+// 材料类计算器允许损耗字段留空按 0 处理（与既有“非负损耗可为 0”规则一致），普通计算器不再把空串静默当作 0。
+function materialWastePercent(values: Record<string, string>, key: string): number {
+  const raw = values[key];
+  if (typeof raw !== "string" || raw.trim() === "") return 0;
+  return positive(values, key, true);
 }
 
 function positive(values: Record<string, string>, key: string, allowZero = false): number {
@@ -846,7 +855,7 @@ export function calculateTool(slug: CalcToolSlug, values: Record<string, string>
   }
 
   if (slug === "tile-calculator") {
-    const area = positive(values, "areaSqm") * (1 + positive(values, "wastePercent", true) / 100);
+    const area = positive(values, "areaSqm") * (1 + materialWastePercent(values, "wastePercent") / 100);
     const tileArea = positive(values, "tileWidthCm") / 100 * (positive(values, "tileHeightCm") / 100);
     const tiles = materialCount(
       materialDecimal(values.areaSqm),
@@ -863,7 +872,7 @@ export function calculateTool(slug: CalcToolSlug, values: Record<string, string>
   }
 
   if (slug === "flooring-calculator") {
-    const area = positive(values, "areaSqm") * (1 + positive(values, "wastePercent", true) / 100);
+    const area = positive(values, "areaSqm") * (1 + materialWastePercent(values, "wastePercent") / 100);
     positive(values, "boxCoverageSqm");
     const boxCoverage = materialDecimal(values.boxCoverageSqm);
     const boxes = materialCount(
