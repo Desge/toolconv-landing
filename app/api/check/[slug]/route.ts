@@ -1,3 +1,4 @@
+import { RequestBodyTooLargeError, readLimitedRequestBody } from "@/lib/request-body";
 import { PublicCheckError, runSingleCheck } from "@/lib/web-remote-checks";
 import type { RemoteCheckSlug } from "@/lib/web-processing";
 
@@ -12,8 +13,13 @@ function json(data: unknown, init?: ResponseInit): Response {
 }
 
 async function readPayload(request: Request): Promise<{ url?: string; userAgent?: string }> {
-  const text = await request.text();
-  if (Buffer.byteLength(text, "utf8") > MAX_BODY_BYTES) throw new PublicCheckError("Request body is too large.", 413);
+  let text: string;
+  try {
+    text = await readLimitedRequestBody(request, MAX_BODY_BYTES);
+  } catch (error) {
+    if (error instanceof RequestBodyTooLargeError) throw new PublicCheckError("Request body is too large.", 413);
+    throw error;
+  }
   try {
     const value = JSON.parse(text) as unknown;
     if (!value || typeof value !== "object") throw new Error("Invalid payload");

@@ -1,4 +1,5 @@
 import { isAutomatedUserAgent } from "@/lib/monitoring-bot";
+import { RequestBodyTooLargeError, readLimitedRequestBody } from "@/lib/request-body";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -102,9 +103,14 @@ export async function POST(request: Request) {
     return Response.json({ ok: true, ignored: true }, { status: 202 });
   }
 
-  const raw = await request.text();
-  if (Buffer.byteLength(raw, "utf8") > MAX_BODY_BYTES) {
-    return Response.json({ error: "Monitoring payload is too large." }, { status: 413 });
+  let raw: string;
+  try {
+    raw = await readLimitedRequestBody(request, MAX_BODY_BYTES);
+  } catch (error) {
+    if (error instanceof RequestBodyTooLargeError) {
+      return Response.json({ error: "Monitoring payload is too large." }, { status: 413 });
+    }
+    throw error;
   }
 
   let parsed: MonitoringPayload;

@@ -191,12 +191,12 @@
 - 复测（2026-12-19）：仍存在。行数：`PdfToolWorkspace.tsx` 2379、`ImageToolWorkspace.tsx` 1247、`QrToolWorkspace.tsx` 1075、`lib/pdf-processing.ts` 1165、`data/tools-registry.ts` 1661；未发现其他超过 1000 行的源码文件。
 - 状态：[ ] 待后续
 
-### O19（P2，待后续）API 请求体在完整读取后才做大小校验
+### O19（P2，Round 5 执行）API 请求体在完整读取后才做大小校验
 
 - 现状与根因：`app/api/monitoring/route.ts:105-107` 与 `app/api/check/[slug]/route.ts:15-16` 都先 `await request.text()` 把请求体完整读入内存，再用 `Buffer.byteLength` 比较 `MAX_BODY_BYTES`（16 KB / 8 KB）。超大请求在读取阶段无法提前拒绝；本地 Node 部署下可被用于放大内存占用，Vercel 平台虽会限制函数请求体，但应用层缺少一致的提前拒绝。
 - 优化方案与验收标准：在读取前检查 `Content-Length`（明显超限直接返回 413），并用流式/增量读取在累计字节数超过上限时中止；补充超出上限集成断言（返回 413 且不解析 JSON）。验收：正常小载荷行为不变，超大载荷在读取上限处及时返回 413。
 - 复测（2026-12-19）：仍存在。`app/api/monitoring/route.ts:105-107` 与 `app/api/check/[slug]/route.ts:15-16` 仍先 `await request.text()` 后比较 `Buffer.byteLength`；实测超限请求最终返回 413，但请求体已完整读入。
-- 状态：[ ] 待后续
+- 状态：[x] 已完成（2026-12-19：新增 `lib/request-body.ts`，先校验 `Content-Length`（超限直接取消请求流并拒绝），再按流式增量读取、累计字节超限即取消并抛 `RequestBodyTooLargeError`；`app/api/monitoring/route.ts` 与 `app/api/check/[slug]/route.ts` 统一改用该 helper，原有 413 文案与状态码保持不变；新增 `lib/request-body.test.ts` 3 项单元测试与 `html-lang.integration.ts` API 限流集成断言（7 项通过），小载荷 200/400 行为不变）
 
 ### O20（P2，待后续）远程检查限流 IP 提取直接信任 `x-forwarded-for` 首段
 

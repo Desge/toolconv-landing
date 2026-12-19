@@ -252,3 +252,55 @@ test("代表路由输出页面级 description 与 Open Graph / Twitter 社交卡
     }
   }
 });
+
+test("API 请求体按字节上限提前拒绝，超限载荷返回 413 且不进入 JSON 解析", async () => {
+  const monitoringUrl = new URL("/api/monitoring/", base);
+  const checkUrl = new URL("/api/check/robots/", base);
+  const browserHeaders = { "content-type": "application/json", "user-agent": "Mozilla/5.0 integration test" };
+
+  // 超限且不是合法 JSON：返回 413 而不是 400，证明大小校验先于 JSON 解析。
+  const oversized = JSON.stringify({ type: "runtime-error", message: "a".repeat(20_000) });
+  const monitorLarge = await fetch(monitoringUrl, { method: "POST", headers: browserHeaders, body: oversized });
+  assert.equal(monitorLarge.status, 413);
+  assert.deepEqual(await monitorLarge.json(), { error: "Monitoring payload is too large." });
+
+  // 无 Content-Length 的分块流式请求：累计超过上限即返回 413。
+  const encoder = new TextEncoder();
+  const stream = new ReadableStream<Uint8Array>({
+    start(controller) {
+      controller.enqueue(encoder.encode("x".repeat(9_000)));
+      controller.enqueue(encoder.encode("x".repeat(9_000)));
+      controller.close();
+    },
+  });
+  const monitorStream = await fetch(monitoringUrl, {
+    method: "POST",
+    headers: browserHeaders,
+    body: stream,
+    duplex: "half",
+  } as RequestInit & { duplex: "half" });
+  assert.equal(monitorStream.status, 413);
+  assert.deepEqual(await monitorStream.json(), { error: "Monitoring payload is too large." });
+
+  const checkLarge = await fetch(checkUrl, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: "not json".repeat(2_000),
+  });
+  assert.equal(checkLarge.status, 413);
+  assert.deepEqual(await checkLarge.json(), { error: "Request body is too large." });
+
+  // 小载荷行为不变：监控事件仍返回 200，非法 URL 仍返回 400。
+  const monitorSmall = await fetch(monitoringUrl, {
+    method: "POST",
+    headers: browserHeaders,
+    body: JSON.stringify({ type: "runtime-error", message: "integration probe" }),
+  });
+  assert.equal(monitorSmall.status, 200);
+  const checkSmall = await fetch(checkUrl, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ url: "" }),
+  });
+  assert.equal(checkSmall.status, 400);
+});
