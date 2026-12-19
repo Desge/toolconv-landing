@@ -70,7 +70,8 @@
 - 浏览器：`smoke-test.js` 20/0；46 条路由 × 桌面 1280 + 移动 390 无新增 console 报错/警告/网络失败/横向溢出；404 仅预期文档 404 控制台消息；320/360/390px 窄屏无溢出；页脚入口可用。
 - O17 响应头实测：HTML、404、`/api/monitoring`、静态资源均带 4 个安全头且无 `X-Powered-By`；`/robots.txt`、`/sitemap.xml`、`/og-image.png` Cache-Control 原值保留；`/en/about` 仍 308 单跳。
 - O16 日志实测：`/tools/unknown-tool/` +1、`/does-not-exist/` +1、`/tools/percentage-calculator/` +0。
-- Preview 候选：待生成后补充（记录部署 ID、URL、源码提交与验证结果）。
+- 推送分支：`git push -u origin fix/toolconv-root-optimize-round4` 成功（未 push main / 更早轮次分支，未合并）。
+- Preview 候选：`dpl_A6VehKhNr9V4nKpbnNQh3v31mTHR`（`https://toolconv-landing-abl8pam8y-desges-projects.vercel.app`），`vercel deploy --target=preview --yes --archive=tgz` 生成，状态 READY、target preview，源码等于 `d40b67f`（部署前 `git status --short` 干净，`.vercel` 为忽略的本地链接）。通过 `vercel curl --deployment` 绕过 Deployment Protection 核对：`/`、`/zh/`、`/tools/`、`/zh/tools/`、`/compare/`、`/zh/compare/`、`/learn/`、`/us/`、`/zh/us/`、`/zh/tools/image-compress/` 返回 200 且 `lang` 正确；`/tools/unknown-tool/`、`/does-not-exist/` 返回 404 `lang="en"`、含 `Page Not Found` 且无 `__next_error__`；`/zh/does-not-exist/`、`/zh/tools/unknown-tool/` 返回 404 `lang="zh"`、含中文 404 且无 `__next_error__`；`/en/tools/image-compress/` 返回 308 到 `/tools/image-compress/`；全部核对响应（含静态资源与 `/api/monitoring`）含 4 个基础安全头且无 `X-Powered-By`；`/robots.txt`、`/sitemap.xml`、`/og-image.png` Cache-Control 保持原值；`/zh/tools/image-compress/` 页脚含 `/zh/compare/` 与「对比」。未执行 `vercel --prod`、未修改生产 alias/域名/部署配置。
 
 ## TODO
 
@@ -80,6 +81,6 @@
 - [x] 阶段三：执行 O16 评估并标 `[Blocked]`
 - [x] 阶段三：执行 O17（提交 `542a0f9`）
 - [x] 阶段四：本地最终回归验证
-- [ ] 阶段四：提交候选分支并推送 `fix/toolconv-root-optimize-round4`
-- [ ] 阶段四：尝试生成非生产 Preview 并记录验证结果
-- [ ] 阶段四：通过 worker_done 中文汇报
+- [x] 阶段四：提交候选分支并推送 `fix/toolconv-root-optimize-round4`
+- [x] 阶段四：尝试生成非生产 Preview 并记录验证结果
+- [x] 阶段四：通过 worker_done 中文汇报
