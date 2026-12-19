@@ -77,3 +77,16 @@
 - 浏览器（Chrome）：`smoke-test.js` 22 项通过 / 0 失败；桌面 1280px 与移动 390px 各 43 条代表路由除 404 文档预期外无 console 报错/警告、无网络失败、无横向溢出；320/360/390px 与 768/1024px 无溢出、菜单在视口内；442 条 sitemap 与 296 条工具页扫描通过。
 - O16 日志实测：最终构建请求 `/tools/unknown-tool/` +1、`/does-not-exist/` +1、正常页 +0。
 - 本轮未执行 `vercel --prod`、未改生产 alias/域名/部署配置或 `.env`。
+
+## Preview 候选与验收（2026-12-19）
+
+- Preview 候选（Round 5）：`dpl_4btymCiAMGCA9e3bhtfsvV6r3fKb`（`https://toolconv-landing-evesu48it-desges-projects.vercel.app`），`vercel deploy --target=preview --yes --archive=tgz` 生成（Vercel CLI 69.5.0），状态 READY、target preview，源码等于推送分支 `fix/toolconv-root-optimize-round5` 的 `83d626f`。已通过 `vercel curl --deployment` 核对：
+- 24 条代表页面（`/`、`/zh/`、`/tools/`、`/zh/tools/`、`/compare/`、`/zh/compare/`、`/learn/`、`/zh/learn/`、`/au/`、`/zh/au/`、`/us/`、`/zh/us/`、`/about/`、`/zh/about/`、`/contact/`、`/zh/contact/`、`/privacy/`、`/zh/privacy/`、`/tools/image-compress/`、`/zh/tools/image-compress/`、`/tools/percentage-calculator/`、`/zh/tools/percentage-calculator/`、`/au/eofy-tax-savings-calculator/`、`/us/roth-ira-compound-growth/`）返回 200、`lang` 与路径一致、4 个基础安全头齐全且无 `X-Powered-By`；`/robots.txt`、`/sitemap.xml`、`/og-image.png` 的 Cache-Control 保持原值。
+- 5 条未知路径（`/tools/unknown-tool/`、`/does-not-exist/`、`/zh/does-not-exist/`、`/zh/tools/unknown-tool/`、`/zh/deep/unknown/path/`）返回 404 完整全局文档、`lang` 正确、无 `__next_error__`，响应头含 `x-robots-tag: noindex`。
+- `/en/tools/image-compress/`、`/en/about`、`/tools/image-compress` 返回 308 到规范路径。
+- 大小写测试（Preview 为大小写敏感环境）：`/Tools/`、`/tools/Image-Compress/`、`/zh/tools/Image-Compress/`、`/tools/IMAGE-COMPRESS/`、`/zh/tools/IMAGE-COMPRESS/`、`/tools/Percentage-Calculator/`、`/zh/tools/Percentage-Calculator/`、`/categories/PDF/`、`/zh/categories/PDF/`、`/zh/tools/PDF-TO-WORD/`、`/tools/Url-Qr-Code-Generator/`、`/zh/tools/Url-Qr-Code-Generator/`、`/zh/convert/PDF-TO-JPG/`、`/convert/PDF-TO-JPG/`、`/learn/What-Is-PNG/`、`/zh/learn/What-Is-PNG/`、`/compare/PNG-VS-JPG/`、`/zh/compare/PNG-VS-JPG/` 均返回 404 完整全局文档（无 canonical、无 `__next_error__`、`lang` 对应路径），确认本地 macOS 大小写不敏感缓存现象不在 Vercel 复现。
+- O19 Preview 实测：`/api/monitoring/` 20 KB JSON 返回 413 `{"error":"Monitoring payload is too large."}`，`/api/check/robots/` 大载荷返回 413 `{"error":"Request body is too large."}`。
+- O20 Preview 说明：受 Vercel 函数无状态/多实例行为影响，Preview 连续 34 次请求未在同一实例累积触发 429；本地生产构建 HTTP 实测（固定 `x-vercel-forwarded-for` + 轮换 `x-forwarded-for`，第 31 次起 429）与单元测试确认受信头优先、轮换 XFF 不改变限流桶键及 10,000 桶容量淘汰。
+- 未执行 `vercel --prod`，未修改生产 alias/域名/部署配置。
+- Vercel Preview 404 的 noindex 由响应头 `x-robots-tag: noindex` 输出（本地 `next start` 同时输出 `<meta name="robots" content="noindex"/>`）。
+- 大小写验证结论：本地 `next start` 在 APFS 大小写不敏感文件系统上的混合大小写路径缓存异常属本地环境现象；Vercel Preview（Linux 大小写敏感）18 条大小写变体全部返回 404 完整全局文档且无 `__next_error__`。
