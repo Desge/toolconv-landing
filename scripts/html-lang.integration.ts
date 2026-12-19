@@ -9,6 +9,8 @@ import {
   localizedPath,
   type Locale,
 } from "../lib/locale";
+import { ASSET_STATIC_CACHE_CONTROL, SEO_STATIC_CACHE_CONTROL } from "../lib/static-headers";
+import { SITE_SECURITY_HEADERS } from "../lib/security-headers";
 
 const ROOT = path.resolve(__dirname, "..");
 const APP_HTML_DIR = path.join(ROOT, ".next", "server", "app");
@@ -107,6 +109,44 @@ test("/favicon.ico 返回 200 图标资源，中英页面与 404 的 head 均声
   const missing = await fetch(new URL("/missing-toolconv-favicon-audit/", base), { redirect: "manual", signal: AbortSignal.timeout(10_000) });
   assert.equal(missing.status, 404, "global not-found status");
   assertHeadIcons(await missing.text(), "/missing-toolconv-favicon-audit/");
+});
+
+test("代表路由与静态资源输出基础安全响应头，不暴露 X-Powered-By 且保留静态缓存规则", async () => {
+  const expectedHeaders = Object.fromEntries(SITE_SECURITY_HEADERS.map(({ key, value }) => [key.toLowerCase(), value]));
+
+  for (const pathname of ["/", "/zh/", "/tools/image-compress/", "/does-not-exist/", "/api/monitoring"]) {
+    const response = await fetch(new URL(pathname, base), { redirect: "manual", signal: AbortSignal.timeout(10_000) });
+    for (const [key, value] of Object.entries(expectedHeaders)) {
+      assert.equal(response.headers.get(key), value, `${pathname} ${key}`);
+    }
+    assert.equal(response.headers.get("x-powered-by"), null, `${pathname} x-powered-by`);
+    if (pathname === "/does-not-exist/") {
+      assert.equal(response.status, 404, pathname);
+      assert.equal(
+        response.headers.get("cache-control"),
+        "private, no-cache, no-store, max-age=0, must-revalidate",
+        `${pathname} cache-control`,
+      );
+    }
+  }
+
+  for (const [pathname, cacheControl] of [
+    ["/robots.txt", SEO_STATIC_CACHE_CONTROL],
+    ["/sitemap.xml", SEO_STATIC_CACHE_CONTROL],
+    ["/og-image.png", ASSET_STATIC_CACHE_CONTROL],
+  ] as const) {
+    const response = await fetch(new URL(pathname, base), { redirect: "manual", signal: AbortSignal.timeout(10_000) });
+    assert.equal(response.status, 200, pathname);
+    assert.equal(response.headers.get("cache-control"), cacheControl, `${pathname} cache-control`);
+    for (const [key, value] of Object.entries(expectedHeaders)) {
+      assert.equal(response.headers.get(key), value, `${pathname} ${key}`);
+    }
+    assert.equal(response.headers.get("x-powered-by"), null, `${pathname} x-powered-by`);
+  }
+
+  const redirect = await fetch(new URL("/en/about", base), { redirect: "manual", signal: AbortSignal.timeout(10_000) });
+  assert.equal(redirect.status, 308, "/en/about status");
+  assert.equal(redirect.headers.get("location"), "/about/", "/en/about location");
 });
 
 test("中英代表路由的服务端 HTML 声明正确的 lang，canonical 与 hreflang 保持不变", async () => {
