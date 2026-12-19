@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import type { Locale } from "@/lib/locale";
+import { localizeToolText } from "@/lib/tool-feedback";
 import { downloadBlob } from "@/lib/image-processing";
 
 const DEFAULT_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
@@ -207,7 +208,7 @@ export default function SvgEditorWorkspace({ locale }: { locale: Locale }) {
           <div className="rounded border border-slate-200 bg-slate-50 p-3">
             {sanitized.error ? (
               <div className="flex min-h-[300px] items-center justify-center rounded border border-red-200 bg-red-50 p-6 text-center text-sm font-semibold text-red-700">
-                {sanitized.error}
+                {localizeToolText(locale, sanitized.error)}
               </div>
             ) : (
               <div className="flex min-h-[300px] items-center justify-center rounded border border-slate-200 bg-white p-4">

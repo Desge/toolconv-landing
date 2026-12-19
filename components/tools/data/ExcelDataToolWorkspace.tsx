@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import type { Locale } from "@/lib/locale";
+import { localizeToolError, localizeToolText } from "@/lib/tool-feedback";
 import {
   csvToExcel,
   excelToCsv,
@@ -69,7 +70,7 @@ export default function ExcelDataToolWorkspace({ toolSlug, locale }: { toolSlug:
         setResult(toolSlug === "csv-to-excel" ? await csvToExcel(text) : await jsonToExcel(text));
       }
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : label(locale, "Excel conversion failed.", "Excel 转换失败。"));
+      setError(localizeToolError(locale, reason, label(locale, "Excel conversion failed.", "Excel 转换失败。")));
     } finally {
       setIsProcessing(false);
     }
@@ -127,7 +128,7 @@ export default function ExcelDataToolWorkspace({ toolSlug, locale }: { toolSlug:
           <p className="text-sm font-black text-slate-950">{label(locale, "Result", "结果")}</p>
           {result ? (
             <>
-              <p className="mt-2 text-sm text-slate-600">{result.stats.join(" · ")}</p>
+              <p className="mt-2 text-sm text-slate-600">{result.stats.map((stat) => localizeToolText(locale, stat)).join(" · ")}</p>
               <button type="button" onClick={() => download(result)} className="mt-4 w-full rounded bg-slate-950 px-4 py-2 text-sm font-bold text-white hover:bg-slate-800">
                 {label(locale, "Download result", "下载结果")}
               </button>

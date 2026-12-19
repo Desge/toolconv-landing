@@ -2,6 +2,7 @@
 
 import { useCallback, useRef, useState } from "react";
 import type { Locale } from "@/lib/locale";
+import { localizeToolError } from "@/lib/tool-feedback";
 import FileDropzone from "@/components/tools/FileDropzone";
 import {
   buildMediaCommand,
@@ -57,7 +58,7 @@ function formatFileSize(bytes: number, locale: Locale): string {
   return new Intl.NumberFormat(locale === "zh" ? "zh-CN" : "en-US", { maximumFractionDigits: 1 }).format(bytes / 1024 / 1024) + " MB";
 }
 
-function useMediaWorker() {
+function useMediaWorker(locale: Locale) {
   const workerRef = useRef<Worker | null>(null);
   const pendingRef = useRef<Map<number, PendingRequest>>(new Map());
   const [loaded, setLoaded] = useState(false);
@@ -107,7 +108,7 @@ function useMediaWorker() {
 
       if (message.type === "error") {
         const reason = new Error(message.message || "FFmpeg worker failed.");
-        setError(reason.message);
+        setError(localizeToolError(locale, reason, label(locale, "Media processing failed.", "媒体处理失败。")));
         setLoading(false);
         if (request && typeof message.id === "number") {
           pendingRef.current.delete(message.id);
@@ -117,7 +118,7 @@ function useMediaWorker() {
     };
     worker.onerror = (event) => {
       const reason = new Error(event.message || "FFmpeg worker crashed.");
-      setError(reason.message);
+      setError(localizeToolError(locale, reason, label(locale, "Media processing failed.", "媒体处理失败。")));
       setLoaded(false);
       setLoading(false);
       setProgress(0);
@@ -127,7 +128,7 @@ function useMediaWorker() {
     };
     workerRef.current = worker;
     return worker;
-  }, [rejectAll]);
+  }, [locale, rejectAll]);
 
   const load = useCallback(async () => {
     if (loaded) return;
@@ -304,7 +305,7 @@ function ResultPanel({ results, locale }: { results: MediaResult[]; locale: Loca
 }
 
 export default function MediaToolWorkspace({ toolSlug, locale }: { toolSlug: MediaToolSlug; locale: Locale }) {
-  const { loaded, loading, progress, error: loadError, load, runCommand, cancel } = useMediaWorker();
+  const { loaded, loading, progress, error: loadError, load, runCommand, cancel } = useMediaWorker(locale);
   const [files, setFiles] = useState<File[]>([]);
   const [subtitleFile, setSubtitleFile] = useState<File | null>(null);
   const [audioFormat, setAudioFormat] = useState<AudioOutputFormat>("mp3");
@@ -380,7 +381,7 @@ export default function MediaToolWorkspace({ toolSlug, locale }: { toolSlug: Med
       setResults(nextResults);
     } catch (reason) {
       const message = reason instanceof Error ? reason.message : "";
-      setError(message === "Media processing cancelled." ? label(locale, "Processing cancelled.", "已取消处理。") : message || label(locale, "Media processing failed.", "媒体处理失败。"));
+      setError(message === "Media processing cancelled." ? label(locale, "Processing cancelled.", "已取消处理。") : localizeToolError(locale, reason, label(locale, "Media processing failed.", "媒体处理失败。")));
     } finally {
       setIsProcessing(false);
     }

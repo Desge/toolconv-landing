@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import type { Locale } from "@/lib/locale";
+import { localizeToolError, localizeToolText } from "@/lib/tool-feedback";
 import {
   getDataToolSample,
   processDataTool,
@@ -95,7 +96,7 @@ export default function DataToolWorkspace({ toolSlug, locale }: { toolSlug: Data
     try {
       setResult(processDataTool(toolSlug, input, options));
     } catch (value) {
-      setError(value instanceof Error ? value.message : (isZh ? "处理失败，请检查输入。" : "Processing failed. Check the input."));
+      setError(localizeToolError(locale, value, isZh ? "处理失败，请检查输入。" : "Processing failed. Check the input."));
     } finally {
       setIsProcessing(false);
     }
@@ -166,7 +167,7 @@ export default function DataToolWorkspace({ toolSlug, locale }: { toolSlug: Data
               <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                 <div>
                   <p className="text-sm font-black text-slate-950">{isZh ? "处理结果" : "Result"}</p>
-                  <p className="mt-1 text-sm text-slate-600">{result.stats.join(" · ")}</p>
+                  <p className="mt-1 text-sm text-slate-600">{result.stats.map((stat) => localizeToolText(locale, stat)).join(" · ")}</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <button
@@ -187,7 +188,7 @@ export default function DataToolWorkspace({ toolSlug, locale }: { toolSlug: Data
               </div>
               {result.warnings.length > 0 && (
                 <div className="mt-3 rounded border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-800">
-                  {result.warnings.map((warning) => <p key={warning}>{warning}</p>)}
+                  {result.warnings.map((warning) => <p key={warning}>{localizeToolText(locale, warning)}</p>)}
                 </div>
               )}
               <textarea
@@ -209,8 +210,8 @@ export default function DataToolWorkspace({ toolSlug, locale }: { toolSlug: Data
               onChange={(event) => updateOption("indent", Number(event.target.value))}
               className="w-full rounded border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-800 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-100"
             >
-              <option value={2}>2 spaces</option>
-              <option value={4}>4 spaces</option>
+              <option value={2}>{isZh ? "2 个空格" : "2 spaces"}</option>
+              <option value={4}>{isZh ? "4 个空格" : "4 spaces"}</option>
             </select>
           </label>
 

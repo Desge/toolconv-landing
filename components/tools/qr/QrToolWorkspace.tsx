@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Locale } from "@/lib/locale";
+import { localizeToolError, localizeToolText } from "@/lib/tool-feedback";
 import type { IScannerControls } from "@zxing/browser";
 import {
   BARCODE_DEFINITIONS,
@@ -294,10 +295,10 @@ function QrGeneratorTool({ toolSlug, locale }: { toolSlug: QrGeneratorSlug; loca
         setResult(renderQrSvg(toolSlug, values, design, toolSlug === "qr-code-with-logo" ? logoDataUrl : ""));
         setError(null);
       } catch (reason) {
-        const next = reason instanceof Error ? reason : new Error(tr(locale, "Unable to create this QR code.", "无法生成这个二维码。"));
+        const fallback = tr(locale, "Unable to create this QR code.", "无法生成这个二维码。");
         setResult(null);
-        const field = (next as { field?: unknown }).field;
-        setError({ field: typeof field === "string" ? field : "payload", message: next.message });
+        const field = reason && typeof reason === "object" && "field" in reason ? (reason as { field?: unknown }).field : undefined;
+        setError({ field: typeof field === "string" ? field : "payload", message: localizeToolError(locale, reason, fallback) });
       }
     }, 120);
 
@@ -374,7 +375,7 @@ function QrGeneratorTool({ toolSlug, locale }: { toolSlug: QrGeneratorSlug; loca
                 {result.moduleCount} x {result.moduleCount} {tr(locale, "modules", "模块")}
               </div>
               {result.warnings.map((warning) => (
-                <p key={warning} className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-800">{warning}</p>
+                <p key={warning} className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-800">{localizeToolText(locale, warning)}</p>
               ))}
               <div className="grid gap-2 sm:grid-cols-2">
                 <button type="button" className={primaryButtonClass} onClick={() => downloadText(result.svg, `${toolSlug}.svg`, "image/svg+xml")}>
@@ -738,7 +739,7 @@ function BarcodeTool({ locale }: { locale: Locale }) {
         if (!active) return;
         setNormalized("");
         setSvg("");
-        setError(reason instanceof Error ? reason.message : tr(locale, "Unable to render barcode.", "无法渲染条码。"));
+        setError(localizeToolError(locale, reason, tr(locale, "Unable to render barcode.", "无法渲染条码。")));
         const canvas = canvasRef.current;
         const context = canvas?.getContext("2d");
         if (canvas && context) context.clearRect(0, 0, canvas.width, canvas.height);
@@ -967,7 +968,7 @@ function Gs1Tool({ locale }: { locale: Locale }) {
       setCopied(false);
     } catch (reason) {
       setResult(null);
-      setError(reason instanceof Error ? reason.message : tr(locale, "Calculation failed.", "计算失败。"));
+      setError(localizeToolError(locale, reason, tr(locale, "Calculation failed.", "计算失败。")));
     }
   }, [locale, standard, value]);
 

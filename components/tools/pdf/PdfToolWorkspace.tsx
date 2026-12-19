@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import type { Locale } from "@/lib/locale";
+import { localizeToolError, localizeToolText } from "@/lib/tool-feedback";
 import FileDropzone from "@/components/tools/FileDropzone";
 import { compressPdfByRasterizing, convertHeicFilesToPdf, convertPdfToExcel, convertPdfToPowerPoint, convertPdfToWord, extractTextFromPdf, ocrPdfToText, renderPdfPagesToImages, type PdfCompressionLevel, type PdfImageFormat, type PdfOcrProgress } from "@/lib/pdf-rendering";
 import {
@@ -173,7 +174,7 @@ function ResultPanel({ result, locale, zipName }: { result: PdfProcessResult | n
 
   return (
     <div className="rounded border border-emerald-200 bg-emerald-50 p-4">
-      <p className="text-sm font-black text-emerald-900">{result.message}</p>
+      <p className="text-sm font-black text-emerald-900">{localizeToolText(locale, result.message)}</p>
       <button type="button" onClick={() => void downloadAll()} disabled={isZipping} className="mt-3 rounded bg-emerald-700 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-800 disabled:opacity-60">
         {isZipping ? label(locale, "Preparing ZIP...", "正在打包...") : result.files.length === 1 ? label(locale, "Download result", "下载结果") : label(locale, `Download ${result.files.length} files`, `下载 ${result.files.length} 个文件`)}
       </button>
@@ -358,7 +359,7 @@ function MergePdfTool({ locale }: { locale: Locale }) {
       const inputs = await Promise.all(files.map(async (item) => ({ name: item.file.name, data: await item.file.arrayBuffer() })));
       setResult(await mergePdfFiles(inputs));
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : label(locale, "PDF merge failed.", "PDF 合并失败。"));
+      setError(localizeToolError(locale, reason, label(locale, "PDF merge failed.", "PDF 合并失败。")));
     } finally {
       setIsProcessing(false);
     }
@@ -422,7 +423,7 @@ function SplitPdfTool({ locale }: { locale: Locale }) {
       const buffer = await file.file.arrayBuffer();
       setResult(await splitPdfFile(buffer, { mode, ranges, pages, baseName: safePdfName(file.file) }));
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : label(locale, "PDF split failed.", "PDF 拆分失败。"));
+      setError(localizeToolError(locale, reason, label(locale, "PDF split failed.", "PDF 拆分失败。")));
     } finally {
       setIsProcessing(false);
     }
@@ -479,7 +480,7 @@ function JpgToPdfTool({ locale }: { locale: Locale }) {
       const previews = await Promise.all(supported.map(readImage));
       setImages((current) => [...current, ...previews]);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : label(locale, "Image loading failed.", "图片读取失败。"));
+      setError(localizeToolError(locale, reason, label(locale, "Image loading failed.", "图片读取失败。")));
     }
   }, [locale]);
 
@@ -491,7 +492,7 @@ function JpgToPdfTool({ locale }: { locale: Locale }) {
       const inputs = await Promise.all(images.map(imageFileToInput));
       setResult(await imagesToPdf(inputs, { pageSize, orientation, margin }));
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : label(locale, "PDF creation failed.", "PDF 创建失败。"));
+      setError(localizeToolError(locale, reason, label(locale, "PDF creation failed.", "PDF 创建失败。")));
     } finally {
       setIsProcessing(false);
     }
@@ -662,7 +663,7 @@ function RotatePdfTool({ locale }: { locale: Locale }) {
     try {
       setResult(await rotatePdfFile(await file.file.arrayBuffer(), { angle, baseName: safePdfName(file.file) }));
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : label(locale, "PDF rotation failed.", "PDF 旋转失败。"));
+      setError(localizeToolError(locale, reason, label(locale, "PDF rotation failed.", "PDF 旋转失败。")));
     } finally {
       setIsProcessing(false);
     }
@@ -736,7 +737,7 @@ function WatermarkPdfTool({ locale }: { locale: Locale }) {
         baseName: safePdfName(file.file),
       }));
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : label(locale, "Watermark failed.", "水印添加失败。"));
+      setError(localizeToolError(locale, reason, label(locale, "Watermark failed.", "水印添加失败。")));
     } finally {
       setIsProcessing(false);
     }
@@ -838,7 +839,7 @@ function PageNumbersPdfTool({ locale }: { locale: Locale }) {
         baseName: safePdfName(file.file),
       }));
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : label(locale, "Adding page numbers failed.", "页码添加失败。"));
+      setError(localizeToolError(locale, reason, label(locale, "Adding page numbers failed.", "页码添加失败。")));
     } finally {
       setIsProcessing(false);
     }
@@ -937,7 +938,7 @@ function OrganizePdfTool({ locale }: { locale: Locale }) {
     try {
       setResult(await organizePdfFile(await file.file.arrayBuffer(), { pageOrder, baseName: safePdfName(file.file) }));
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : label(locale, "PDF organization failed.", "PDF 整理失败。"));
+      setError(localizeToolError(locale, reason, label(locale, "PDF organization failed.", "PDF 整理失败。")));
     } finally {
       setIsProcessing(false);
     }
@@ -1013,7 +1014,7 @@ function CropPdfTool({ locale }: { locale: Locale }) {
     try {
       setResult(await cropPdfFile(await file.file.arrayBuffer(), { ...margins, baseName: safePdfName(file.file) }));
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : label(locale, "PDF crop failed.", "PDF 裁剪失败。"));
+      setError(localizeToolError(locale, reason, label(locale, "PDF crop failed.", "PDF 裁剪失败。")));
     } finally {
       setIsProcessing(false);
     }
@@ -1088,7 +1089,7 @@ function CompressPdfTool({ locale }: { locale: Locale }) {
         onProgress: setProgress,
       }));
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : label(locale, "PDF compression failed.", "PDF 压缩失败。"));
+      setError(localizeToolError(locale, reason, label(locale, "PDF compression failed.", "PDF 压缩失败。")));
     } finally {
       setIsProcessing(false);
       setProgress("");
@@ -1113,7 +1114,7 @@ function CompressPdfTool({ locale }: { locale: Locale }) {
             {label(locale, "This method rasterizes pages, which can reduce file size but makes text non-selectable.", "此方式会将页面栅格化，通常可减小体积，但文字将不可选中。")}
           </p>
         </div>
-        {progress ? <p className="rounded border border-teal-200 bg-teal-50 px-3 py-2 text-sm font-semibold text-teal-800">{progress}</p> : null}
+        {progress ? <p className="rounded border border-teal-200 bg-teal-50 px-3 py-2 text-sm font-semibold text-teal-800">{localizeToolText(locale, progress)}</p> : null}
         {error ? <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
         <button type="button" disabled={!file || isProcessing} onClick={() => void run()} className={primaryButtonClass}>
           {isProcessing ? label(locale, "Compressing...", "压缩中...") : label(locale, "Compress PDF", "压缩 PDF")}
@@ -1164,7 +1165,7 @@ function PdfToImageTool({ locale, fixedFormat }: { locale: Locale; fixedFormat?:
         onProgress: setProgress,
       }));
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : label(locale, `PDF to ${extension} failed.`, `PDF 转 ${extension} 失败。`));
+      setError(localizeToolError(locale, reason, label(locale, `PDF to ${extension} failed.`, `PDF 转 ${extension} 失败。`)));
     } finally {
       setIsProcessing(false);
       setProgress("");
@@ -1204,7 +1205,7 @@ function PdfToImageTool({ locale, fixedFormat }: { locale: Locale; fixedFormat?:
             <input className="w-full accent-teal-600" type="range" min={0.3} max={1} step={0.05} value={quality} onChange={(event) => setQuality(Number(event.target.value))} />
           </label>
         ) : null}
-        {progress ? <p className="rounded border border-teal-200 bg-teal-50 px-3 py-2 text-sm font-semibold text-teal-800">{progress}</p> : null}
+        {progress ? <p className="rounded border border-teal-200 bg-teal-50 px-3 py-2 text-sm font-semibold text-teal-800">{localizeToolText(locale, progress)}</p> : null}
         {error ? <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
         <button type="button" disabled={!file || isProcessing} onClick={() => void run()} className={primaryButtonClass}>
           {isProcessing ? label(locale, "Rendering pages...", "正在渲染页面...") : label(locale, `Convert to ${extension}`, `转换为 ${extension}`)}
@@ -1287,7 +1288,7 @@ function PdfToTextTool({ locale }: { locale: Locale }) {
         onProgress: setProgress,
       }));
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : label(locale, "PDF text extraction failed.", "PDF 文本提取失败。"));
+      setError(localizeToolError(locale, reason, label(locale, "PDF text extraction failed.", "PDF 文本提取失败。")));
     } finally {
       setIsProcessing(false);
       setProgress("");
@@ -1306,7 +1307,7 @@ function PdfToTextTool({ locale }: { locale: Locale }) {
         <p className="text-xs leading-5 text-slate-500">
           {label(locale, "Works best for PDFs with selectable text. Scanned image-only PDFs need OCR and may not produce text here.", "最适合本身含可选择文字的 PDF。扫描图片型 PDF 需要 OCR，此处可能无法提取文字。")}
         </p>
-        {progress ? <p className="rounded border border-teal-200 bg-teal-50 px-3 py-2 text-sm font-semibold text-teal-800">{progress}</p> : null}
+        {progress ? <p className="rounded border border-teal-200 bg-teal-50 px-3 py-2 text-sm font-semibold text-teal-800">{localizeToolText(locale, progress)}</p> : null}
         {error ? <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
         <button type="button" disabled={!file || isProcessing} onClick={() => void run()} className={primaryButtonClass}>
           {isProcessing ? label(locale, "Extracting text...", "正在提取文本...") : label(locale, "Extract Text", "提取文本")}
@@ -1353,7 +1354,7 @@ function PdfToWordTool({ locale }: { locale: Locale }) {
         onProgress: setProgress,
       }));
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : label(locale, "PDF to Word conversion failed.", "PDF 转 Word 失败。"));
+      setError(localizeToolError(locale, reason, label(locale, "PDF to Word conversion failed.", "PDF 转 Word 失败。")));
     } finally {
       setIsProcessing(false);
       setProgress("");
@@ -1382,7 +1383,7 @@ function PdfToWordTool({ locale }: { locale: Locale }) {
         <p className="text-xs leading-5 text-slate-500">
           {label(locale, "This converts selectable PDF text to DOCX. Scanned pages need OCR, and complex formatting, images, and tables are not preserved.", "此工具将可选择的 PDF 文本转换为 DOCX。扫描页需要 OCR，复杂排版、图片和表格不会保留。")}
         </p>
-        {progress ? <p className="rounded border border-teal-200 bg-teal-50 px-3 py-2 text-sm font-semibold text-teal-800">{progress}</p> : null}
+        {progress ? <p className="rounded border border-teal-200 bg-teal-50 px-3 py-2 text-sm font-semibold text-teal-800">{localizeToolText(locale, progress)}</p> : null}
         {error ? <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
         <button type="button" disabled={!file || isProcessing} onClick={() => void run()} className={primaryButtonClass}>
           {isProcessing ? label(locale, "Creating Word document...", "正在创建 Word 文档...") : label(locale, "Convert to Word", "转换为 Word")}
@@ -1427,7 +1428,7 @@ function PdfToExcelTool({ locale }: { locale: Locale }) {
         onProgress: setProgress,
       }));
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : label(locale, "PDF to Excel conversion failed.", "PDF 转 Excel 失败。"));
+      setError(localizeToolError(locale, reason, label(locale, "PDF to Excel conversion failed.", "PDF 转 Excel 失败。")));
     } finally {
       setIsProcessing(false);
       setProgress("");
@@ -1452,7 +1453,7 @@ function PdfToExcelTool({ locale }: { locale: Locale }) {
         <p className="text-xs leading-5 text-slate-500">
           {label(locale, "This creates a text-based XLSX from selectable PDF text. Scanned pages and complex table detection need OCR or manual cleanup.", "此工具会从 PDF 可选择文本生成文本型 XLSX。扫描页和复杂表格识别需要 OCR 或人工整理。")}
         </p>
-        {progress ? <p className="rounded border border-teal-200 bg-teal-50 px-3 py-2 text-sm font-semibold text-teal-800">{progress}</p> : null}
+        {progress ? <p className="rounded border border-teal-200 bg-teal-50 px-3 py-2 text-sm font-semibold text-teal-800">{localizeToolText(locale, progress)}</p> : null}
         {error ? <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
         <button type="button" disabled={!file || isProcessing} onClick={() => void run()} className={primaryButtonClass}>
           {isProcessing ? label(locale, "Creating Excel workbook...", "正在创建 Excel 工作簿...") : label(locale, "Convert to Excel", "转换为 Excel")}
@@ -1497,7 +1498,7 @@ function PdfToPowerPointTool({ locale }: { locale: Locale }) {
         onProgress: setProgress,
       }));
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : label(locale, "PDF to PowerPoint conversion failed.", "PDF 转 PPT 失败。"));
+      setError(localizeToolError(locale, reason, label(locale, "PDF to PowerPoint conversion failed.", "PDF 转 PPT 失败。")));
     } finally {
       setIsProcessing(false);
       setProgress("");
@@ -1516,7 +1517,7 @@ function PdfToPowerPointTool({ locale }: { locale: Locale }) {
         <p className="text-xs leading-5 text-slate-500">
           {label(locale, "This creates a text-based PPTX with one slide per PDF page. It does not preserve original visual layout or images.", "此工具会按 PDF 页面生成文本型 PPTX，不保留原始视觉排版或图片。")}
         </p>
-        {progress ? <p className="rounded border border-teal-200 bg-teal-50 px-3 py-2 text-sm font-semibold text-teal-800">{progress}</p> : null}
+        {progress ? <p className="rounded border border-teal-200 bg-teal-50 px-3 py-2 text-sm font-semibold text-teal-800">{localizeToolText(locale, progress)}</p> : null}
         {error ? <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
         <button type="button" disabled={!file || isProcessing} onClick={() => void run()} className={primaryButtonClass}>
           {isProcessing ? label(locale, "Creating PowerPoint deck...", "正在创建 PowerPoint...") : label(locale, "Convert to PowerPoint", "转换为 PowerPoint")}
@@ -1569,7 +1570,7 @@ function EditPdfTool({ locale }: { locale: Locale }) {
         baseName: safePdfName(file.file),
       }));
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : label(locale, "PDF editing failed.", "PDF 编辑失败。"));
+      setError(localizeToolError(locale, reason, label(locale, "PDF editing failed.", "PDF 编辑失败。")));
     } finally {
       setIsProcessing(false);
     }
@@ -1670,7 +1671,7 @@ function SignPdfTool({ locale }: { locale: Locale }) {
       setSignatureImage(await readImage(selected));
       setMode("image");
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : label(locale, "Signature image loading failed.", "签名图片读取失败。"));
+      setError(localizeToolError(locale, reason, label(locale, "Signature image loading failed.", "签名图片读取失败。")));
     }
   }, [locale]);
 
@@ -1697,7 +1698,7 @@ function SignPdfTool({ locale }: { locale: Locale }) {
         baseName: safePdfName(file.file),
       }));
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : label(locale, "PDF signing failed.", "PDF 签名失败。"));
+      setError(localizeToolError(locale, reason, label(locale, "PDF signing failed.", "PDF 签名失败。")));
     } finally {
       setIsProcessing(false);
     }
@@ -1853,7 +1854,7 @@ function ProtectPdfTool({ locale }: { locale: Locale }) {
         baseName: safePdfName(file.file),
       }));
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : label(locale, "PDF protection failed.", "PDF 加密失败。"));
+      setError(localizeToolError(locale, reason, label(locale, "PDF protection failed.", "PDF 加密失败。")));
     } finally {
       setIsProcessing(false);
     }
@@ -1949,7 +1950,7 @@ function UnlockPdfTool({ locale }: { locale: Locale }) {
         baseName: safePdfName(file.file),
       }));
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : label(locale, "PDF unlock failed. Check the password and encryption type.", "PDF 解锁失败，请检查密码和加密类型。"));
+      setError(localizeToolError(locale, reason, label(locale, "PDF unlock failed. Check the password and encryption type.", "PDF 解锁失败，请检查密码和加密类型。")));
     } finally {
       setIsProcessing(false);
     }
@@ -2016,7 +2017,7 @@ function HeicToPdfTool({ locale }: { locale: Locale }) {
         onProgress: setProgress,
       }));
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : label(locale, "HEIC to PDF conversion failed.", "HEIC 转 PDF 失败。"));
+      setError(localizeToolError(locale, reason, label(locale, "HEIC to PDF conversion failed.", "HEIC 转 PDF 失败。")));
     } finally {
       setIsProcessing(false);
       setProgress("");
@@ -2072,7 +2073,7 @@ function HeicToPdfTool({ locale }: { locale: Locale }) {
         <p className="text-xs leading-5 text-slate-500">
           {label(locale, "Large iPhone photos can take a while to decode. If one browser cannot read a file, try exporting it as JPG first.", "较大的 iPhone 照片解码可能需要一些时间。如果浏览器无法读取某个文件，可先导出为 JPG。")}
         </p>
-        {progress ? <p className="rounded border border-teal-200 bg-teal-50 px-3 py-2 text-sm font-semibold text-teal-800">{progress}</p> : null}
+        {progress ? <p className="rounded border border-teal-200 bg-teal-50 px-3 py-2 text-sm font-semibold text-teal-800">{localizeToolText(locale, progress)}</p> : null}
         {error ? <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
         <button type="button" disabled={!files.length || isProcessing} onClick={() => void run()} className={primaryButtonClass}>
           {isProcessing ? label(locale, "Converting HEIC to PDF...", "正在转换 HEIC 为 PDF...") : label(locale, "Convert HEIC to PDF", "HEIC 转 PDF")}
@@ -2118,14 +2119,14 @@ function OcrPdfTool({ locale }: { locale: Locale }) {
         onProgress: setProgress,
       }));
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : label(locale, "OCR failed for this PDF.", "此 PDF 的 OCR 识别失败。"));
+      setError(localizeToolError(locale, reason, label(locale, "OCR failed for this PDF.", "此 PDF 的 OCR 识别失败。")));
     } finally {
       setIsProcessing(false);
     }
   }, [file, language, locale]);
 
   const progressText = progress
-    ? `${progress.status} · ${progress.page}/${progress.totalPages}${progress.percent || progress.percent === 0 ? ` · ${progress.percent}%` : ""}`
+    ? `${localizeToolText(locale, progress.status)} · ${progress.page}/${progress.totalPages}${progress.percent || progress.percent === 0 ? ` · ${progress.percent}%` : ""}`
     : "";
 
   return (
@@ -2193,7 +2194,7 @@ function OfficeToPdfTool({ locale, source }: { locale: Locale; source: "word" | 
         ? await wordDocumentToPdf({ bytes, name: file.file.name, pageSize, margin })
         : await excelWorkbookToPdf({ bytes, name: file.file.name, pageSize, margin, includeEmptyRows }));
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : label(locale, isWord ? "Word to PDF conversion failed." : "Excel to PDF conversion failed.", isWord ? "Word 转 PDF 失败。" : "Excel 转 PDF 失败。"));
+      setError(localizeToolError(locale, reason, label(locale, isWord ? "Word to PDF conversion failed." : "Excel to PDF conversion failed.", isWord ? "Word 转 PDF 失败。" : "Excel 转 PDF 失败。")));
     } finally {
       setIsProcessing(false);
     }
@@ -2275,7 +2276,7 @@ function TextDocumentPdfTool({ locale, source }: { locale: Locale; source: TextP
       setFileName(selected.name);
       setContent(await selected.text());
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : label(locale, "File loading failed.", "文件读取失败。"));
+      setError(localizeToolError(locale, reason, label(locale, "File loading failed.", "文件读取失败。")));
     }
   }, [locale]);
 
@@ -2286,7 +2287,7 @@ function TextDocumentPdfTool({ locale, source }: { locale: Locale; source: TextP
     try {
       setResult(await textDocumentToPdf({ source, content, pageSize, margin, baseName: fileName }));
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : label(locale, "PDF creation failed.", "PDF 创建失败。"));
+      setError(localizeToolError(locale, reason, label(locale, "PDF creation failed.", "PDF 创建失败。")));
     } finally {
       setIsProcessing(false);
     }

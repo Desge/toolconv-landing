@@ -255,6 +255,34 @@ const results = { pass: [], fail: [], warnings: [], shots: [] };
     results.fail.push({ item: '普通计算器空输入', reason: e.message });
   }
 
+  // ---------- 12. 中文工具工作区的错误提示与结果摘要已本地化 ----------
+  try {
+    await page.goto(BASE + '/zh/tools/percentage-change-calculator/', { waitUntil: 'networkidle' });
+    const calc = page.locator('#tool-workspace');
+    await calc.getByRole('spinbutton', { name: '原值' }).fill('0');
+    await calc.getByRole('spinbutton', { name: '新值' }).fill('50');
+    await calc.getByRole('button', { name: '计算', exact: true }).click();
+    const calcAlert = calc.locator('[role="alert"]');
+    await calcAlert.waitFor({ timeout: 5000 });
+    assert.match(await calcAlert.innerText(), /原值不能为 0。/);
+    assert.doesNotMatch(await calcAlert.innerText(), /Old value cannot be zero\./);
+
+    await page.goto(BASE + '/zh/tools/csv-to-json/', { waitUntil: 'networkidle' });
+    const data = page.locator('#tool-workspace');
+    await data.getByRole('textbox', { name: '输入' }).fill('a,b\n1,2');
+    await data.getByRole('button', { name: '转换为 JSON' }).click();
+    const resultText = await data.innerText();
+    assert.match(resultText, /1 个对象/);
+    assert.match(resultText, /2 个字段/);
+    assert.doesNotMatch(resultText, /1 objects/);
+    await data.getByRole('textbox', { name: '输入' }).fill('');
+    await data.getByRole('button', { name: '转换为 JSON' }).click();
+    assert.match(await data.innerText(), /请先添加数据再处理。/);
+    results.pass.push('中文计算器与数据工具的错误提示、结果摘要已本地化为中文');
+  } catch (e) {
+    results.fail.push({ item: '中文工具反馈本地化', reason: e.message });
+  }
+
   await browser.close();
 
   // 输出汇总

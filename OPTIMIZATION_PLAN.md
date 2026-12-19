@@ -209,7 +209,7 @@
 
 - 现状与根因：中文页面在输入异常或处理失败时直接把 `lib/` 抛出的英文消息显示给用户。实测（`/zh/tools/...`）：`/zh/tools/percentage-change-calculator/` 原值填 0 显示 "Old value cannot be zero."；`/zh/tools/date-difference-calculator/` 结束日期早于开始日期显示 "End date must be after start date."；`/zh/tools/json-formatter-validator/` 空输入显示 "Add data before processing."；`/zh/tools/csv-to-json/` 未闭合引号显示 "CSV contains an unclosed quoted field."；`/zh/tools/jwt-decoder/` 输入 `abc` 显示 "A JWT must contain three segments."。代码根因：`components/tools/calc/CalcToolWorkspace.tsx:65-70` 仅翻译 "Enter a valid number."；`DataToolWorkspace.tsx:98`、`ExcelDataToolWorkspace.tsx:72`、`PdfToolWorkspace.tsx:361` 等 20+ catch、`QrToolWorkspace.tsx:300/741/970`、`WebToolWorkspace.tsx:180` 等 9 处、`MediaToolWorkspace.tsx:110/120/383` 均直接展示 `reason.message`；`SvgEditorWorkspace.tsx:208-210` 输出英文 "Empty SVG"/"Invalid SVG markup"；`DataToolWorkspace.tsx:163/195` 与 `ExcelDataToolWorkspace.tsx:130` 直接展示英文 `stats`/`warnings`（如 "rows"/"columns"、"Arrays are emitted as repeated XML elements."）。
 - 优化方案与验收标准：新增集中式 `en → zh` 反馈本地化模块（精确消息表 + 动态模式：序号、页码范围、语言代码、限流秒数等），提供 `localizeToolError(locale, reason, fallback)` 与数据/Excel 摘要、警告转换；各工作区错误 catch 与展示统一走该模块，未命中翻译的异常回退到既有中文兜底文案，英文页面行为不变；补单元测试与 `smoke-test.js` 中文错误断言。验收：上述中文页面错误与摘要/警告均为中文，英文页面消息保持原样，未知错误回退中文兜底，全部单元/集成/冒烟测试通过。
-- 状态：[ ] 待执行
+- 状态：[x] 已完成（2026-12-19：新增 `lib/tool-feedback.ts` 集中本地化处理错误、PDF/QR 进度与结果消息、数据/Excel 统计与提示、远程检查标题与摘要；计算器、数据、Excel、PDF、QR、Web、媒体、SVG 工作区统一走 `localizeToolError`/`localizeToolText`；补 `lib/tool-feedback.test.ts` 3 项单元测试与 `smoke-test.js` 中文本地化断言；139 项单元测试与 21 项冒烟通过）
 
 ### O22（P2，Round 5 执行）多数工具工作区错误提示缺少 `role="alert"` 实时播报语义
 

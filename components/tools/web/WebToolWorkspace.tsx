@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import type { Locale } from "@/lib/locale";
+import { localizeToolError, localizeToolText } from "@/lib/tool-feedback";
 import {
   buildHreflangTags,
   buildMetaTags,
@@ -177,7 +178,7 @@ function UtmTool({ locale }: { locale: Locale }) {
       setError("");
     } catch (value) {
       setResult("");
-      setError(value instanceof Error ? value.message : label(locale, "Failed to build URL.", "生成链接失败。"));
+      setError(localizeToolError(locale, value, label(locale, "Failed to build URL.", "生成链接失败。")));
     }
   }, [locale, values]);
 
@@ -239,7 +240,7 @@ function MetaTool({ locale }: { locale: Locale }) {
       setError("");
     } catch (value) {
       setResult("");
-      setError(value instanceof Error ? value.message : label(locale, "Failed to generate tags.", "生成标签失败。"));
+      setError(localizeToolError(locale, value, label(locale, "Failed to generate tags.", "生成标签失败。")));
     }
   }, [locale, values]);
 
@@ -314,7 +315,7 @@ function OpenGraphPreviewTool({ locale }: { locale: Locale }) {
       setError("");
     } catch (value) {
       setResult("");
-      setError(value instanceof Error ? value.message : label(locale, "Failed to build Open Graph tags.", "生成 Open Graph 标签失败。"));
+      setError(localizeToolError(locale, value, label(locale, "Failed to build Open Graph tags.", "生成 Open Graph 标签失败。")));
     }
   }, [locale, values]);
 
@@ -388,7 +389,7 @@ function HreflangTool({ locale }: { locale: Locale }) {
       setError("");
     } catch (value) {
       setResult("");
-      setError(value instanceof Error ? value.message : label(locale, "Failed to generate hreflang tags.", "生成 hreflang 标签失败。"));
+      setError(localizeToolError(locale, value, label(locale, "Failed to generate hreflang tags.", "生成 hreflang 标签失败。")));
     }
   }, [locale, rows, xDefault]);
 
@@ -427,7 +428,7 @@ function SubnetTool({ locale }: { locale: Locale }) {
       setError("");
     } catch (reason) {
       setResult(null);
-      setError(reason instanceof Error ? reason.message : label(locale, "Calculation failed.", "计算失败。"));
+      setError(localizeToolError(locale, reason, label(locale, "Calculation failed.", "计算失败。")));
     }
   }, [locale, value]);
 
@@ -493,7 +494,7 @@ function JwtTool({ locale }: { locale: Locale }) {
       setError("");
     } catch (reason) {
       setResult(null);
-      setError(reason instanceof Error ? reason.message : label(locale, "JWT decoding failed.", "JWT 解码失败。"));
+      setError(localizeToolError(locale, reason, label(locale, "JWT decoding failed.", "JWT 解码失败。")));
     }
   }, [locale, token]);
 
@@ -544,7 +545,7 @@ function UuidTool({ locale }: { locale: Locale }) {
       setError("");
     } catch (reason) {
       setValues([]);
-      setError(reason instanceof Error ? reason.message : label(locale, "UUID generation failed.", "UUID 生成失败。"));
+      setError(localizeToolError(locale, reason, label(locale, "UUID generation failed.", "UUID 生成失败。")));
     }
   }, [count, locale]);
 
@@ -584,7 +585,7 @@ function HashTool({ locale }: { locale: Locale }) {
       setError("");
     } catch (reason) {
       setResult("");
-      setError(reason instanceof Error ? reason.message : label(locale, "Hash generation failed.", "哈希生成失败。"));
+      setError(localizeToolError(locale, reason, label(locale, "Hash generation failed.", "哈希生成失败。")));
     } finally {
       setIsProcessing(false);
     }
@@ -655,7 +656,7 @@ function RemoteTool({ locale, checkSlug }: { locale: Locale; checkSlug: RemoteCh
       if (!response.ok) throw new Error("error" in payload && payload.error ? payload.error : label(locale, "Remote check failed.", "远程检查失败。"));
       setResult(payload as CheckResult);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : label(locale, "Remote check failed.", "远程检查失败。"));
+      setError(localizeToolError(locale, reason, label(locale, "Remote check failed.", "远程检查失败。")));
     } finally {
       setIsChecking(false);
     }
@@ -692,12 +693,12 @@ function RemoteTool({ locale, checkSlug }: { locale: Locale; checkSlug: RemoteCh
         {result ? (
           <div className="rounded border border-slate-200 bg-white p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-sm font-black text-slate-950">{result.title}</p>
+              <p className="text-sm font-black text-slate-950">{localizeToolText(locale, result.title)}</p>
               <span className={`rounded border px-2 py-1 text-xs font-black uppercase ${statusClass(result.status)}`}>
                 {statusText(locale, result.status)}
               </span>
             </div>
-            <p className="mt-3 text-sm leading-6 text-slate-700">{result.summary}</p>
+            <p className="mt-3 text-sm leading-6 text-slate-700">{localizeToolText(locale, result.summary)}</p>
             {details ? (
               <pre className="mt-3 max-h-[420px] overflow-auto rounded bg-slate-950 p-3 text-xs leading-5 text-slate-50">{details}</pre>
             ) : null}

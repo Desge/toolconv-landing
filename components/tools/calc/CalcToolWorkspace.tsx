@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import type { Locale } from "@/lib/locale";
+import { localizeToolError } from "@/lib/tool-feedback";
 import {
   CALC_TOOL_DEFINITIONS,
   CalcProcessingError,
@@ -53,10 +54,7 @@ export default function CalcToolWorkspace({ toolSlug, locale }: { toolSlug: Calc
         ? definition.fields.find(({ key }) => key === failure.field)
         : undefined;
       const fallback = isZh ? "计算失败，请检查输入。" : "Calculation failed. Check the inputs.";
-      const message = !isMaterial && failure instanceof Error
-        ? (isZh && failure instanceof CalcProcessingError && failure.message === "Enter a valid number." ? "请输入有效的数值。" : failure.message)
-        : fallback;
-      setError(field ? materialInputMessage(field, locale) : message);
+      setError(field ? materialInputMessage(field, locale) : localizeToolError(locale, failure, fallback));
     }
   }, [definition, isMaterial, isZh, locale, toolSlug, values]);
 
