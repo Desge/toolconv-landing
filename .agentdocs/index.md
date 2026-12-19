@@ -15,7 +15,7 @@
 - `workflow/261218-favicon.md` 记录根站 favicon 资产、中英页面头部图标声明、测试与 Preview 候选验收范围。
 - `workflow/261218-root-optimize-round3.md` 记录第 3 轮累积候选生产发布、双入口线上验收结果与回退目标。
 - `workflow/261219-root-optimize-round4.md` 记录第 4 轮巡检、O14/O17 改动、O16 `[Blocked]` 根因、回归验证与生产发布验收结果。
-- `workflow/261219-root-optimize-round5.md` 记录第 5 轮巡检、O21/O19/O20/O22 改动、回归验证与 Preview 候选验收结果。
+- `workflow/261219-root-optimize-round5.md` 记录第 5 轮巡检、O21/O19/O20/O22 改动、回归验证、Preview 候选验收与生产发布验收结果、回退目标。
 
 ## 已归档任务文档
 

@@ -90,3 +90,56 @@
 - 未执行 `vercel --prod`，未修改生产 alias/域名/部署配置。
 - Vercel Preview 404 的 noindex 由响应头 `x-robots-tag: noindex` 输出（本地 `next start` 同时输出 `<meta name="robots" content="noindex"/>`）。
 - 大小写验证结论：本地 `next start` 在 APFS 大小写不敏感文件系统上的混合大小写路径缓存异常属本地环境现象；Vercel Preview（Linux 大小写敏感）18 条大小写变体全部返回 404 完整全局文档且无 `__next_error__`。
+
+## 生产发布与验收（2026-12-19）
+
+### 发布基线与部署
+
+- 授权：所有者已回复「验收 Preview 后发布生产」，授权将第 5 轮候选发布至生产。
+- 生产项目：`toolconv-landing`（`prj_QD1PJJH7YFsgtHloy5GKI5Z5teag`，团队 `desges-projects` / `team_sVOlUtVuZ8YxP3gE8MpweyYi`）。
+- 发布前确认当前生产为 `dpl_8CVLHbZH6423BjjDsvGq3MLNdDwe`（第 4 轮，READY，target production，源码 `a722196`，aliases `toolconv.com`、`www.toolconv.com`、`toolconv-landing.vercel.app`、`toolconv-landing-desges-projects.vercel.app`），记为回退目标；发布前生产未被他人改动。
+- 新生产部署：`dpl_D7ks6jcvT4yZy9ZnyjHEZmtFdzBp`
+  - 状态：READY，target production，createdAt `2026-12-19T19:42:27.712+08:00`（`1797680547712`）。
+  - URL：`https://toolconv-landing-flat360x1-desges-projects.vercel.app`；生产入口 `https://toolconv.com`。
+  - aliases：`toolconv.com`、`www.toolconv.com`、`toolconv-landing.vercel.app`、`toolconv-landing-desges-projects.vercel.app`；发布后通过 Vercel 只读 API 逐条确认 4 个别名均指向新部署。
+  - 源码元数据：`gitCommitSha` `19191954e38880d72493a58caf5857042f6a794c`（`gitCommitRef` 为工作分支 `Desge/toolconv-root-release5`，提交信息「记录第 5 轮 Preview 候选与验收结果」）；代码提交 `1a62c5f`（O21）、`8282dd3`（O19）、`979ed58`（O20）、`14a9fb5`（O22，代码最新），Preview 对应源码 `83d626f`，`1919195` 仅追加 Preview 验收记录文档（`workflow/261219-root-optimize-round5.md` 与 `OPTIMIZATION_PLAN.md`）。
+- 部署方式：复用第 4 轮工作区已链接的 `.vercel/project.json`（忽略文件，未改 `.gitignore`）到本 worktree；Vercel CLI `69.5.0` 执行 `vercel --prod --yes --archive=tgz`。依赖通过 `cp -al` 硬链接复用同锁文件工作区 `toolconv-root-opt5/node_modules`（`package-lock.json` SHA-256 一致），未执行 `npm ci`、未做全局安装；未改 DNS、域名绑定、环境变量、生产配置、其它项目或 `.env`/密钥，未合并 main。
+
+### 发布前本地复验（2026-12-19，Node.js `v24.23.0`）
+
+- `git fetch origin fix/toolconv-root-optimize-round5 && git reset --hard FETCH_HEAD` 后工作区干净，`HEAD`=`1919195`；`git log --oneline 46a4751..HEAD` 为 7 个提交：`d4eff20`（巡检记录）、`1a62c5f`（O21）、`8282dd3`（O19）、`979ed58`（O20）、`14a9fb5`（O22）、`83d626f`（回归验证与任务文档）、`1919195`（Preview 记录）；`83d626f..1919195` 仅改两份文档。
+- `npm run lint`（`tsc --noEmit`）：通过。
+- 单元测试 `npx tsx --test lib/*.test.ts packages/converters/src/__tests__/*.test.ts`：145 项通过。
+- 集成测试（本地生产构建 `127.0.0.1:3198`，通过 `VERIFY_BASE_URL` 指定）：`scripts/public-content.integration.ts` 18 项、`scripts/html-lang.integration.ts` 7 项、`scripts/catalog-payload.integration.ts` 3 项、`scripts/root-host.integration.ts` 4 项全部通过。
+- `npm run verify:seo`（20 英文 / 5 中文工具页与分类抽样）、`npm run verify:links`（442 条 sitemap 路由、337 条抽样内链）、`npm run verify:internal-links`：通过。
+- `npm run build`：通过，`.next` 约 211 MB。
+- `npm run verify:deployment`：通过（318 条预期内容路由、442 条 sitemap 路由、已知历史重定向）。
+- `git diff --check 46a4751..HEAD`：通过；发布前 `git status --short` 为空。
+
+### Vercel 来源线上验收（`vercel curl --deployment dpl_D7ks6jcvT4yZy9ZnyjHEZmtFdzBp`）
+
+- 代表页面 `/`、`/zh/`、`/about/`、`/contact/`、`/tools/`、`/compare/`、`/learn/`、`/au/`、`/us/`：全部 200；`lang` 与路径一致（`/zh/` 为 `zh`，其余 `en`）；canonical 与 `https://toolconv.com<path>` 一致；4 个基础安全头齐全（`x-content-type-options: nosniff`、`referrer-policy: strict-origin-when-cross-origin`、`x-frame-options: DENY`、`permissions-policy: camera=(), microphone=(), geolocation=()`）；无 `X-Powered-By`。
+- 未知路径 `/does-not-exist/`、`/zh/does-not-exist/`、`/tools/unknown-tool/`：全部 404，完整全局文档（`<nav>`、`<footer>`、对应语言 404 文案），无 `__next_error__`，`lang` 分别为 `en`/`zh`/`en`，响应头含 `x-robots-tag: noindex` 与 4 个安全头。
+- 历史重定向：`/en/about` → 308 `/about/`、`/tools/percentage-calculator` → 308 `/tools/percentage-calculator/`、`/convert/pdf-to-word` → 308 `/convert/pdf-to-word/`、`/en/tools/csv-to-json` → 308 `/convert/csv-to-json/`、`/en/tools/image-compress/` → 308 `/tools/image-compress/`、`/zh` → 308 `/zh/`、`/zh/about` → 308 `/zh/about/`；目标 `/convert/pdf-to-word/`、`/about/`、`/zh/about/` 均 200。`/convert/` 本身返回 404 完整 404 文档，与发布前旧生产 `dpl_8CVLHbZH6423BjjDsvGq3MLNdDwe` 一致（无独立索引路由；历史重定向由 `/convert/<slug>` 等承担，未改路由）。
+- `/sitemap.xml`（`application/xml`，619B 索引）、`/robots.txt`（`text/plain`）、`/llms.txt`（`text/plain`）、`/favicon.ico`（`image/vnd.microsoft.icon`）：均 200，4 个安全头齐全且无 `X-Powered-By`，Cache-Control 与旧部署一致。
+- API（POST，带浏览器 UA，不触发真实外部请求）：
+  - `/api/monitoring/` 20 KB 非法超限 JSON → 413 `{"error":"Monitoring payload is too large."}`；小载荷合法事件 → 200 `{"ok":true}`；自动 UA → 202 `{"ok":true,"ignored":true}`。
+  - `/api/check/robots/` 10 KB 超限载荷 → 413 `{"error":"Request body is too large."}`；空 URL → 400 `{"error":"Enter a complete HTTP or HTTPS URL."}`；非法 JSON → 400 `{"error":"Send a JSON body with a URL."}`；`ftp://` URL → 400 `{"error":"Only HTTP and HTTPS URLs are supported."}`；`/api/check/unknown/` → 404 `{"error":"Unknown website check."}`。上述 400 均在 URL 校验阶段返回，未发起外部请求；未触发限流。
+- O21 中文工具页回归点：`/zh/tools/percentage-calculator/` 200、`lang="zh"`、canonical 正确，HTML 为中文工作区标签（如「百分比计算器」「结果」「重置」）且不含英文错误消息；页面引用的工具工作区 chunk `/_next/static/chunks/3uognviy6s4cy.js` 200（`immutable`，安全头齐全），包含中文文案「原值不能为 0。」与「CSV 中存在未闭合的引号字段。」；`/tools/percentage-calculator/` 200、`lang="en"`；`/zh/tools/csv-to-json/` 按既有路由规则 308 到 `/zh/convert/csv-to-json/`。
+- 静态资源 Cache-Control 与旧部署 `dpl_8CVLHbZH6423BjjDsvGq3MLNdDwe` 逐项一致：`/`、`/robots.txt`、`/sitemap.xml`、`/llms.txt`、`/og-image.png`、`/favicon.ico`、首页 CSS `/_next/static/chunks/1wi-1veqnc9hw.css`、首页 JS `/_next/static/chunks/0paxexg6-m0de.js`（首页/图标 `public, max-age=0, must-revalidate`；`robots`/`sitemap`/`llms` `public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400`；og `public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400`；`_next/static` CSS/JS `public,max-age=31536000,immutable`）。
+
+### Cloudflare 公网入口观察
+
+- 普通 `curl -sI https://toolconv.com/` 与 `curl -sI https://www.toolconv.com/`（默认 curl UA）：两者均返回 HTTP/2 403 Cloudflare 挑战响应（`server: cloudflare`，无应用响应头），未尝试绕过，如实记录。
+- 使用浏览器 UA 的普通 `curl` 观测公网入口（不改 DNS/规则）：
+  - `/`、`/zh/`、`/about/`、`/contact/`、`/tools/`、`/compare/`、`/learn/`、`/au/`、`/us/`、`/zh/tools/percentage-calculator/` 均 200，`lang` 与 canonical 正确，4 个基础安全头齐全且无 `X-Powered-By`；响应 `x-vercel-id` 显示来自新部署或新内容缓存（如 `/` 与 `/zh/`）。
+  - 公网 `/does-not-exist/`、`/zh/does-not-exist/`、`/tools/unknown-tool/` 均 404，完整全局文档、无 `__next_error__`、`lang` 正确；但公网响应不含 `x-robots-tag`（同一路径的 Vercel 来源响应含 `x-robots-tag: noindex`，公网 HTML 亦无 robots meta）；属 Cloudflare 边缘转发差异，未改 Cloudflare 配置。
+  - 公网历史重定向与 Vercel 来源一致（308 到对应规范路径）；`/convert/` 404；`www.toolconv.com` 的 `/`、`/zh/`、`/tools/percentage-calculator/`、`/en/about?from=guide` 均 308 到 `https://toolconv.com` 对应路径（查询串保留），`www` `/sitemap.xml` 200。
+  - 公网 `/sitemap.xml`、`/robots.txt`、`/llms.txt`、`/favicon.ico` 均 200，Cache-Control 与旧部署一致；但响应仍为发布前 Cloudflare 缓存（`cf-cache-status: HIT/REVALIDATED`，`x-vercel-id` 指向旧部署），缺少 4 个基础安全头（与第 4 轮记录相同的边缘缓存已知差异）。需等待 TTL 过期或由 Cloudflare 侧清理缓存；本次未执行缓存清理、未修改 Cloudflare 配置。
+  - 公网 `/zh/tools/percentage-calculator/` 200 且页面引用新构建 chunk `3uognviy6s4cy.js`，确认新部署已通过 Cloudflare 对外服务。
+
+### 回退目标与步骤
+
+- 回退目标：`dpl_8CVLHbZH6423BjjDsvGq3MLNdDwe`（第 4 轮生产部署，READY，源码 `a722196`）。
+- 本次验收未触发回退。
+- 如需回退：在已链接 `toolconv-landing` 的项目目录（本 worktree 已含忽略的 `.vercel/project.json`）执行 `npx vercel rollback dpl_8CVLHbZH6423BjjDsvGq3MLNdDwe --yes`（等价 `npx vercel promote dpl_8CVLHbZH6423BjjDsvGq3MLNdDwe --yes`），仅通过 Vercel rollback/alias 机制切换生产 alias；回退后通过只读 API 或 `vercel inspect` 确认 `toolconv.com`、`www.toolconv.com` 重新指向该部署。不改 DNS、域名绑定与生产配置。
