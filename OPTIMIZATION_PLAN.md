@@ -1,4 +1,4 @@
-# toolconv.com 根站优化清单（Round 1–Round 4）
+# toolconv.com 根站优化清单（Round 1–Round 5）
 
 审计基线：`f90726b`（Round 1 分支 `fix/toolconv-root-optimize-round1`）→ `72e3b6a`（Round 2 基线，分支 `fix/toolconv-root-optimize-round2`，2026-12-18 本地生产预览 `127.0.0.1:3197`）。
 执行规则：按 P0 → P1 → P2 顺序，每轮最多执行 5 项；其余项保留在清单中等待后续轮次。
@@ -27,6 +27,17 @@
 - O14、O16、O17 逐项复测：均仍然存在。O16 复现日志与根因定位见该条；O17 基线响应含 `X-Powered-By: Next.js` 且缺少基础安全头。
 - 新发现：O18（部分存量源码模块超过 1000 行维护上限）、O19（API 请求体完整读取后才做大小校验）、O20（远程检查限流 IP 提取直接信任 `x-forwarded-for` 首段，待确认托管平台头覆盖行为）。
 - 本轮执行：O14、O17（逐项提交并验证）；O16 评估后标 `[Blocked]`；O18–O20 保留待后续。
+
+## Round 5 复测与增量巡检结果（2026-12-19，基线 `46a4751`，分支 `fix/toolconv-root-optimize-round5`）
+
+- 仓库校验基线：`npm run lint`、`tsc --noEmit --noUnusedLocals --noUnusedParameters` 通过；单元测试 136 项通过；`scripts/public-content.integration.ts` 18 项、`scripts/html-lang.integration.ts` 6 项、`scripts/catalog-payload.integration.ts` 3 项、`scripts/root-host.integration.ts` 4 项全部通过；`verify:seo`（20 英文 / 5 中文工具页与分类抽样）、`verify:links`（442 条 sitemap 路由、337 条抽样内链）、`verify:internal-links`、`verify:deployment` 通过；`smoke-test.js`（Chrome）20 项通过 / 0 失败。
+- 构建与运行：基线通过 `cp -al` 复用同锁文件工作区 `toolconv-root-opt4/node_modules`（未执行 `npm ci`）；`npm run build` 通过，无 workspace root 警告与构建告警（`.next` 约 210 MB）；本地预览 `127.0.0.1:3198`（3197 被其它工作区占用）并通过 `VERIFY_BASE_URL` 指定。
+- 浏览器巡检：Chrome 桌面 1280px 与移动 390px 各 43 条代表路由（含中英工具、目录、对比、术语、AU/US、About/Contact 与中英 404）无 console 报错/警告、无预期外网络失败、无横向溢出、`<h1>` 均为 1、图片均有 alt、链接/按钮均有可访问名称、表单控件 0 个未命名、404 均为完整服务端外壳；768/1024px 与 320/360/390px 窄屏无溢出，菜单展开位于视口内。
+- 全量扫描：442 条 sitemap 路由全部 200，`lang`、canonical、`<title>`、description、`<h1>`=1、JSON-LD 可解析，无 localhost 泄漏（仅 `qr-code-scanner` 文案合法提及 `localhost`）；296 条中英工具页均含 SSR `#tool-workspace`。
+- 遗留项复测：O14、O17 已完成项保持有效（页脚三入口可见、4 个安全头存在且无 `X-Powered-By`、`/en/about` 单跳 308、404 缓存策略不变）；O16、O18、O19、O20 均仍然存在。O16 请求 `/tools/unknown-tool/`、`/does-not-exist/` 各使 `NoFallbackError` 计数 +1、正常页 +0；O18 五个存量模块仍超过 1000 行（2379/1247/1075/1165/1661）；O19 两个 API 仍在完整读取请求体后才判断大小；O20 轮换 `x-forwarded-for` 可绕过单 IP 限流（Vercel 文档说明平台会覆盖 X-Forwarded-For 且提供 `x-vercel-forwarded-for`/`x-real-ip`）。
+- 新发现：O21（中文工具工作区的处理错误、数据类工具结果摘要与提示仍显示英文）、O22（多数工具工作区的错误提示缺少 `role="alert"` 实时播报语义）。
+- 本轮执行：按优先级执行 O21（P1）、O19、O20、O22（P2）；O18 保留待后续。
+- 说明：本地 `next start` 在大小写不敏感文件系统上请求大小写变体会写入同一预热缓存路径，复验大写路径需在 Vercel Preview（大小写敏感环境）进行；最终回归前重新构建。
 
 ## 审计基线结果
 
@@ -161,6 +172,7 @@
 - 优化方案与验收标准：定位触发条件，评估用显式 catch-all 404 路由或调整 `dynamicParams`/`globalNotFound` 配置消除内部异常日志，同时保持未知路径返回服务端渲染的 404 文档、既有 308 与 442 条路由不变。验收：复现请求后服务端日志无 `NoFallbackError` 堆栈，`public-content.integration.ts` 未知路径断言继续通过。
 - Round 4 复测与根因（2026-12-19）：仍存在。日志计数实测：请求 `/tools/unknown-tool/` +1、`/does-not-exist/` +1、正常页面 `/tools/percentage-calculator/` +0（详见任务文档）。用户侧仍为正确的 404 完整全局文档。根因位于 Next.js 16.2.9 内部：`dynamicParams = false` 的预渲染动态路由（`/tools/[slug]` 等，以及根级中文 `[locale]` 分段）遇到未登记参数时，app-page 路由模板抛出 `NoFallbackError`；`node_modules/next/dist/server/response-cache/index.js:175` 在 `get()` 中把同一个会 reject 的 `handleGet` promise 传给 `waitUntil(promise)`，而 `next-server.js` 的内部 `AwaiterMulti` 以 `onError: console.error` 监听该 promise 的拒绝，于是虽然调用方已捕获并交给全局 404，服务端仍打印一条 `Error: Internal: NoFallbackError` 堆栈。本地 `next start` 使用内部 waitUntil 因而必现；Vercel 函数 minimal 模式是否沿用平台 waitUntil 需在真实 Preview/生产日志核对。
 - 仍待方案：应用层可选的规避都需要较大风险改动：移除 `dynamicParams = false` 会回退 O1（未知动态路径变为 `__next_error__` 壳）；在 `proxy.ts`/rewrites 中复制完整公开路由清单拦截未知路径会与数据源重复且难保证 404 状态与语义；直接改 Next 运行时属于依赖补丁。建议跟踪 Next.js 升级/上游修复，或在日志告警侧过滤该条；在未验证平台运行时日志前不在本轮引入路由或依赖改动。
+- Round 5 复测（2026-12-19）：仍存在。基线日志中 `NoFallbackError` 计数：请求 `/tools/unknown-tool/` +1、`/does-not-exist/` +1、`/tools/percentage-calculator/` +0；用户侧响应仍为正确的 404 完整全局文档。维持 `[Blocked]`。
 - 状态：[Blocked] 待后续（2026-12-19：根因已定位到 Next.js response-cache/waitUntil 内部日志；需要上游修复、Next 版本升级或另写路由拦截方案后再验收）
 
 ### O17（P2，Round 4 执行）基础安全响应头缺失与 `X-Powered-By` 暴露
@@ -176,19 +188,34 @@
 
 - 现状与根因：`components/tools/pdf/PdfToolWorkspace.tsx` 2379 行、`components/tools/image/ImageToolWorkspace.tsx` 1247 行、`components/tools/qr/QrToolWorkspace.tsx` 1075 行、`lib/pdf-processing.ts` 1165 行、`data/tools-registry.ts` 1661 行。项目约定新增代码文件不超过 1000 行，这些文件均为存量功能模块且职责集中，未发现功能缺陷，但单文件阅读与增量修改成本高。
 - 优化方案与验收标准：按独立流程拆分子组件与工具函数（如 PDF 的合并/拆分/压缩/OCR 子面板、图片工具的画布/格式转换阶段），保持导出接口与现有行为不变；拆分后每个新文件控制在 1000 行以内，相关单元测试与 `catalog-payload.integration.ts` 通过。拆分需大范围回归，本轮不执行。
+- 复测（2026-12-19）：仍存在。行数：`PdfToolWorkspace.tsx` 2379、`ImageToolWorkspace.tsx` 1247、`QrToolWorkspace.tsx` 1075、`lib/pdf-processing.ts` 1165、`data/tools-registry.ts` 1661；未发现其他超过 1000 行的源码文件。
 - 状态：[ ] 待后续
 
 ### O19（P2，待后续）API 请求体在完整读取后才做大小校验
 
 - 现状与根因：`app/api/monitoring/route.ts:105-107` 与 `app/api/check/[slug]/route.ts:15-16` 都先 `await request.text()` 把请求体完整读入内存，再用 `Buffer.byteLength` 比较 `MAX_BODY_BYTES`（16 KB / 8 KB）。超大请求在读取阶段无法提前拒绝；本地 Node 部署下可被用于放大内存占用，Vercel 平台虽会限制函数请求体，但应用层缺少一致的提前拒绝。
 - 优化方案与验收标准：在读取前检查 `Content-Length`（明显超限直接返回 413），并用流式/增量读取在累计字节数超过上限时中止；补充超出上限集成断言（返回 413 且不解析 JSON）。验收：正常小载荷行为不变，超大载荷在读取上限处及时返回 413。
+- 复测（2026-12-19）：仍存在。`app/api/monitoring/route.ts:105-107` 与 `app/api/check/[slug]/route.ts:15-16` 仍先 `await request.text()` 后比较 `Buffer.byteLength`；实测超限请求最终返回 413，但请求体已完整读入。
 - 状态：[ ] 待后续
 
 ### O20（P2，待后续）远程检查限流 IP 提取直接信任 `x-forwarded-for` 首段
 
 - 现状与根因：`lib/web-remote-checks.ts:67-72` 的 `getClientIp()` 优先取 `x-forwarded-for` 的首段作为限流键，只有缺失时才回退 `x-real-ip`；若部署平台保留客户端传入的 `x-forwarded-for`，攻击者可轮换伪造值绕过每分钟 30 次的单 IP 限流并扩充内存桶。需先确认 Vercel 边缘对 `x-forwarded-for` 的覆盖/追加行为再决定修复方式。
 - 优化方案与验收标准：核对 Vercel 请求头文档与线上行为后，优先使用平台可信的客户端 IP 头（如 `x-real-ip` 或受信代理链末段），并给 `singleCheckBuckets` 增加容量上限/过期清理；补充伪造头不改变限流结果的单元或集成测试。验收：同一真实客户端伪造 `x-forwarded-for` 仍受同一限流桶约束，正常请求不受影响。
+- 复测（2026-12-19）：仍存在。`lib/web-remote-checks.ts:67-72` 仍优先取 `x-forwarded-for` 首段；实测同一 `x-forwarded-for` 第 31 次请求返回 429，轮换 `x-forwarded-for` 后各值独立计数可绕过限流；`singleCheckBuckets` 无容量上限。Vercel 文档（Request headers）说明平台会覆盖 `X-Forwarded-For` 且不转发外部 IP，并提供 `x-vercel-forwarded-for` 与 `x-real-ip`（与 XFF 相同，但前者在 Vercel 前置代理场景下不被覆盖）。
 - 状态：[ ] 待后续
+
+### O21（P1，Round 5 执行）中文工具工作区仍显示英文处理错误、结果摘要与提示
+
+- 现状与根因：中文页面在输入异常或处理失败时直接把 `lib/` 抛出的英文消息显示给用户。实测（`/zh/tools/...`）：`/zh/tools/percentage-change-calculator/` 原值填 0 显示 "Old value cannot be zero."；`/zh/tools/date-difference-calculator/` 结束日期早于开始日期显示 "End date must be after start date."；`/zh/tools/json-formatter-validator/` 空输入显示 "Add data before processing."；`/zh/tools/csv-to-json/` 未闭合引号显示 "CSV contains an unclosed quoted field."；`/zh/tools/jwt-decoder/` 输入 `abc` 显示 "A JWT must contain three segments."。代码根因：`components/tools/calc/CalcToolWorkspace.tsx:65-70` 仅翻译 "Enter a valid number."；`DataToolWorkspace.tsx:98`、`ExcelDataToolWorkspace.tsx:72`、`PdfToolWorkspace.tsx:361` 等 20+ catch、`QrToolWorkspace.tsx:300/741/970`、`WebToolWorkspace.tsx:180` 等 9 处、`MediaToolWorkspace.tsx:110/120/383` 均直接展示 `reason.message`；`SvgEditorWorkspace.tsx:208-210` 输出英文 "Empty SVG"/"Invalid SVG markup"；`DataToolWorkspace.tsx:163/195` 与 `ExcelDataToolWorkspace.tsx:130` 直接展示英文 `stats`/`warnings`（如 "rows"/"columns"、"Arrays are emitted as repeated XML elements."）。
+- 优化方案与验收标准：新增集中式 `en → zh` 反馈本地化模块（精确消息表 + 动态模式：序号、页码范围、语言代码、限流秒数等），提供 `localizeToolError(locale, reason, fallback)` 与数据/Excel 摘要、警告转换；各工作区错误 catch 与展示统一走该模块，未命中翻译的异常回退到既有中文兜底文案，英文页面行为不变；补单元测试与 `smoke-test.js` 中文错误断言。验收：上述中文页面错误与摘要/警告均为中文，英文页面消息保持原样，未知错误回退中文兜底，全部单元/集成/冒烟测试通过。
+- 状态：[ ] 待执行
+
+### O22（P2，Round 5 执行）多数工具工作区错误提示缺少 `role="alert"` 实时播报语义
+
+- 现状与根因：`grep role="alert"` 全仓仅 `CalcToolWorkspace.tsx:146` 与 `ToolErrorBoundary.tsx:41` 两处；`DataToolWorkspace.tsx:162`、`ExcelDataToolWorkspace.tsx:117`、`PdfToolWorkspace.tsx:384` 等 20+ 处、`QrToolWorkspace.tsx:357` 等、`WebToolWorkspace.tsx:128`（`ErrorMessage`）、`MediaToolWorkspace.tsx:572-573`、`ImageToolWorkspace.tsx:598/1034` 等错误提示均为普通 `<p>`，提交失败后屏幕阅读器不会主动播报。
+- 优化方案与验收标准：为工作区用户可见的处理/校验错误容器统一补充 `role="alert"`，保持现有样式、布局与文案不变；在 `smoke-test.js` 或浏览器回归中触发代表工具错误并断言 `role="alert"` 可定位。验收：代表工具页（计算器、JSON 格式化、CSV、Excel、PDF、QR、Web、媒体）触发错误后错误提示均可由 `role="alert"` 定位，英文/中文页面一致，全部测试通过。
+- 状态：[ ] 待执行
 
 ## 本轮执行顺序与边界
 
@@ -196,6 +223,7 @@ Round 1：O1 → O2 → O3 → O4 → O5，每项独立提交，提交后分别�
 Round 2：O6 → O7 → O8 → O15 → O9，每项独立提交并按影响范围运行集成测试与浏览器回归。
 Round 3：O10 → O11 → O12 → O13，每项独立提交并按影响范围运行集成测试与浏览器回归。
 Round 4：O14 → O17（逐项独立提交与验证）；O16 评估后标 `[Blocked]`，O18–O20 保留待后续。
+Round 5：O21 → O19 → O20 → O22（逐项独立提交与验证）；O18 保留待后续。
 每项完成后更新本清单状态为 `[x]`；如两次修复仍失败则回滚该项并标记 `[Blocked]`。
 不发布生产，不修改 `.env`、生产配置、域名与部署脚本。
 
