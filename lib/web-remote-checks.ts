@@ -10,6 +10,8 @@ const REQUEST_TIMEOUT_MS = 6_000;
 const MAX_REDIRECTS = 10;
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const SINGLE_CHECK_LIMIT = 30;
+// 限流桶数量上限，防止大量伪造/轮换 IP 头导致 Map 无界增长。
+export const RATE_LIMIT_MAX_BUCKETS = 10_000;
 const MAX_DOMAIN_CONCURRENT = 3;
 const CACHE_TTL_MS_MIN = 60_000;
 const CACHE_TTL_MS_MAX = 300_000;
@@ -50,9 +52,13 @@ const singleCheckBuckets = new Map<string, RateBucket>();
 const domainConcurrency = new Map<string, number>();
 const resultCache = new Map<string, { result: CheckResult; expiresAt: number }>();
 
+function pruneExpiredBuckets(now: number): void {
+  for (const [key, bucket] of singleCheckBuckets) if (now > bucket.resetAt) singleCheckBuckets.delete(key);
+}
+
 const cleanupTimer = setInterval(() => {
   const now = Date.now();
-  for (const [key, bucket] of singleCheckBuckets) if (now > bucket.resetAt) singleCheckBuckets.delete(key);
+  pruneExpiredBuckets(now);
   for (const [key, val] of resultCache) if (now > val.expiresAt) resultCache.delete(key);
 }, 300_000);
 cleanupTimer.unref?.();
@@ -64,16 +70,32 @@ export class PublicCheckError extends Error {
   }
 }
 
-function getClientIp(request: Request): string {
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0].trim();
-  return request.headers.get("x-real-ip")?.trim() || "unknown";
+function firstHeaderValue(value: string | null): string {
+  if (!value) return "";
+  return value.split(",")[0].trim().slice(0, 64);
+}
+
+// Vercel 会覆盖 X-Forwarded-For 且提供 x-vercel-forwarded-for / x-real-ip（见 Vercel Request headers 文档），
+// 优先使用平台可靠头，缺失时再回退 X-Forwarded-For 首段（本地或自建部署）。
+export function getClientIp(request: Pick<Request, "headers">): string {
+  return firstHeaderValue(request.headers.get("x-vercel-forwarded-for"))
+    || firstHeaderValue(request.headers.get("x-real-ip"))
+    || firstHeaderValue(request.headers.get("x-forwarded-for"))
+    || "unknown";
 }
 
 function checkRateLimit(ip: string): void {
   const now = Date.now();
   let bucket = singleCheckBuckets.get(ip);
   if (!bucket || now > bucket.resetAt) {
+    if (!bucket && singleCheckBuckets.size >= RATE_LIMIT_MAX_BUCKETS) {
+      pruneExpiredBuckets(now);
+      while (singleCheckBuckets.size >= RATE_LIMIT_MAX_BUCKETS) {
+        const oldest = singleCheckBuckets.keys().next().value;
+        if (oldest === undefined) break;
+        singleCheckBuckets.delete(oldest);
+      }
+    }
     bucket = { count: 0, resetAt: now + RATE_LIMIT_WINDOW_MS };
     singleCheckBuckets.set(ip, bucket);
   }

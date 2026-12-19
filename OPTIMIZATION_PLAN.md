@@ -198,12 +198,12 @@
 - 复测（2026-12-19）：仍存在。`app/api/monitoring/route.ts:105-107` 与 `app/api/check/[slug]/route.ts:15-16` 仍先 `await request.text()` 后比较 `Buffer.byteLength`；实测超限请求最终返回 413，但请求体已完整读入。
 - 状态：[x] 已完成（2026-12-19：新增 `lib/request-body.ts`，先校验 `Content-Length`（超限直接取消请求流并拒绝），再按流式增量读取、累计字节超限即取消并抛 `RequestBodyTooLargeError`；`app/api/monitoring/route.ts` 与 `app/api/check/[slug]/route.ts` 统一改用该 helper，原有 413 文案与状态码保持不变；新增 `lib/request-body.test.ts` 3 项单元测试与 `html-lang.integration.ts` API 限流集成断言（7 项通过），小载荷 200/400 行为不变）
 
-### O20（P2，待后续）远程检查限流 IP 提取直接信任 `x-forwarded-for` 首段
+### O20（P2，Round 5 执行）远程检查限流 IP 提取直接信任 `x-forwarded-for` 首段
 
 - 现状与根因：`lib/web-remote-checks.ts:67-72` 的 `getClientIp()` 优先取 `x-forwarded-for` 的首段作为限流键，只有缺失时才回退 `x-real-ip`；若部署平台保留客户端传入的 `x-forwarded-for`，攻击者可轮换伪造值绕过每分钟 30 次的单 IP 限流并扩充内存桶。需先确认 Vercel 边缘对 `x-forwarded-for` 的覆盖/追加行为再决定修复方式。
 - 优化方案与验收标准：核对 Vercel 请求头文档与线上行为后，优先使用平台可信的客户端 IP 头（如 `x-real-ip` 或受信代理链末段），并给 `singleCheckBuckets` 增加容量上限/过期清理；补充伪造头不改变限流结果的单元或集成测试。验收：同一真实客户端伪造 `x-forwarded-for` 仍受同一限流桶约束，正常请求不受影响。
 - 复测（2026-12-19）：仍存在。`lib/web-remote-checks.ts:67-72` 仍优先取 `x-forwarded-for` 首段；实测同一 `x-forwarded-for` 第 31 次请求返回 429，轮换 `x-forwarded-for` 后各值独立计数可绕过限流；`singleCheckBuckets` 无容量上限。Vercel 文档（Request headers）说明平台会覆盖 `X-Forwarded-For` 且不转发外部 IP，并提供 `x-vercel-forwarded-for` 与 `x-real-ip`（与 XFF 相同，但前者在 Vercel 前置代理场景下不被覆盖）。
-- 状态：[ ] 待后续
+- 状态：[x] 已完成（2026-12-19：`getClientIp` 改为优先 `x-vercel-forwarded-for`，其次 `x-real-ip`，最后才回退 `x-forwarded-for` 首段，并限制限流键长度 64；`singleCheckBuckets` 引入 `RATE_LIMIT_MAX_BUCKETS = 10_000` 容量上限，新增桶时先清理过期项，仍满则淘汰最早插入的桶；补 3 项单元测试验证伪造 `x-forwarded-for` 轮换不改变受信 IP 限流桶、429 重试元数据与容量淘汰；全部单元测试通过）
 
 ### O21（P1，Round 5 执行）中文工具工作区仍显示英文处理错误、结果摘要与提示
 
