@@ -1,4 +1,4 @@
-# toolconv.com 根站优化清单（Round 1–Round 3）
+# toolconv.com 根站优化清单（Round 1–Round 4）
 
 审计基线：`f90726b`（Round 1 分支 `fix/toolconv-root-optimize-round1`）→ `72e3b6a`（Round 2 基线，分支 `fix/toolconv-root-optimize-round2`，2026-12-18 本地生产预览 `127.0.0.1:3197`）。
 执行规则：按 P0 → P1 → P2 顺序，每轮最多执行 5 项；其余项保留在清单中等待后续轮次。
@@ -17,6 +17,16 @@
 - O10–O13 逐项复测：均仍然存在。O10：`npm run build` 与 `npm run start` 仍输出 `Next.js inferred your workspace root` 警告；O11：`/zh/does-not-exist/`、`/zh/tools/unknown-tool/`、`/zh/deep/unknown/path/` 服务端仍为 `<html lang="en">`，无导航/页脚/搜索入口；O12：`tsc --noEmit --noUnusedLocals --noUnusedParameters` 仍报 12 处未使用项，`components/au/ProductGuide.tsx`、`MiniCalculator.tsx`、`components/calculator/EOFYSavingsCalculator.tsx`、`WFHDeductionCalculator.tsx` 无页面引用，`messages/*.json` 与 `public/messages/*.json` 重复且 6 个语言文件不在 `LOCALES`；O13：`/tools/`、`/zh/tools/`、`/au/`、`/zh/au/`、`/us/`、`/zh/us/`、`/about/`、`/zh/about/`、`/contact/`、`/zh/contact/` 共 10 条路由 `application/ld+json` 数量均为 0。
 - 本轮执行：O10、O11、O12、O13（按顺序逐项提交与验证）。
 - 增量巡检：未发现新增 P0/P1 问题；O14、O16、O17 仍存在并保留待后续（O16 的未知动态子路径 `NoFallbackError` 服务端日志在本次 404 巡检中仍可见）。
+
+## Round 4 复测与增量巡检结果（2026-12-19，基线 `7b2a4e6`，分支 `fix/toolconv-root-optimize-round4`）
+
+- 仓库校验基线：`npm run lint` 与 `tsc --noEmit --noUnusedLocals --noUnusedParameters` 通过；单元测试 136 项通过；`scripts/public-content.integration.ts` 17 项、`scripts/html-lang.integration.ts` 5 项、`scripts/catalog-payload.integration.ts` 3 项、`scripts/root-host.integration.ts` 4 项全部通过；`verify:seo`（20 英文 / 5 中文工具页与分类抽样）、`verify:links`（442 条 sitemap 路由、334 条抽样内链）、`verify:internal-links`、`verify:deployment` 通过；`smoke-test.js`（Chrome）20 项通过 / 0 失败。
+- 构建与运行：`npm run build` 通过，无 workspace root 警告、无构建告警；本地预览端口 3197 被其它工作区进程占用，使用 `127.0.0.1:3198` 并通过 `VERIFY_BASE_URL` 指定。
+- 浏览器巡检：Chrome 桌面 1280px 与移动 390px 各 46 条代表路由（含工具、目录、对比、术语、AU/US、About/Contact、中英未知 404），除 404 文档本身的预期资源 404 控制台消息外无 console 报错/警告、无网络失败、无横向溢出、`<h1>` 均为 1、图片均有 alt、链接/按钮均有可访问名称、表单控件 0 个未命名；320/360/390px 额外窄屏与菜单展开检查无溢出、菜单未越界。
+- 全量 sitemap 扫描：442 条路由全部 200，`lang`、canonical、`<title>`、description、`<h1>`=1、JSON-LD 可解析、无 localhost 泄漏均正常。
+- O14、O16、O17 逐项复测：均仍然存在。O16 复现日志与根因定位见该条；O17 基线响应含 `X-Powered-By: Next.js` 且缺少基础安全头。
+- 新发现：O18（部分存量源码模块超过 1000 行维护上限）、O19（API 请求体完整读取后才做大小校验）、O20（远程检查限流 IP 提取直接信任 `x-forwarded-for` 首段，待确认托管平台头覆盖行为）。
+- 本轮执行：O14、O17（逐项提交并验证）；O16 评估后标 `[Blocked]`；O18–O20 保留待后续。
 
 ## 审计基线结果
 
@@ -128,12 +138,14 @@
 - 复测（2026-12-18）：存在。实测 `/tools/`、`/zh/tools/`、`/au/`、`/zh/au/`、`/us/`、`/zh/us/`、`/about/`、`/zh/about/`、`/contact/`、`/zh/contact/` 共 10 条路由 `application/ld+json` 数量均为 0。
 - 状态：[x] 已完成（2026-12-18：`/tools/`（含 `/zh/tools/`）输出 `CollectionPage + ItemList（148 项，与页面卡片一致）+ BreadcrumbList`；`/au/`、`/us/`（含中文）输出 `CollectionPage + ItemList（各 10 个子页）+ BreadcrumbList`；`/about/`、`/contact/`（含中文）输出 `AboutPage`/`ContactPage`、`Organization` 与 `BreadcrumbList`，全部使用同语言绝对地址；`Organization` 支持 locale 参数并同步中文首页。新增 public-content 集成断言（17 项通过），10 条路由 JSON-LD 解析正常）
 
-### O14（P2，待后续）全站主导航未暴露对比 / 术语 / 美国金融入口
+### O14（P2，Round 4 执行）全站主导航未暴露对比 / 术语 / 美国金融入口
 
 - 现状与根因：`components/layout/Navbar.tsx:20-105` 只有“工具（分类）/ 澳洲税务 / 语言切换”入口，`Footer.tsx` 只有分类与关于类链接；`/compare/`、`/learn/`、`/us/` 只能从首页正文或相关页进入。首页虽然已有入口，但全站任意深层页面缺少直达路径。
 - 优化方案与验收标准：在 Navbar 或 Footer 中补充 Compare、Learn、US 入口（中英对照、`AppLink`）；验收：普通页面可直接导航到三处索引，现有移动端导航宽度不溢出，所有内链检查通过。需注意不要破坏现有测试对首页入口顺序的断言。
 - 复测（2026-12-18）：存在。`components/layout/Navbar.tsx` 仅含工具分类菜单、AU Tax 与语言切换；`Footer.tsx` 仅含分类与关于类链接；全站无直达 `/compare/`、`/learn/`、`/us/` 的全局入口。
-- 状态：[ ] 待后续
+- 复测（2026-12-19）：仍存在，本轮在页脚修复：`components/layout/Footer.tsx` 新增「探索 / Explore」列，使用 `AppLink` 与 `localizedPath` 输出同语言 `Compare/对比`、`Learn/学习`、`US Finance/美国金融` 三个入口；栅格调整为 `grid-cols-2 md:grid-cols-3 lg:grid-cols-5`。
+- 测试与验收：`scripts/public-content.integration.ts` 中将首页正文入口断言限定在 `<main>` 内（保留首页原有入口顺序与唯一性断言），新增「全站页脚在深度页面提供对比、术语百科与美国金融专区的同语言入口」测试；18 项集成测试通过；浏览器验证 `/zh/tools/image-compress/` 等深层页面在 320/390/1280px 下三个入口可见、无横向溢出且点击直达 `/zh/compare/`；`verify:internal-links` 通过（抽样内链 334 → 337）。
+- 状态：[x] 已完成（2026-12-19，提交 `96373c8`）
 
 ### O15（P1，本轮执行）AU 计算器表单控件缺少可访问名称与 label 关联
 
@@ -142,18 +154,40 @@
 - 优化方案与验收标准：为 AU 两个计算器每个控件分配唯一 `id` 并由 label `htmlFor` 关联（或补充 `aria-label`），保留现有文案与交互；在 `scripts/public-content.integration.ts` 增加 AU 两张计算器页 HTML 断言（控件均有 `id` 且存在对应 `for` 或 `aria-label`）。验收：桌面与移动端浏览器扫描 0 个未命名控件，交互与现有测试通过。
 - 状态：[x] 已完成（2026-12-18：`EOFYSavingsContent` 与 `WFHDeductionContent` 共 12 个 select/input/range 补齐 id 与 label `htmlFor`；新增 public-content 断言，16 项集成测试通过；桌面与移动端浏览器扫描未命名控件 0 个）
 
-### O16（P2，待后续）未登记动态子路径请求时服务端日志输出 `NoFallbackError` 堆栈
+### O16（P2，Round 4 评估）未登记动态子路径请求时服务端日志输出 `NoFallbackError` 堆栈
 
 - 现状与根因：本地生产预览（`next start`）中每次请求未登记的英文动态子路径（如 `/tools/unknown-tool/`）都会在服务端 stderr 打印 `Error: Internal: NoFallbackError` 堆栈（每次请求新增一条）。用户侧响应正确（HTTP 404 + 完整全局 404 文档 + `lang="en"`）。疑似与 `dynamicParams = false` 命中 `generateStaticParams` 之外的路径时 Next 内部走 fallback 拒绝流程有关，可能污染日志与告警。
 - 复现：统计服务日志中 `NoFallbackError` 行数 → `curl -s -o /dev/null http://127.0.0.1:3197/tools/unknown-tool/` → 行数 +1；请求正常页面不增加。
 - 优化方案与验收标准：定位触发条件，评估用显式 catch-all 404 路由或调整 `dynamicParams`/`globalNotFound` 配置消除内部异常日志，同时保持未知路径返回服务端渲染的 404 文档、既有 308 与 442 条路由不变。验收：复现请求后服务端日志无 `NoFallbackError` 堆栈，`public-content.integration.ts` 未知路径断言继续通过。
-- 状态：[ ] 待后续
+- Round 4 复测与根因（2026-12-19）：仍存在。日志计数实测：请求 `/tools/unknown-tool/` +1、`/does-not-exist/` +1、正常页面 `/tools/percentage-calculator/` +0（详见任务文档）。用户侧仍为正确的 404 完整全局文档。根因位于 Next.js 16.2.9 内部：`dynamicParams = false` 的预渲染动态路由（`/tools/[slug]` 等，以及根级中文 `[locale]` 分段）遇到未登记参数时，app-page 路由模板抛出 `NoFallbackError`；`node_modules/next/dist/server/response-cache/index.js:175` 在 `get()` 中把同一个会 reject 的 `handleGet` promise 传给 `waitUntil(promise)`，而 `next-server.js` 的内部 `AwaiterMulti` 以 `onError: console.error` 监听该 promise 的拒绝，于是虽然调用方已捕获并交给全局 404，服务端仍打印一条 `Error: Internal: NoFallbackError` 堆栈。本地 `next start` 使用内部 waitUntil 因而必现；Vercel 函数 minimal 模式是否沿用平台 waitUntil 需在真实 Preview/生产日志核对。
+- 仍待方案：应用层可选的规避都需要较大风险改动：移除 `dynamicParams = false` 会回退 O1（未知动态路径变为 `__next_error__` 壳）；在 `proxy.ts`/rewrites 中复制完整公开路由清单拦截未知路径会与数据源重复且难保证 404 状态与语义；直接改 Next 运行时属于依赖补丁。建议跟踪 Next.js 升级/上游修复，或在日志告警侧过滤该条；在未验证平台运行时日志前不在本轮引入路由或依赖改动。
+- 状态：[Blocked] 待后续（2026-12-19：根因已定位到 Next.js response-cache/waitUntil 内部日志；需要上游修复、Next 版本升级或另写路由拦截方案后再验收）
 
-### O17（P2，待后续）基础安全响应头缺失与 `X-Powered-By` 暴露
+### O17（P2，Round 4 执行）基础安全响应头缺失与 `X-Powered-By` 暴露
 
 - 现状与根因：`curl -sI http://127.0.0.1:3197/` 的响应只有 Next.js 默认头，缺少 `X-Content-Type-Options: nosniff`、`Referrer-Policy`、`Permissions-Policy`、`X-Frame-Options`（或 frame-ancestors）等基础安全头，并暴露 `X-Powered-By: Next.js`。`next.config.ts:13-16` 的 `headers()` 只返回 `staticAssetHeaders()`，未覆盖全站 HTML；也未设置 `poweredByHeader: false`。
 - 复现：`curl -sI http://127.0.0.1:3197/ | grep -i 'x-powered-by\|x-content-type\|referrer-policy\|permissions-policy\|x-frame-options'` 可看到 `X-Powered-By: Next.js` 存在而其余安全头缺失。
 - 优化方案与验收标准：在 `next.config.ts` 设置 `poweredByHeader: false`，并在 `headers()` 追加全站基础安全头（不引入可能阻断现有内联脚本/样式的严格 CSP，或先以 `Content-Security-Policy-Report-Only` 观察）；保持 `/api/*`、308、404 与静态资源 Cache-Control 不受影响。验收：代表路由 HTTP 响应包含上述基础头、不再返回 `X-Powered-By`，全部集成测试、构建与浏览器回归通过。
+- 复测（2026-12-19）：仍存在。`curl -sI` 显示 HTML、404、API 含 `X-Powered-By: Next.js` 且缺少基础安全头；`/robots.txt`、`/sitemap.xml`、`/og-image.png` 的 Cache-Control 由 `staticAssetHeaders()` 输出。
+- 本轮实现与验收（2026-12-19）：新增 `lib/security-headers.ts`，通过 `next.config.ts` 的 `headers()` 与 `staticAssetHeaders()` 并列输出全站 `X-Content-Type-Options: nosniff`、`Referrer-Policy: strict-origin-when-cross-origin`、`X-Frame-Options: DENY`、`Permissions-Policy: camera=(), microphone=(), geolocation=()`；设置 `poweredByHeader: false`。已核对站点未使用摄像头/麦克风/定位能力（仅使用剪贴板写入与 `target="_blank" rel="noopener noreferrer"`），`X-Frame-Options: DENY` 无内嵌 iframe 场景冲突。保留评估：严格 CSP 会阻断 Next.js 内联脚本，Report-Only 会引入噪声，本轮不加；HSTS 属域名/托管层策略，未设置 `includeSubDomains`/preload 避免影响子域，暂不应用；`cross-origin-*` 头暂无需求不引入。验收证据：代表 HTML（`/`、`/zh/`、`/tools/image-compress/`）、404、`/api/monitoring`、静态资源均带 4 个安全头且无 `X-Powered-By`；静态资源 Cache-Control 保持原值；`/en/about` 仍为 308 `/about/`；404 仍为 `private, no-cache, no-store, max-age=0, must-revalidate`。`scripts/html-lang.integration.ts` 新增安全头与缓存头断言（6 项通过）；`root-host.integration.ts` 4 项通过；lint、build、浏览器回归通过。
+- 状态：[x] 已完成（2026-12-19，提交 `542a0f9`）
+
+### O18（P2，待后续）部分存量源码模块超过 1000 行维护上限
+
+- 现状与根因：`components/tools/pdf/PdfToolWorkspace.tsx` 2379 行、`components/tools/image/ImageToolWorkspace.tsx` 1247 行、`components/tools/qr/QrToolWorkspace.tsx` 1075 行、`lib/pdf-processing.ts` 1165 行、`data/tools-registry.ts` 1661 行。项目约定新增代码文件不超过 1000 行，这些文件均为存量功能模块且职责集中，未发现功能缺陷，但单文件阅读与增量修改成本高。
+- 优化方案与验收标准：按独立流程拆分子组件与工具函数（如 PDF 的合并/拆分/压缩/OCR 子面板、图片工具的画布/格式转换阶段），保持导出接口与现有行为不变；拆分后每个新文件控制在 1000 行以内，相关单元测试与 `catalog-payload.integration.ts` 通过。拆分需大范围回归，本轮不执行。
+- 状态：[ ] 待后续
+
+### O19（P2，待后续）API 请求体在完整读取后才做大小校验
+
+- 现状与根因：`app/api/monitoring/route.ts:105-107` 与 `app/api/check/[slug]/route.ts:15-16` 都先 `await request.text()` 把请求体完整读入内存，再用 `Buffer.byteLength` 比较 `MAX_BODY_BYTES`（16 KB / 8 KB）。超大请求在读取阶段无法提前拒绝；本地 Node 部署下可被用于放大内存占用，Vercel 平台虽会限制函数请求体，但应用层缺少一致的提前拒绝。
+- 优化方案与验收标准：在读取前检查 `Content-Length`（明显超限直接返回 413），并用流式/增量读取在累计字节数超过上限时中止；补充超出上限集成断言（返回 413 且不解析 JSON）。验收：正常小载荷行为不变，超大载荷在读取上限处及时返回 413。
+- 状态：[ ] 待后续
+
+### O20（P2，待后续）远程检查限流 IP 提取直接信任 `x-forwarded-for` 首段
+
+- 现状与根因：`lib/web-remote-checks.ts:67-72` 的 `getClientIp()` 优先取 `x-forwarded-for` 的首段作为限流键，只有缺失时才回退 `x-real-ip`；若部署平台保留客户端传入的 `x-forwarded-for`，攻击者可轮换伪造值绕过每分钟 30 次的单 IP 限流并扩充内存桶。需先确认 Vercel 边缘对 `x-forwarded-for` 的覆盖/追加行为再决定修复方式。
+- 优化方案与验收标准：核对 Vercel 请求头文档与线上行为后，优先使用平台可信的客户端 IP 头（如 `x-real-ip` 或受信代理链末段），并给 `singleCheckBuckets` 增加容量上限/过期清理；补充伪造头不改变限流结果的单元或集成测试。验收：同一真实客户端伪造 `x-forwarded-for` 仍受同一限流桶约束，正常请求不受影响。
 - 状态：[ ] 待后续
 
 ## 本轮执行顺序与边界
@@ -161,6 +195,7 @@
 Round 1：O1 → O2 → O3 → O4 → O5，每项独立提交，提交后分别运行对应验证命令。
 Round 2：O6 → O7 → O8 → O15 → O9，每项独立提交并按影响范围运行集成测试与浏览器回归。
 Round 3：O10 → O11 → O12 → O13，每项独立提交并按影响范围运行集成测试与浏览器回归。
+Round 4：O14 → O17（逐项独立提交与验证）；O16 评估后标 `[Blocked]`，O18–O20 保留待后续。
 每项完成后更新本清单状态为 `[x]`；如两次修复仍失败则回滚该项并标记 `[Blocked]`。
 不发布生产，不修改 `.env`、生产配置、域名与部署脚本。
 
@@ -197,11 +232,25 @@ Round 3：O10 → O11 → O12 → O13，每项独立提交并按影响范围运�
 - 页面可见内容：O12 前后 16 条代表路由的可见文本逐字一致；O13 的 JSON-LD 10 条路由均解析通过并与可见条目一致。
 - 本轮未执行 `vercel --prod`、生产 alias/域名或部署脚本变更；Preview 候选见下方累计摘要。
 
-## 累计待验收摘要（Round 1–Round 3）
+## Round 4 最终回归验证（2026-12-19）
+
+- `npm run lint`（`tsc --noEmit`）与 `tsc --noEmit --noUnusedLocals --noUnusedParameters`：通过。
+- 单元测试 `npx tsx --test lib/*.test.ts packages/converters/src/__tests__/*.test.ts`：136 项通过。
+- 集成测试：`scripts/public-content.integration.ts` 18 项、`scripts/html-lang.integration.ts` 6 项、`scripts/catalog-payload.integration.ts` 3 项、`scripts/root-host.integration.ts` 4 项全部通过。
+- `verify:seo`（20 英文 / 5 中文工具页与分类抽样）、`verify:links`（442 条 sitemap 路由、337 条抽样内链）、`verify:internal-links`（无孤儿页、入链/出链阈值通过）、`verify:deployment`（318 条内容路由、442 条 sitemap 路由、历史重定向）全部通过。
+- `npm run build` 通过，无构建告警；`git diff --check` 通过。
+- 浏览器（Chrome）回归：`smoke-test.js` 20 项通过 / 0 失败；桌面 1280px 与移动 390px 各 46 条代表路由（含中英 404）除 404 文档预期资源 404 控制台消息外无 console 报错/警告、无网络失败、无横向溢出、`<h1>` 均为 1、图片 alt 完整、链接/按钮/表单控件均有可访问名称；320/360/390px 窄屏与工具/语言菜单展开全部位于视口内；页脚「探索 / Explore」三入口在桌面/移动端可见且点击导航正确。
+- O17 响应头实测：`/`、`/zh/`、`/tools/image-compress/`、404、`/api/monitoring` 与静态资源均输出 4 个基础安全头且不再返回 `X-Powered-By`；`/robots.txt`、`/sitemap.xml`、`/og-image.png` 的 Cache-Control 保持 `lib/static-headers.ts` 原值；`/en/about` 仍为单跳 308。
+- O16 日志实测：本地 `next start` 请求 `/tools/unknown-tool/` 与 `/does-not-exist/` 各使 `NoFallbackError` 计数 +1，正常工具页 +0；响应仍为 404 完整全局文档；根因与待方案见 O16（标 `[Blocked]`）。
+- 本轮未执行 `vercel --prod`、生产 alias/域名/部署配置变更；Preview 候选状态见累计摘要与任务汇报。
+
+## 累计待验收摘要（Round 1–Round 4）
 
 - 分支：`fix/toolconv-root-optimize-round1`（首轮，提交基线 `f90726b`，首轮候选 `72e3b6a`）；Round 2 分支 `fix/toolconv-root-optimize-round2`（待验收，基于 `72e3b6a`，提交范围 `72e3b6a..fix/toolconv-root-optimize-round2`）；Round 3 分支 `fix/toolconv-root-optimize-round3`（已验收并发布生产，基于 `3f6ac53`，提交范围 `3f6ac53..fix/toolconv-root-optimize-round3`，代码提交 `4941acd`、`485626c`、`f7c7a76`、`50ecf5f`）。
 - 已完成项：Round 1 = O1–O5；Round 2 = O6、O7、O8、O15、O9；Round 3 = O10、O11、O12、O13。
-- 待后续项：O14、O16、O17。
+- 待后续项：O16（`[Blocked]`）、O18、O19、O20。
+- Round 4 分支：`fix/toolconv-root-optimize-round4`（待验收，基于生产基线 `7b2a4e6`，代码提交 `96373c8`（O14）、`542a0f9`（O17））。
+- Round 4 已完成项：O14、O17；O16 评估后标 `[Blocked]`；O18–O20 待后续。
 - 说明：所有者已验收并授权发布生产（2026-12-18）；本次仅将 Round 3 分支发布到生产，未合并 main，未改域名、DNS、生产配置与 `.env`。
 - 生产发布（2026-12-18）：`dpl_EAZtgu8Ea5BnuZ6qktZbCtVvxmjG`（`https://toolconv-landing-6quptndmv-desges-projects.vercel.app`，READY，target production），aliases 含 `toolconv.com`、`www.toolconv.com`，源码提交 `2314352`（代码最新 `50ecf5f`）；回退目标 `dpl_DsuhDb9kMGkrydVXk7jNT4MZqGBg`；Vercel 来源与 Cloudflare 公网入口验收全部通过，详情见 `workflow/261218-root-optimize-round3.md`。
 - Preview 候选（Round 3）：`dpl_GZPVR8eNVJz2dRDrUzjGrtJ1DEXH`（`https://toolconv-landing-h06gz0xr7-desges-projects.vercel.app`），`vercel deploy --target=preview` 生成，状态 READY，源码等于推送分支 `fix/toolconv-root-optimize-round3` 的 `50ecf5f`（其后仅追加本清单与发布文档记录）。已通过 `vercel curl --deployment` 核对 `/`、`/zh/`、`/tools/`、`/zh/tools/`、`/au/`、`/zh/au/`、`/us/`、`/zh/us/`、`/about/`、`/zh/about/`、`/contact/`、`/zh/contact/` 返回 200 且对应语言 JSON-LD 正常；`/zh/does-not-exist/`、`/zh/tools/unknown-tool/` 返回 404 且服务端 `lang="zh"`、中文标题与完整外壳；`/tools/unknown-tool/`、`/does-not-exist/` 返回 404 且 `lang="en"`；`/en/tools/image-compress/` 返回 308 单跳。

@@ -15,9 +15,11 @@
 - 大多数文件和计算工具在浏览器运行。公开网页远程检查通过 `app/api/check/[slug]/route.ts` 发起，说明中须明确发送的目标地址与检查范围。
 - 所有站内链接统一使用 `components/common/AppLink.tsx`（默认 `prefetch={false}`），禁止在 `app/` 或 `components/` 直接引入 `next/link`，避免视口自动 RSC 预取风暴。
 - 监控上报（`components/monitoring/client-monitoring.ts`、`app/api/monitoring/route.ts`）共用 `lib/monitoring-bot.ts` 拦截爬虫与无头浏览器；Web Vitals 按 10% 采样并在页面隐藏/离开时合并为单次 `web-vital-batch`。`lib/static-headers.ts` 仅为 `public/` 下的 SEO 文件与静态资源配置 `Cache-Control`，不覆盖 HTML、`/api/*`、308 与 404。
+- 全站基础安全响应头由 `lib/security-headers.ts` 通过 `next.config.ts` 的 `headers()` 与 `lib/static-headers.ts` 的静态资源 Cache-Control 规则并列输出；`poweredByHeader: false` 关闭 `X-Powered-By`。不引入严格 CSP（会阻断 Next.js 内联脚本），静态资源缓存头、404 缓存策略与 308 跳转由 `scripts/html-lang.integration.ts` 与 `scripts/root-host.integration.ts` 共同约束。
 - 英语路由组中带 `generateStaticParams` 的动态页（工具、转换、分类、对比、术语）必须声明 `export const dynamicParams = false`，让未登记子路径由服务端直接输出全局 404 文档；否则请求期 `notFound()` 只会返回依赖 hydration 的 `__next_error__` 壳。`scripts/public-content.integration.ts` 校验未知动态子路径的 404 HTML。
 - 工具工作区按类型拆分客户端 chunk：`components/tools/ToolWorkspace.tsx` 在服务端判定工作区类型并只传最小字段，`components/tools/ToolWorkspaceClient.tsx` 用 `next/dynamic({ ssr: true })` 懒加载对应工作区，保证 `#tool-workspace` 仍在初始 SSR HTML 中。新增工作区须同时登记服务端类型判定与客户端动态导入；`scripts/catalog-payload.integration.ts` 守住工具页不预加载无关重型库。
 - 根布局通过 `lib/site-metadata.ts` 输出共享的 Open Graph / Twitter 基线（只配置站点、语言与 `/og-image.png`，不写死标题描述），由 Next.js 从当页 `title` / `description` 继承；每个公开页面须提供页面级 `description`，`scripts/html-lang.integration.ts` 校验代表路由的社交卡片元数据。
+- 全站页脚（`components/layout/Footer.tsx`）的「探索 / Explore」列提供同语言的 Compare（`/compare/`）、Learn（`/learn/`）、US Finance（`/us/`）入口，使用 `AppLink` 与 `localizedPath`；`scripts/public-content.integration.ts` 的首页正文入口断言限定在 `<main>` 内，修改页脚或首页入口时保持该断言与移动端栅格不溢出。
 - 澳洲税务专区的指南与产品抵扣页（`eofy-work-purchase-guide` 与 6 个产品指南）通过 `data/au-guides.ts` 维护英中一一对应的差异化正文，由 `components/au/AUGuideContent.tsx` 统一渲染并链接 EOFY 计算器；计算器与清单页仍使用各自内容组件，新增指南页时同步补充该数据与 `scripts/public-content.integration.ts` 断言。
 - 文件上传控件必须可通过键盘聚焦：优先使用 `components/tools/FileDropzone.tsx`；其他上传按钮把 `<input type="file">` 设为 `sr-only` 放在 `<label>` 内并为 label 添加 `focus-within` 焦点环，禁止用 `hidden`（`display: none`）隐藏输入。
 - 普通计算器的数值字段通过 `lib/calc-processing.ts` 的 `numberValue` 读取，空串或纯空白抛出 `CalcProcessingError`；仅瓷砖与地板计算器的 `wastePercent` 保留“留空按 0”规则。`CalcToolWorkspace` 的错误提示统一使用 `role="alert"`。

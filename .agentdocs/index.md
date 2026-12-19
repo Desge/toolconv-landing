@@ -14,6 +14,7 @@
 - `workflow/261217-catalog-payload.md` 记录首页与工具目录初始 HTML / RSC 载荷缩减方案、回归校验与候选验收范围。
 - `workflow/261218-favicon.md` 记录根站 favicon 资产、中英页面头部图标声明、测试与 Preview 候选验收范围。
 - `workflow/261218-root-optimize-round3.md` 记录第 3 轮累积候选生产发布、双入口线上验收结果与回退目标。
+- `workflow/261219-root-optimize-round4.md` 记录第 4 轮巡检、O14/O17 改动、O16 `[Blocked]` 根因与回归验证进度。
 
 ## 已归档任务文档
 
