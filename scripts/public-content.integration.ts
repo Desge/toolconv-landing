@@ -85,9 +85,12 @@ test("英中首页的格式对比和术语百科入口是可抓取的同语言�
   for (const locale of LOCALES) {
     const home = await readPage(localizedPath(locale));
     assertLocalizedMetadata(home, locale);
+    // 首页正文入口断言限定在 main 内，避免把全站页脚的同名入口重复计入。
+    const main = home.match(/<main\b[^>]*\bid="main-content"[^>]*>([\s\S]*?)<\/main>/)?.[1];
+    assert.ok(main, localizedPath(locale));
     for (const guide of guides) {
       const indexPath = localizedPath(locale, guide.index);
-      const homepageLinks = pageLinks(home).filter(({ href }) => LOCALES.some((language) => href === localizedPath(language, guide.index)));
+      const homepageLinks: ReturnType<typeof pageLinks> = pageLinks(main).filter(({ href }) => LOCALES.some((language) => href === localizedPath(language, guide.index)));
       assert.deepEqual(homepageLinks.map(({ href, text }) => ({ href, text })), [{ href: indexPath, text: guide.text[locale] }]);
       assert.doesNotMatch(homepageLinks[0].attributes, /\bnofollow\b/i, indexPath);
 
@@ -96,6 +99,33 @@ test("英中首页的格式对比和术语百科入口是可抓取的同语言�
       assert.ok(pageLinks(index).some(({ href }) => href === articlePath), indexPath);
       assertLocalizedMetadata(index, locale, guide.index);
       assertLocalizedMetadata(article, locale, guide.page);
+    }
+  }
+});
+
+test("全站页脚在深度页面提供对比、术语百科与美国金融专区的同语言入口", async () => {
+  const entries = [
+    { route: "/compare/", text: { en: "Compare", zh: "对比" } },
+    { route: "/learn/", text: { en: "Learn", zh: "学习" } },
+    { route: "/us/", text: { en: "US Finance", zh: "美国金融" } },
+  ];
+
+  for (const locale of LOCALES) {
+    for (const page of ["/", "/tools/image-compress/", "/about/"]) {
+      const pathname = localizedPath(locale, page);
+      const html = await readPage(pathname);
+      const footer = html.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1];
+      assert.ok(footer, `${pathname} footer`);
+      const footerLinks = pageLinks(footer);
+      for (const entry of entries) {
+        const target = localizedPath(locale, entry.route);
+        const matches = footerLinks.filter(({ href }) => href === target);
+        assert.deepEqual(
+          matches.map(({ text }) => text),
+          [entry.text[locale]],
+          `${pathname} footer link ${target}`,
+        );
+      }
     }
   }
 });
