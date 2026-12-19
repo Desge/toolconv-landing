@@ -215,7 +215,7 @@
 
 - 现状与根因：`grep role="alert"` 全仓仅 `CalcToolWorkspace.tsx:146` 与 `ToolErrorBoundary.tsx:41` 两处；`DataToolWorkspace.tsx:162`、`ExcelDataToolWorkspace.tsx:117`、`PdfToolWorkspace.tsx:384` 等 20+ 处、`QrToolWorkspace.tsx:357` 等、`WebToolWorkspace.tsx:128`（`ErrorMessage`）、`MediaToolWorkspace.tsx:572-573`、`ImageToolWorkspace.tsx:598/1034` 等错误提示均为普通 `<p>`，提交失败后屏幕阅读器不会主动播报。
 - 优化方案与验收标准：为工作区用户可见的处理/校验错误容器统一补充 `role="alert"`，保持现有样式、布局与文案不变；在 `smoke-test.js` 或浏览器回归中触发代表工具错误并断言 `role="alert"` 可定位。验收：代表工具页（计算器、JSON 格式化、CSV、Excel、PDF、QR、Web、媒体）触发错误后错误提示均可由 `role="alert"` 定位，英文/中文页面一致，全部测试通过。
-- 状态：[ ] 待执行
+- 状态：[x] 已完成（2026-12-19：为 `WebToolWorkspace` 的 `ErrorMessage`、`PdfToolWorkspace` 22 处错误提示、`DataToolWorkspace`、`ExcelDataToolWorkspace`、`ImageToolWorkspace`（2 处）、`MediaToolWorkspace`（加载/处理错误）、`SvgEditorWorkspace`、`QrToolWorkspace`（字段错误、载荷错误、条码/GS1 错误、预览与扫码状态）补充 `role="alert"`；`smoke-test.js` 增加数据工具错误与 Web/QR 错误的 `role=alert` 断言；22 项冒烟通过、类型检查通过）
 
 ## 本轮执行顺序与边界
 

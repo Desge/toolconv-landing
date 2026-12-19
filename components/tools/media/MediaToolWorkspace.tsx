@@ -570,8 +570,8 @@ export default function MediaToolWorkspace({ toolSlug, locale }: { toolSlug: Med
           <p className="text-xs leading-5 text-slate-500">
             {label(locale, "Recommended browser-side limit: short clips or files under 500 MB. Large files can exhaust memory on mobile devices.", "浏览器端建议处理短片段或 500 MB 以下文件。移动设备处理大文件可能内存不足。")}
           </p>
-          {loadError ? <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{loadError}</p> : null}
-          {error ? <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
+          {loadError ? <p role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{loadError}</p> : null}
+          {error ? <p role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
           <button type="button" disabled={!files.length || isProcessing || loading} onClick={() => void run()} className={primaryButtonClass}>
             {isProcessing ? label(locale, "Processing...", "处理中...") : label(locale, "Run tool", "运行工具")}
           </button>

@@ -115,7 +115,7 @@ export default function ExcelDataToolWorkspace({ toolSlug, locale }: { toolSlug:
             </label>
           )}
 
-          {error && <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p>}
+          {error && <p role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p>}
           <button type="button" onClick={() => void run()} disabled={isProcessing} className="w-full rounded bg-teal-700 px-4 py-3 text-sm font-black text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60">
             {isProcessing ? label(locale, "Converting...", "转换中...") : label(locale, "Convert", "转换")}
           </button>

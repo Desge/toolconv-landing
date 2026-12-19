@@ -595,7 +595,7 @@ export default function ImageToolWorkspace({
               </div>
             </div>
 
-            {error && <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p>}
+            {error && <p role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p>}
 
             {collageResult && (
               <div className="rounded border border-slate-200 bg-slate-50 p-4">
@@ -1031,7 +1031,7 @@ export default function ImageToolWorkspace({
             </div>
           </div>
 
-          {error && <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p>}
+          {error && <p role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p>}
 
           {paletteColors.length > 0 && (
             <div className="rounded border border-slate-200 bg-slate-50 p-4">

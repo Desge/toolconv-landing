@@ -382,7 +382,7 @@ function MergePdfTool({ locale }: { locale: Locale }) {
       <div className="space-y-4 rounded border border-slate-200 bg-slate-50 p-4">
         <FilePicker accept=".pdf,application/pdf" multiple labelText={label(locale, "Choose PDF files", "选择 PDF 文件")} onFiles={addFiles} />
         <PdfFileList files={files} locale={locale} onMove={move} onRemove={(id) => setFiles((current) => current.filter((item) => item.id !== id))} />
-        {error ? <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
+        {error ? <p role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
         <button type="button" disabled={files.length < 2 || isProcessing} onClick={() => void run()} className={primaryButtonClass}>
           {isProcessing ? label(locale, "Merging...", "合并中...") : label(locale, "Merge PDFs", "合并 PDF")}
         </button>
@@ -453,7 +453,7 @@ function SplitPdfTool({ locale }: { locale: Locale }) {
             <input className={inputClass} value={pages} onChange={(event) => setPages(event.target.value)} placeholder="1, 3, 5" />
           </label>
         ) : null}
-        {error ? <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
+        {error ? <p role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
         <button type="button" disabled={!file || isProcessing} onClick={() => void run()} className={primaryButtonClass}>
           {isProcessing ? label(locale, "Splitting...", "拆分中...") : label(locale, "Split PDF", "拆分 PDF")}
         </button>
@@ -545,7 +545,7 @@ function JpgToPdfTool({ locale }: { locale: Locale }) {
             </select>
           </label>
         </div>
-        {error ? <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
+        {error ? <p role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
         <button type="button" disabled={!images.length || isProcessing} onClick={() => void run()} className={primaryButtonClass}>
           {isProcessing ? label(locale, "Creating PDF...", "正在创建 PDF...") : label(locale, "Create PDF", "创建 PDF")}
         </button>
@@ -684,7 +684,7 @@ function RotatePdfTool({ locale }: { locale: Locale }) {
             ))}
           </div>
         </div>
-        {error ? <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
+        {error ? <p role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
         <button type="button" disabled={!file || isProcessing} onClick={() => void run()} className={primaryButtonClass}>
           {isProcessing ? label(locale, "Rotating...", "旋转中...") : label(locale, "Rotate PDF", "旋转 PDF")}
         </button>
@@ -790,7 +790,7 @@ function WatermarkPdfTool({ locale }: { locale: Locale }) {
             ))}
           </div>
         </div>
-        {error ? <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
+        {error ? <p role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
         <button type="button" disabled={!file || !text.trim() || isProcessing} onClick={() => void run()} className={primaryButtonClass}>
           {isProcessing ? label(locale, "Adding watermark...", "正在添加水印...") : label(locale, "Add Watermark", "添加水印")}
         </button>
@@ -884,7 +884,7 @@ function PageNumbersPdfTool({ locale }: { locale: Locale }) {
             ))}
           </div>
         </div>
-        {error ? <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
+        {error ? <p role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
         <button type="button" disabled={!file || isProcessing} onClick={() => void run()} className={primaryButtonClass}>
           {isProcessing ? label(locale, "Adding page numbers...", "正在添加页码...") : label(locale, "Add Page Numbers", "添加页码")}
         </button>
@@ -967,7 +967,7 @@ function OrganizePdfTool({ locale }: { locale: Locale }) {
           <button type="button" disabled={!file?.pageCount} onClick={() => applyPreset("odd")} className={secondaryButtonClass}>{label(locale, "Odd", "奇数页")}</button>
           <button type="button" disabled={!file?.pageCount} onClick={() => applyPreset("even")} className={secondaryButtonClass}>{label(locale, "Even", "偶数页")}</button>
         </div>
-        {error ? <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
+        {error ? <p role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
         <button type="button" disabled={!file || !pageOrder.trim() || isProcessing} onClick={() => void run()} className={primaryButtonClass}>
           {isProcessing ? label(locale, "Organizing...", "整理中...") : label(locale, "Create Organized PDF", "生成整理后的 PDF")}
         </button>
@@ -1045,7 +1045,7 @@ function CropPdfTool({ locale }: { locale: Locale }) {
             </button>
           ))}
         </div>
-        {error ? <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
+        {error ? <p role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
         <button type="button" disabled={!file || isProcessing} onClick={() => void run()} className={primaryButtonClass}>
           {isProcessing ? label(locale, "Cropping...", "裁剪中...") : label(locale, "Crop PDF", "裁剪 PDF")}
         </button>
@@ -1115,7 +1115,7 @@ function CompressPdfTool({ locale }: { locale: Locale }) {
           </p>
         </div>
         {progress ? <p className="rounded border border-teal-200 bg-teal-50 px-3 py-2 text-sm font-semibold text-teal-800">{localizeToolText(locale, progress)}</p> : null}
-        {error ? <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
+        {error ? <p role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
         <button type="button" disabled={!file || isProcessing} onClick={() => void run()} className={primaryButtonClass}>
           {isProcessing ? label(locale, "Compressing...", "压缩中...") : label(locale, "Compress PDF", "压缩 PDF")}
         </button>
@@ -1206,7 +1206,7 @@ function PdfToImageTool({ locale, fixedFormat }: { locale: Locale; fixedFormat?:
           </label>
         ) : null}
         {progress ? <p className="rounded border border-teal-200 bg-teal-50 px-3 py-2 text-sm font-semibold text-teal-800">{localizeToolText(locale, progress)}</p> : null}
-        {error ? <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
+        {error ? <p role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
         <button type="button" disabled={!file || isProcessing} onClick={() => void run()} className={primaryButtonClass}>
           {isProcessing ? label(locale, "Rendering pages...", "正在渲染页面...") : label(locale, `Convert to ${extension}`, `转换为 ${extension}`)}
         </button>
@@ -1308,7 +1308,7 @@ function PdfToTextTool({ locale }: { locale: Locale }) {
           {label(locale, "Works best for PDFs with selectable text. Scanned image-only PDFs need OCR and may not produce text here.", "最适合本身含可选择文字的 PDF。扫描图片型 PDF 需要 OCR，此处可能无法提取文字。")}
         </p>
         {progress ? <p className="rounded border border-teal-200 bg-teal-50 px-3 py-2 text-sm font-semibold text-teal-800">{localizeToolText(locale, progress)}</p> : null}
-        {error ? <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
+        {error ? <p role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
         <button type="button" disabled={!file || isProcessing} onClick={() => void run()} className={primaryButtonClass}>
           {isProcessing ? label(locale, "Extracting text...", "正在提取文本...") : label(locale, "Extract Text", "提取文本")}
         </button>
@@ -1384,7 +1384,7 @@ function PdfToWordTool({ locale }: { locale: Locale }) {
           {label(locale, "This converts selectable PDF text to DOCX. Scanned pages need OCR, and complex formatting, images, and tables are not preserved.", "此工具将可选择的 PDF 文本转换为 DOCX。扫描页需要 OCR，复杂排版、图片和表格不会保留。")}
         </p>
         {progress ? <p className="rounded border border-teal-200 bg-teal-50 px-3 py-2 text-sm font-semibold text-teal-800">{localizeToolText(locale, progress)}</p> : null}
-        {error ? <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
+        {error ? <p role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
         <button type="button" disabled={!file || isProcessing} onClick={() => void run()} className={primaryButtonClass}>
           {isProcessing ? label(locale, "Creating Word document...", "正在创建 Word 文档...") : label(locale, "Convert to Word", "转换为 Word")}
         </button>
@@ -1454,7 +1454,7 @@ function PdfToExcelTool({ locale }: { locale: Locale }) {
           {label(locale, "This creates a text-based XLSX from selectable PDF text. Scanned pages and complex table detection need OCR or manual cleanup.", "此工具会从 PDF 可选择文本生成文本型 XLSX。扫描页和复杂表格识别需要 OCR 或人工整理。")}
         </p>
         {progress ? <p className="rounded border border-teal-200 bg-teal-50 px-3 py-2 text-sm font-semibold text-teal-800">{localizeToolText(locale, progress)}</p> : null}
-        {error ? <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
+        {error ? <p role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
         <button type="button" disabled={!file || isProcessing} onClick={() => void run()} className={primaryButtonClass}>
           {isProcessing ? label(locale, "Creating Excel workbook...", "正在创建 Excel 工作簿...") : label(locale, "Convert to Excel", "转换为 Excel")}
         </button>
@@ -1518,7 +1518,7 @@ function PdfToPowerPointTool({ locale }: { locale: Locale }) {
           {label(locale, "This creates a text-based PPTX with one slide per PDF page. It does not preserve original visual layout or images.", "此工具会按 PDF 页面生成文本型 PPTX，不保留原始视觉排版或图片。")}
         </p>
         {progress ? <p className="rounded border border-teal-200 bg-teal-50 px-3 py-2 text-sm font-semibold text-teal-800">{localizeToolText(locale, progress)}</p> : null}
-        {error ? <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
+        {error ? <p role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
         <button type="button" disabled={!file || isProcessing} onClick={() => void run()} className={primaryButtonClass}>
           {isProcessing ? label(locale, "Creating PowerPoint deck...", "正在创建 PowerPoint...") : label(locale, "Convert to PowerPoint", "转换为 PowerPoint")}
         </button>
@@ -1621,7 +1621,7 @@ function EditPdfTool({ locale }: { locale: Locale }) {
         <p className="text-xs leading-5 text-slate-500">
           {label(locale, "Position uses PDF coordinates: X is left to right, Y is bottom to top.", "位置使用 PDF 坐标：X 从左到右，Y 从下到上。")}
         </p>
-        {error ? <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
+        {error ? <p role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
         <button type="button" disabled={!file || !text.trim() || isProcessing} onClick={() => void run()} className={primaryButtonClass}>
           {isProcessing ? label(locale, "Creating edited PDF...", "正在生成编辑后的 PDF...") : label(locale, "Create Edited PDF", "生成编辑后的 PDF")}
         </button>
@@ -1799,7 +1799,7 @@ function SignPdfTool({ locale }: { locale: Locale }) {
             ))}
           </div>
         </div>
-        {error ? <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
+        {error ? <p role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
         <button type="button" disabled={!canRun} onClick={() => void run()} className={primaryButtonClass}>
           {isProcessing ? label(locale, "Signing PDF...", "正在签名 PDF...") : label(locale, "Create Signed PDF", "生成签名 PDF")}
         </button>
@@ -1908,7 +1908,7 @@ function ProtectPdfTool({ locale }: { locale: Locale }) {
         <p className="text-xs leading-5 text-slate-500">
           {label(locale, "Use a strong password. Permission flags depend on PDF reader support and should not replace legal or access-control safeguards.", "请使用强密码。权限标记依赖 PDF 阅读器支持，不能替代法律或访问控制保护。")}
         </p>
-        {error ? <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
+        {error ? <p role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
         <button type="button" disabled={!canRun} onClick={() => void run()} className={primaryButtonClass}>
           {isProcessing ? label(locale, "Protecting PDF...", "正在加密 PDF...") : label(locale, "Protect PDF", "加密 PDF")}
         </button>
@@ -1972,7 +1972,7 @@ function UnlockPdfTool({ locale }: { locale: Locale }) {
         <p className="text-xs leading-5 text-slate-500">
           {label(locale, "Only unlock PDFs you own or are authorized to access. Some uncommon encryption types may not be supported.", "仅解锁你拥有或有权访问的 PDF。部分非常规加密类型可能不受支持。")}
         </p>
-        {error ? <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
+        {error ? <p role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
         <button type="button" disabled={!file || !password.trim() || isProcessing} onClick={() => void run()} className={primaryButtonClass}>
           {isProcessing ? label(locale, "Unlocking PDF...", "正在解锁 PDF...") : label(locale, "Unlock PDF", "解锁 PDF")}
         </button>
@@ -2074,7 +2074,7 @@ function HeicToPdfTool({ locale }: { locale: Locale }) {
           {label(locale, "Large iPhone photos can take a while to decode. If one browser cannot read a file, try exporting it as JPG first.", "较大的 iPhone 照片解码可能需要一些时间。如果浏览器无法读取某个文件，可先导出为 JPG。")}
         </p>
         {progress ? <p className="rounded border border-teal-200 bg-teal-50 px-3 py-2 text-sm font-semibold text-teal-800">{localizeToolText(locale, progress)}</p> : null}
-        {error ? <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
+        {error ? <p role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
         <button type="button" disabled={!files.length || isProcessing} onClick={() => void run()} className={primaryButtonClass}>
           {isProcessing ? label(locale, "Converting HEIC to PDF...", "正在转换 HEIC 为 PDF...") : label(locale, "Convert HEIC to PDF", "HEIC 转 PDF")}
         </button>
@@ -2148,7 +2148,7 @@ function OcrPdfTool({ locale }: { locale: Locale }) {
           {label(locale, "OCR is for scanned image-only PDFs. Selectable PDFs are faster with the PDF to Text tool.", "OCR 适用于扫描图片型 PDF。可选择文字的 PDF 使用 PDF 转文本会更快。")}
         </p>
         {progressText && isProcessing ? <p className="rounded border border-teal-200 bg-teal-50 px-3 py-2 text-sm font-semibold text-teal-800">{progressText}</p> : null}
-        {error ? <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
+        {error ? <p role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
         <button type="button" disabled={!file || isProcessing} onClick={() => void run()} className={primaryButtonClass}>
           {isProcessing ? label(locale, "Running OCR...", "正在运行 OCR...") : label(locale, "Run OCR", "运行 OCR")}
         </button>
@@ -2245,7 +2245,7 @@ function OfficeToPdfTool({ locale, source }: { locale: Locale; source: "word" | 
             ? label(locale, "This local converter extracts readable Word text and creates a clean PDF. Complex layout, images, and comments are not preserved.", "此本地转换器会提取 Word 可读文本并生成清晰 PDF。复杂排版、图片和批注不会保留。")
             : label(locale, "This local converter exports the first worksheet as a readable text table PDF. Charts, formulas, and cell styling are not preserved.", "此本地转换器会将首个工作表导出为可读文本表格 PDF。图表、公式和单元格样式不会保留。")}
         </p>
-        {error ? <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
+        {error ? <p role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
         <button type="button" disabled={!file || isProcessing} onClick={() => void run()} className={primaryButtonClass}>
           {isProcessing
             ? label(locale, "Creating PDF...", "正在创建 PDF...")
@@ -2337,7 +2337,7 @@ function TextDocumentPdfTool({ locale, source }: { locale: Locale; source: TextP
             ? label(locale, "Scripts and styles are removed before conversion. The output is a clean text-based PDF.", "转换前会移除脚本和样式，输出为清晰的文本型 PDF。")
             : label(locale, "Basic Markdown structure is preserved: headings, lists, quotes, links, and code blocks.", "会保留基础 Markdown 结构：标题、列表、引用、链接和代码块。")}
         </p>
-        {error ? <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
+        {error ? <p role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
         <button type="button" disabled={!content.trim() || isProcessing} onClick={() => void run()} className={primaryButtonClass}>
           {isProcessing ? label(locale, "Creating PDF...", "正在创建 PDF...") : label(locale, "Create PDF", "创建 PDF")}
         </button>

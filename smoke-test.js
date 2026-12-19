@@ -277,10 +277,31 @@ const results = { pass: [], fail: [], warnings: [], shots: [] };
     assert.doesNotMatch(resultText, /1 objects/);
     await data.getByRole('textbox', { name: '输入' }).fill('');
     await data.getByRole('button', { name: '转换为 JSON' }).click();
-    assert.match(await data.innerText(), /请先添加数据再处理。/);
+    const dataAlert = data.locator('[role="alert"]');
+    await dataAlert.waitFor({ timeout: 5000 });
+    assert.match(await dataAlert.innerText(), /请先添加数据再处理。/);
     results.pass.push('中文计算器与数据工具的错误提示、结果摘要已本地化为中文');
   } catch (e) {
     results.fail.push({ item: '中文工具反馈本地化', reason: e.message });
+  }
+
+  // ---------- 13. Web 与 QR 工作区的错误提示具备 role=alert ----------
+  try {
+    await page.goto(BASE + '/tools/jwt-decoder/', { waitUntil: 'networkidle' });
+    await page.locator('#tool-workspace textarea').first().fill('abc');
+    await page.getByRole('button', { name: 'Decode JWT' }).click();
+    const webAlert = page.locator('#tool-workspace [role="alert"]');
+    await webAlert.waitFor({ timeout: 5000 });
+    assert.match(await webAlert.innerText(), /A JWT must contain three segments\./);
+
+    await page.goto(BASE + '/zh/tools/url-qr-code-generator/', { waitUntil: 'networkidle' });
+    await page.locator('#qr-url').fill('');
+    const qrAlert = page.locator('#tool-workspace [role="alert"]').first();
+    await qrAlert.waitFor({ timeout: 5000 });
+    assert.match(await qrAlert.innerText(), /网站 URL 为必填项。/);
+    results.pass.push('Web 与 QR 工作区错误提示可通过 role=alert 定位');
+  } catch (e) {
+    results.fail.push({ item: '错误提示 role=alert', reason: e.message });
   }
 
   await browser.close();

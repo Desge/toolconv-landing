@@ -160,7 +160,7 @@ export default function DataToolWorkspace({ toolSlug, locale }: { toolSlug: Data
             />
           </label>
 
-          {error && <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p>}
+          {error && <p role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p>}
 
           {result && (
             <div className="rounded border border-slate-200 bg-slate-50 p-4">

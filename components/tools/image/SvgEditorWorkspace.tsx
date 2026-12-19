@@ -207,7 +207,7 @@ export default function SvgEditorWorkspace({ locale }: { locale: Locale }) {
         <div className="space-y-4">
           <div className="rounded border border-slate-200 bg-slate-50 p-3">
             {sanitized.error ? (
-              <div className="flex min-h-[300px] items-center justify-center rounded border border-red-200 bg-red-50 p-6 text-center text-sm font-semibold text-red-700">
+              <div role="alert" className="flex min-h-[300px] items-center justify-center rounded border border-red-200 bg-red-50 p-6 text-center text-sm font-semibold text-red-700">
                 {localizeToolText(locale, sanitized.error)}
               </div>
             ) : (

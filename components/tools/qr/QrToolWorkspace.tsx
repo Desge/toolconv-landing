@@ -96,7 +96,7 @@ function Field({ label, htmlFor, children, error }: { label: string; htmlFor?: s
     <label className="block" htmlFor={htmlFor}>
       <span className="mb-2 block text-sm font-bold text-slate-700">{label}</span>
       {children}
-      {error && <span className="mt-2 block text-xs font-semibold text-red-700">{error}</span>}
+      {error && <span role="alert" className="mt-2 block text-xs font-semibold text-red-700">{error}</span>}
     </label>
   );
 }
@@ -355,7 +355,7 @@ function QrGeneratorTool({ toolSlug, locale }: { toolSlug: QrGeneratorSlug; loca
               <button type="button" onClick={reset} className={secondaryButtonClass}>{tr(locale, "Load sample", "填入示例")}</button>
             </div>
             <QrContentFields toolSlug={toolSlug} locale={locale} values={values} update={update} fieldError={fieldError} logoDataUrl={logoDataUrl} onLogo={handleLogo} />
-            {error?.field === "payload" && <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error.message}</p>}
+            {error?.field === "payload" && <p role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error.message}</p>}
           </div>
           <DesignControls locale={locale} design={design} setDesign={setDesign} />
         </div>
@@ -366,7 +366,7 @@ function QrGeneratorTool({ toolSlug, locale }: { toolSlug: QrGeneratorSlug; loca
             {result ? (
               <img src={result.dataUrl} alt={tr(locale, "Generated QR code", "生成的二维码")} className="h-full w-full object-contain" />
             ) : (
-              <p className="text-center text-sm text-slate-500">{error?.message ?? tr(locale, "Add valid content to create a QR code.", "填写有效内容后即可生成二维码。")}</p>
+              <p role={error ? "alert" : undefined} className="text-center text-sm text-slate-500">{error?.message ?? tr(locale, "Add valid content to create a QR code.", "填写有效内容后即可生成二维码。")}</p>
             )}
           </div>
           {result && (
@@ -661,7 +661,7 @@ function ScannerTool({ locale }: { locale: Locale }) {
             <button type="button" className={secondaryButtonClass} onClick={clear}>{tr(locale, "Clear", "清空")}</button>
           </div>
           {message && (
-            <p className={`rounded border px-3 py-2 text-sm font-semibold ${status === "error" ? "border-red-200 bg-red-50 text-red-700" : "border-teal-200 bg-teal-50 text-teal-800"}`}>
+            <p role={status === "error" ? "alert" : "status"} className={`rounded border px-3 py-2 text-sm font-semibold ${status === "error" ? "border-red-200 bg-red-50 text-red-700" : "border-teal-200 bg-teal-50 text-teal-800"}`}>
               {message}
             </p>
           )}
@@ -1028,7 +1028,7 @@ function Gs1Tool({ locale }: { locale: Locale }) {
           <p className="text-xs leading-5 text-slate-500">
             {tr(locale, `${definition.label} accepts ${definition.baseLength} digits to calculate or ${definition.totalLength} digits to validate.`, `${definition.label} 输入 ${definition.baseLength} 位可计算，输入 ${definition.totalLength} 位可验证。`)}
           </p>
-          {error && <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p>}
+          {error && <p role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p>}
           <button type="submit" className={primaryButtonClass}>{tr(locale, "Calculate / validate", "计算 / 验证")}</button>
         </div>
         <div className="space-y-4 rounded border border-slate-200 bg-white p-4">

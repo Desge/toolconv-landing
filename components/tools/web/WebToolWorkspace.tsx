@@ -126,7 +126,7 @@ function Field({ labelText, htmlFor, children }: { labelText: string; htmlFor: s
 
 function ErrorMessage({ message }: { message: string }) {
   if (!message) return null;
-  return <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{message}</p>;
+  return <p role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{message}</p>;
 }
 
 function EmptyResult({ locale }: { locale: Locale }) {
