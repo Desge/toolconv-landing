@@ -319,6 +319,9 @@ function OpenGraphPreviewTool({ locale }: { locale: Locale }) {
     }
   }, [locale, values]);
 
+  // 本站默认图片改用同源相对路径预览，避免本地与 Preview 域名下跨域加载失败；生成的标签仍保留完整绝对 URL。
+  const previewImageSrc = values.image.replace(/^https:\/\/toolconv\.com(?=\/)/, "");
+
   return (
     <form
       className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]"
@@ -350,8 +353,8 @@ function OpenGraphPreviewTool({ locale }: { locale: Locale }) {
         <div className="overflow-hidden rounded border border-slate-200 bg-white">
           <div className="flex aspect-[1.91/1] items-center justify-center overflow-hidden bg-slate-100">
             {values.image ? (
-              // 外链图片只用于本地预览；生成结果仍以用户填写的 URL 为准。
-              <img src={values.image} alt="" className="h-full w-full object-cover" />
+              // 图片只用于本地预览；生成结果仍以用户填写的 URL 为准。
+              <img src={previewImageSrc} alt={label(locale, "Social card image preview", "社交卡片图片预览")} className="h-full w-full object-cover" />
             ) : (
               <span className="text-sm font-bold text-slate-400">{label(locale, "Image preview", "图片预览")}</span>
             )}

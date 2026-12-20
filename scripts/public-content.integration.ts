@@ -704,3 +704,67 @@ test("工具目录、AU/US 专区与 About/Contact 输出与可见内容一致�
     }
   }
 });
+
+test("重点工具的隐私模式、格式元数据与说明文案和实际工作区一致", async () => {
+  const cases = [
+    {
+      route: "/tools/open-graph-preview/",
+      formats: null,
+      forbidFormats: null,
+      forbidText: {
+        en: "Sends a public URL or domain for a remote check",
+        zh: "提交公开网址或域名进行远程检查",
+      },
+      requiredText: {
+        en: "It does not fetch the page you paste",
+        zh: "它不会抓取你填写的页面",
+      },
+    },
+    {
+      route: "/convert/html-to-pdf/",
+      formats: "html, htm → pdf",
+      forbidFormats: ", url",
+      forbidText: null,
+      requiredText: {
+        en: "The tool does not fetch URLs",
+        zh: "本工具不抓取 URL",
+      },
+    },
+    {
+      route: "/convert/markdown-to-pdf/",
+      formats: "md, markdown, txt → pdf",
+      forbidFormats: null,
+      forbidText: null,
+      requiredText: {
+        en: "It is not a styled Markdown renderer",
+        zh: "它不是带样式渲染的 Markdown 渲染器",
+      },
+    },
+    {
+      route: "/tools/ocr-pdf/",
+      formats: "pdf → txt",
+      forbidFormats: "→ pdf",
+      forbidText: null,
+      requiredText: {
+        en: "no searchable text layer is added back into the PDF",
+        zh: "也不会向 PDF 写回可搜索文字层",
+      },
+    },
+  ];
+
+  for (const locale of LOCALES) {
+    for (const item of cases) {
+      const pathname = localizedPath(locale, item.route);
+      const html = await readPage(pathname);
+      const visible = html.replace(/<!--[\s\S]*?-->/g, "");
+      assert.ok(
+        visible.includes(locale === "zh" ? "在浏览器内处理输入" : "Input is processed in your browser"),
+        `${pathname} should use local privacy mode`,
+      );
+      if (item.forbidText) assert.ok(!visible.includes(item.forbidText[locale]), `${pathname} stale privacy copy`);
+      if (item.formats) assert.ok(visible.includes(item.formats), `${pathname} formats: ${item.formats}`);
+      if (item.forbidFormats) assert.ok(!visible.includes(item.forbidFormats), `${pathname} formats must not include ${item.forbidFormats}`);
+      assert.ok(visible.includes(item.requiredText[locale]), `${pathname} required copy`);
+    }
+  }
+});
