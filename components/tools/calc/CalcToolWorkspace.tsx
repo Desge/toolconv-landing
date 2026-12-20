@@ -92,7 +92,7 @@ export default function CalcToolWorkspace({ toolSlug, locale }: { toolSlug: Calc
         </button>
       </div>
 
-      <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
         <form
           className="rounded border border-slate-200 bg-slate-50 p-4"
           onSubmit={(event) => {
@@ -100,7 +100,7 @@ export default function CalcToolWorkspace({ toolSlug, locale }: { toolSlug: Calc
             run();
           }}
         >
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {definition.fields.map((field) => (
               <label key={field.key} className="block">
                 <span className="mb-2 block text-sm font-bold text-slate-700">{isZh ? field.label.zh : field.label.en}</span>

@@ -9,6 +9,11 @@
   body {
     @apply bg-slate-50 text-slate-900;
   }
+  /* 正文中的长 URL、WIFI: 载荷等无空格 token 在窄屏下允许折行，避免撑出横向滚动。 */
+  main p,
+  main li {
+    overflow-wrap: anywhere;
+  }
 }
 
 @layer utilities {

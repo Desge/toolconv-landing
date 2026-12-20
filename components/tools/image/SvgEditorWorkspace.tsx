@@ -203,7 +203,7 @@ export default function SvgEditorWorkspace({ locale }: { locale: Locale }) {
         </label>
       </div>
 
-      <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-4">
           <div className="rounded border border-slate-200 bg-slate-50 p-3">
             {sanitized.error ? (

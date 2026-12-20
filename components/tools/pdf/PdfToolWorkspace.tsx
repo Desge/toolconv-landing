@@ -197,7 +197,7 @@ function PdfFileList({ files, locale, onRemove, onMove }: { files: PdfInputFile[
   return (
     <div className="divide-y divide-slate-200 rounded border border-slate-200 bg-white">
       {files.map((item, index) => (
-        <div key={item.id} className="grid gap-3 px-3 py-3 text-sm md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
+        <div key={item.id} className="grid grid-cols-1 gap-3 px-3 py-3 text-sm md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
           <div className="min-w-0">
             <p className="truncate font-black text-slate-950">{item.file.name}</p>
             <p className="mt-1 text-xs text-slate-500">
@@ -378,7 +378,7 @@ function MergePdfTool({ locale }: { locale: Locale }) {
   };
 
   return (
-    <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
+    <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
       <div className="space-y-4 rounded border border-slate-200 bg-slate-50 p-4">
         <FilePicker accept=".pdf,application/pdf" multiple labelText={label(locale, "Choose PDF files", "选择 PDF 文件")} onFiles={addFiles} />
         <PdfFileList files={files} locale={locale} onMove={move} onRemove={(id) => setFiles((current) => current.filter((item) => item.id !== id))} />
@@ -430,11 +430,11 @@ function SplitPdfTool({ locale }: { locale: Locale }) {
   }, [file, locale, mode, pages, ranges]);
 
   return (
-    <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
+    <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
       <div className="space-y-4 rounded border border-slate-200 bg-slate-50 p-4">
         {!file ? <FilePicker accept=".pdf,application/pdf" multiple={false} labelText={label(locale, "Choose one PDF", "选择一个 PDF")} onFiles={chooseFile} /> : null}
         {file ? <PdfFileList files={[file]} locale={locale} onRemove={() => setFile(null)} /> : null}
-        <div className="grid gap-2 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
           {(["every-page", "by-range", "extract-pages"] as PdfSplitMode[]).map((item) => (
             <button key={item} type="button" onClick={() => setMode(item)} className={mode === item ? "rounded bg-teal-700 px-3 py-2 text-sm font-black text-white" : secondaryButtonClass}>
               {item === "every-page" ? label(locale, "Every page", "每页拆分") : item === "by-range" ? label(locale, "Ranges", "页码范围") : label(locale, "Extract", "提取页面")}
@@ -499,11 +499,11 @@ function JpgToPdfTool({ locale }: { locale: Locale }) {
   }, [images, locale, margin, orientation, pageSize]);
 
   return (
-    <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
+    <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
       <div className="space-y-4 rounded border border-slate-200 bg-slate-50 p-4">
         <FilePicker accept=".jpg,.jpeg,.png,image/jpeg,image/png" multiple labelText={label(locale, "Choose JPG or PNG images", "选择 JPG 或 PNG 图片")} onFiles={(files) => void addImages(files)} />
         {images.length ? (
-          <div className="grid gap-2">
+          <div className="grid grid-cols-1 gap-2">
             {images.map((image) => (
               <div key={image.id} className="flex items-center justify-between gap-3 rounded border border-slate-200 bg-white p-2">
                 <div className="flex min-w-0 items-center gap-3">
@@ -518,7 +518,7 @@ function JpgToPdfTool({ locale }: { locale: Locale }) {
             ))}
           </div>
         ) : null}
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <label>
             <span className="mb-2 block text-sm font-bold text-slate-700">{label(locale, "Page size", "页面尺寸")}</span>
             <select className={inputClass} value={pageSize} onChange={(event) => setPageSize(event.target.value as ImagePdfPageSize)}>
@@ -670,13 +670,13 @@ function RotatePdfTool({ locale }: { locale: Locale }) {
   }, [angle, file, locale]);
 
   return (
-    <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
+    <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
       <div className="space-y-4 rounded border border-slate-200 bg-slate-50 p-4">
         {!file ? <FilePicker accept={pdfAccept} multiple={false} labelText={label(locale, "Choose one PDF", "选择一个 PDF")} onFiles={chooseFile} /> : null}
         {file ? <PdfFileList files={[file]} locale={locale} onRemove={() => { setFile(null); setResult(null); }} /> : null}
         <div>
           <p className="mb-2 text-sm font-bold text-slate-700">{label(locale, "Rotation angle", "旋转角度")}</p>
-          <div className="grid gap-2 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             {rotationAngles.map((item) => (
               <button key={item} type="button" onClick={() => setAngle(item)} className={angle === item ? activeCompactButtonClass : compactButtonClass}>
                 {item}°
@@ -744,7 +744,7 @@ function WatermarkPdfTool({ locale }: { locale: Locale }) {
   }, [color, file, fontFamily, fontSize, locale, opacity, position, rotation, text]);
 
   return (
-    <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
+    <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
       <div className="space-y-4 rounded border border-slate-200 bg-slate-50 p-4">
         {!file ? <FilePicker accept={pdfAccept} multiple={false} labelText={label(locale, "Choose one PDF", "选择一个 PDF")} onFiles={chooseFile} /> : null}
         {file ? <PdfFileList files={[file]} locale={locale} onRemove={() => { setFile(null); setResult(null); }} /> : null}
@@ -752,7 +752,7 @@ function WatermarkPdfTool({ locale }: { locale: Locale }) {
           <span className="mb-2 block text-sm font-bold text-slate-700">{label(locale, "Watermark text", "水印文字")}</span>
           <input className={inputClass} value={text} onChange={(event) => setText(event.target.value)} placeholder="CONFIDENTIAL" />
         </label>
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <label>
             <span className="mb-2 block text-sm font-bold text-slate-700">{label(locale, "Font", "字体")}</span>
             <select className={inputClass} value={fontFamily} onChange={(event) => setFontFamily(event.target.value as PdfWatermarkFont)}>
@@ -770,7 +770,7 @@ function WatermarkPdfTool({ locale }: { locale: Locale }) {
             <input className={inputClass} type="number" min={0} max={360} value={rotation} onChange={(event) => setRotation(Number(event.target.value) || 0)} />
           </label>
         </div>
-        <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_140px]">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_140px]">
           <label>
             <span className="mb-2 block text-sm font-bold text-slate-700">{label(locale, "Opacity", "透明度")} · {opacity.toFixed(2)}</span>
             <input className="w-full accent-teal-600" type="range" min={0.05} max={0.8} step={0.01} value={opacity} onChange={(event) => setOpacity(Number(event.target.value))} />
@@ -782,7 +782,7 @@ function WatermarkPdfTool({ locale }: { locale: Locale }) {
         </div>
         <div>
           <p className="mb-2 text-sm font-bold text-slate-700">{label(locale, "Position", "位置")}</p>
-          <div className="grid gap-2 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             {watermarkPositions.map((item) => (
               <button key={item} type="button" onClick={() => setPosition(item)} className={position === item ? activeCompactButtonClass : compactButtonClass}>
                 {watermarkPositionLabel(locale, item)}
@@ -846,11 +846,11 @@ function PageNumbersPdfTool({ locale }: { locale: Locale }) {
   }, [color, file, fontSize, format, locale, position, startAt]);
 
   return (
-    <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
+    <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
       <div className="space-y-4 rounded border border-slate-200 bg-slate-50 p-4">
         {!file ? <FilePicker accept={pdfAccept} multiple={false} labelText={label(locale, "Choose one PDF", "选择一个 PDF")} onFiles={chooseFile} /> : null}
         {file ? <PdfFileList files={[file]} locale={locale} onRemove={() => { setFile(null); setResult(null); }} /> : null}
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <label>
             <span className="mb-2 block text-sm font-bold text-slate-700">{label(locale, "Start number", "起始数字")}</span>
             <input className={inputClass} type="number" min={1} max={9999} value={startAt} onChange={(event) => setStartAt(Math.max(1, Number(event.target.value) || 1))} />
@@ -866,7 +866,7 @@ function PageNumbersPdfTool({ locale }: { locale: Locale }) {
         </div>
         <div>
           <p className="mb-2 text-sm font-bold text-slate-700">{label(locale, "Format", "格式")}</p>
-          <div className="grid gap-2 sm:grid-cols-4">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-4">
             {pageNumberFormats.map((item) => (
               <button key={item} type="button" onClick={() => setFormat(item)} className={format === item ? activeCompactButtonClass : compactButtonClass}>
                 {pageNumberFormatLabel(locale, item)}
@@ -876,7 +876,7 @@ function PageNumbersPdfTool({ locale }: { locale: Locale }) {
         </div>
         <div>
           <p className="mb-2 text-sm font-bold text-slate-700">{label(locale, "Position", "位置")}</p>
-          <div className="grid gap-2 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             {pageNumberPositions.map((item) => (
               <button key={item} type="button" onClick={() => setPosition(item)} className={position === item ? activeCompactButtonClass : compactButtonClass}>
                 {pageNumberPositionLabel(locale, item)}
@@ -945,7 +945,7 @@ function OrganizePdfTool({ locale }: { locale: Locale }) {
   }, [file, locale, pageOrder]);
 
   return (
-    <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
+    <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
       <div className="space-y-4 rounded border border-slate-200 bg-slate-50 p-4">
         {!file ? <FilePicker accept={pdfAccept} multiple={false} labelText={label(locale, "Choose one PDF", "选择一个 PDF")} onFiles={chooseFile} /> : null}
         {file ? <PdfFileList files={[file]} locale={locale} onRemove={() => { setFile(null); setPageOrder(""); setResult(null); }} /> : null}
@@ -961,7 +961,7 @@ function OrganizePdfTool({ locale }: { locale: Locale }) {
             {label(locale, "Use comma-separated pages or ranges. Omit pages you want to remove.", "使用逗号分隔页码或范围。省略的页面会被删除。")}
           </p>
         </div>
-        <div className="grid gap-2 sm:grid-cols-4">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-4">
           <button type="button" disabled={!file?.pageCount} onClick={() => applyPreset("original")} className={secondaryButtonClass}>{label(locale, "Original", "原顺序")}</button>
           <button type="button" disabled={!file?.pageCount} onClick={() => applyPreset("reverse")} className={secondaryButtonClass}>{label(locale, "Reverse", "倒序")}</button>
           <button type="button" disabled={!file?.pageCount} onClick={() => applyPreset("odd")} className={secondaryButtonClass}>{label(locale, "Odd", "奇数页")}</button>
@@ -1021,11 +1021,11 @@ function CropPdfTool({ locale }: { locale: Locale }) {
   }, [file, locale, margins]);
 
   return (
-    <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
+    <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
       <div className="space-y-4 rounded border border-slate-200 bg-slate-50 p-4">
         {!file ? <FilePicker accept={pdfAccept} multiple={false} labelText={label(locale, "Choose one PDF", "选择一个 PDF")} onFiles={chooseFile} /> : null}
         {file ? <PdfFileList files={[file]} locale={locale} onRemove={() => { setFile(null); setResult(null); }} /> : null}
-        <div className="grid gap-4 md:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
           {(["top", "right", "bottom", "left"] as const).map((key) => (
             <label key={key}>
               <span className="mb-2 block text-sm font-bold text-slate-700">
@@ -1038,7 +1038,7 @@ function CropPdfTool({ locale }: { locale: Locale }) {
         <p className="text-xs leading-5 text-slate-500">
           {label(locale, "Margins use PDF points. 72 points equal 1 inch. The same crop is applied to every page.", "边距单位是 PDF points，72 points 等于 1 英寸。当前裁剪会应用到所有页面。")}
         </p>
-        <div className="grid gap-2 sm:grid-cols-4">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-4">
           {[0, 18, 36, 72].map((value) => (
             <button key={value} type="button" onClick={() => applyPreset(value)} className={secondaryButtonClass}>
               {value === 0 ? label(locale, "No crop", "不裁剪") : `${value} pt`}
@@ -1097,13 +1097,13 @@ function CompressPdfTool({ locale }: { locale: Locale }) {
   }, [file, level, locale]);
 
   return (
-    <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
+    <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
       <div className="space-y-4 rounded border border-slate-200 bg-slate-50 p-4">
         {!file ? <FilePicker accept={pdfAccept} multiple={false} labelText={label(locale, "Choose one PDF", "选择一个 PDF")} onFiles={chooseFile} /> : null}
         {file ? <PdfFileList files={[file]} locale={locale} onRemove={() => { setFile(null); setResult(null); }} /> : null}
         <div>
           <p className="mb-2 text-sm font-bold text-slate-700">{label(locale, "Compression level", "压缩级别")}</p>
-          <div className="grid gap-2 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             {compressionLevels.map((item) => (
               <button key={item} type="button" onClick={() => setLevel(item)} className={level === item ? activeCompactButtonClass : compactButtonClass}>
                 {compressionLevelLabel(locale, item)}
@@ -1173,14 +1173,14 @@ function PdfToImageTool({ locale, fixedFormat }: { locale: Locale; fixedFormat?:
   }, [extension, file, format, locale, quality, scale]);
 
   return (
-    <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
+    <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
       <div className="space-y-4 rounded border border-slate-200 bg-slate-50 p-4">
         {!file ? <FilePicker accept={pdfAccept} multiple={false} labelText={label(locale, "Choose one PDF", "选择一个 PDF")} onFiles={chooseFile} /> : null}
         {file ? <PdfFileList files={[file]} locale={locale} onRemove={() => { setFile(null); setResult(null); }} /> : null}
         {allowFormatChoice ? (
           <div>
             <p className="mb-2 text-sm font-bold text-slate-700">{label(locale, "Output format", "输出格式")}</p>
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {(["jpg", "png"] as PdfImageFormat[]).map((item) => (
                 <button key={item} type="button" onClick={() => setFormat(item)} className={format === item ? activeCompactButtonClass : compactButtonClass}>
                   {item.toUpperCase()}
@@ -1191,7 +1191,7 @@ function PdfToImageTool({ locale, fixedFormat }: { locale: Locale; fixedFormat?:
         ) : null}
         <div>
           <p className="mb-2 text-sm font-bold text-slate-700">{label(locale, "Resolution", "分辨率")}</p>
-          <div className="grid gap-2 sm:grid-cols-4">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-4">
             {renderScales.map((item) => (
               <button key={item} type="button" onClick={() => setScale(item)} className={scale === item ? activeCompactButtonClass : compactButtonClass}>
                 {renderScaleLabel(item)}
@@ -1296,7 +1296,7 @@ function PdfToTextTool({ locale }: { locale: Locale }) {
   }, [file, locale, pageBreaks]);
 
   return (
-    <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
+    <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
       <div className="space-y-4 rounded border border-slate-200 bg-slate-50 p-4">
         {!file ? <FilePicker accept={pdfAccept} multiple={false} labelText={label(locale, "Choose one PDF", "选择一个 PDF")} onFiles={chooseFile} /> : null}
         {file ? <PdfFileList files={[file]} locale={locale} onRemove={() => { setFile(null); setResult(null); }} /> : null}
@@ -1362,13 +1362,13 @@ function PdfToWordTool({ locale }: { locale: Locale }) {
   }, [file, includePageNumbers, locale, pageSeparator]);
 
   return (
-    <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
+    <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
       <div className="space-y-4 rounded border border-slate-200 bg-slate-50 p-4">
         {!file ? <FilePicker accept={pdfAccept} multiple={false} labelText={label(locale, "Choose one PDF", "选择一个 PDF")} onFiles={chooseFile} /> : null}
         {file ? <PdfFileList files={[file]} locale={locale} onRemove={() => { setFile(null); setResult(null); }} /> : null}
         <div>
           <p className="mb-2 text-sm font-bold text-slate-700">{label(locale, "Page separation", "页面分隔")}</p>
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {wordPageSeparators.map((item) => (
               <button key={item} type="button" onClick={() => setPageSeparator(item)} className={pageSeparator === item ? activeCompactButtonClass : compactButtonClass}>
                 {wordPageSeparatorLabel(locale, item)}
@@ -1436,13 +1436,13 @@ function PdfToExcelTool({ locale }: { locale: Locale }) {
   }, [file, locale, rowMode]);
 
   return (
-    <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
+    <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
       <div className="space-y-4 rounded border border-slate-200 bg-slate-50 p-4">
         {!file ? <FilePicker accept={pdfAccept} multiple={false} labelText={label(locale, "Choose one PDF", "选择一个 PDF")} onFiles={chooseFile} /> : null}
         {file ? <PdfFileList files={[file]} locale={locale} onRemove={() => { setFile(null); setResult(null); }} /> : null}
         <div>
           <p className="mb-2 text-sm font-bold text-slate-700">{label(locale, "Workbook rows", "工作簿行")}</p>
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {excelRowModes.map((item) => (
               <button key={item} type="button" onClick={() => setRowMode(item)} className={rowMode === item ? activeCompactButtonClass : compactButtonClass}>
                 {excelRowModeLabel(locale, item)}
@@ -1506,7 +1506,7 @@ function PdfToPowerPointTool({ locale }: { locale: Locale }) {
   }, [file, locale, slideTitle]);
 
   return (
-    <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
+    <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
       <div className="space-y-4 rounded border border-slate-200 bg-slate-50 p-4">
         {!file ? <FilePicker accept={pdfAccept} multiple={false} labelText={label(locale, "Choose one PDF", "选择一个 PDF")} onFiles={chooseFile} /> : null}
         {file ? <PdfFileList files={[file]} locale={locale} onRemove={() => { setFile(null); setResult(null); }} /> : null}
@@ -1577,7 +1577,7 @@ function EditPdfTool({ locale }: { locale: Locale }) {
   }, [color, file, fontSize, locale, pageNumber, pageScope, text, xPercent, yPercent]);
 
   return (
-    <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
+    <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
       <div className="space-y-4 rounded border border-slate-200 bg-slate-50 p-4">
         {!file ? <FilePicker accept={pdfAccept} multiple={false} labelText={label(locale, "Choose one PDF", "选择一个 PDF")} onFiles={chooseFile} /> : null}
         {file ? <PdfFileList files={[file]} locale={locale} onRemove={() => { setFile(null); setResult(null); }} /> : null}
@@ -1587,7 +1587,7 @@ function EditPdfTool({ locale }: { locale: Locale }) {
         </label>
         <div>
           <p className="mb-2 text-sm font-bold text-slate-700">{label(locale, "Apply to", "应用范围")}</p>
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <button type="button" onClick={() => setPageScope("page")} className={pageScope === "page" ? activeCompactButtonClass : compactButtonClass}>
               {label(locale, "One page", "指定页面")}
             </button>
@@ -1596,7 +1596,7 @@ function EditPdfTool({ locale }: { locale: Locale }) {
             </button>
           </div>
         </div>
-        <div className="grid gap-4 md:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
           <label>
             <span className="mb-2 block text-sm font-bold text-slate-700">{label(locale, "Page", "页码")}</span>
             <input className={inputClass} type="number" min={1} disabled={pageScope === "all"} value={pageNumber} onChange={(event) => setPageNumber(Math.max(1, Number(event.target.value) || 1))} />
@@ -1707,13 +1707,13 @@ function SignPdfTool({ locale }: { locale: Locale }) {
   const canRun = Boolean(file) && (mode === "text" ? signatureText.trim() : signatureImage) && !isProcessing;
 
   return (
-    <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
+    <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
       <div className="space-y-4 rounded border border-slate-200 bg-slate-50 p-4">
         {!file ? <FilePicker accept={pdfAccept} multiple={false} labelText={label(locale, "Choose one PDF", "选择一个 PDF")} onFiles={chooseFile} /> : null}
         {file ? <PdfFileList files={[file]} locale={locale} onRemove={() => { setFile(null); setResult(null); }} /> : null}
         <div>
           <p className="mb-2 text-sm font-bold text-slate-700">{label(locale, "Signature type", "签名类型")}</p>
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <button type="button" onClick={() => setMode("text")} className={mode === "text" ? activeCompactButtonClass : compactButtonClass}>
               {label(locale, "Typed signature", "文字签名")}
             </button>
@@ -1728,7 +1728,7 @@ function SignPdfTool({ locale }: { locale: Locale }) {
               <span className="mb-2 block text-sm font-bold text-slate-700">{label(locale, "Signature text", "签名文字")}</span>
               <input className={inputClass} value={signatureText} onChange={(event) => setSignatureText(event.target.value)} placeholder={label(locale, "Type your signature", "输入签名文字")} />
             </label>
-            <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_140px]">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_140px]">
               <label className="flex items-start gap-3 rounded border border-slate-200 bg-white p-3 text-sm font-semibold text-slate-700">
                 <input type="checkbox" checked={includeDate} onChange={(event) => setIncludeDate(event.target.checked)} className="mt-1 h-4 w-4 accent-teal-600" />
                 <span>{label(locale, "Add date below signature", "在签名下方添加日期")}</span>
@@ -1762,7 +1762,7 @@ function SignPdfTool({ locale }: { locale: Locale }) {
         )}
         <div>
           <p className="mb-2 text-sm font-bold text-slate-700">{label(locale, "Apply to", "应用范围")}</p>
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <button type="button" onClick={() => setPageScope("page")} className={pageScope === "page" ? activeCompactButtonClass : compactButtonClass}>
               {label(locale, "One page", "指定页面")}
             </button>
@@ -1771,7 +1771,7 @@ function SignPdfTool({ locale }: { locale: Locale }) {
             </button>
           </div>
         </div>
-        <div className="grid gap-4 md:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
           <label>
             <span className="mb-2 block text-sm font-bold text-slate-700">{label(locale, "Page", "页码")}</span>
             <input className={inputClass} type="number" min={1} disabled={pageScope === "all"} value={pageNumber} onChange={(event) => setPageNumber(Math.max(1, Number(event.target.value) || 1))} />
@@ -1791,7 +1791,7 @@ function SignPdfTool({ locale }: { locale: Locale }) {
         </div>
         <div>
           <p className="mb-2 text-sm font-bold text-slate-700">{label(locale, "Position", "位置")}</p>
-          <div className="grid gap-2 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             {signaturePositions.map((item) => (
               <button key={item} type="button" onClick={() => setPosition(item)} className={position === item ? activeCompactButtonClass : compactButtonClass}>
                 {signaturePositionLabel(locale, item)}
@@ -1863,11 +1863,11 @@ function ProtectPdfTool({ locale }: { locale: Locale }) {
   const canRun = Boolean(file) && password.length >= 4 && confirmPassword.length >= 4 && !isProcessing;
 
   return (
-    <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
+    <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
       <div className="space-y-4 rounded border border-slate-200 bg-slate-50 p-4">
         {!file ? <FilePicker accept={pdfAccept} multiple={false} labelText={label(locale, "Choose one PDF", "选择一个 PDF")} onFiles={chooseFile} /> : null}
         {file ? <PdfFileList files={[file]} locale={locale} onRemove={() => { setFile(null); setResult(null); }} /> : null}
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <label>
             <span className="mb-2 block text-sm font-bold text-slate-700">{label(locale, "Password", "密码")}</span>
             <input className={inputClass} type={showPassword ? "text" : "password"} value={password} onChange={(event) => setPassword(event.target.value)} placeholder={label(locale, "At least 4 characters", "至少 4 个字符")} />
@@ -1883,7 +1883,7 @@ function ProtectPdfTool({ locale }: { locale: Locale }) {
         </label>
         <div>
           <p className="mb-2 text-sm font-bold text-slate-700">{label(locale, "Encryption", "加密算法")}</p>
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {protectionAlgorithms.map((item) => (
               <button key={item} type="button" onClick={() => setAlgorithm(item)} className={algorithm === item ? activeCompactButtonClass : compactButtonClass}>
                 {item}
@@ -1891,7 +1891,7 @@ function ProtectPdfTool({ locale }: { locale: Locale }) {
             ))}
           </div>
         </div>
-        <div className="grid gap-3 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
           <label className="flex items-start gap-3 rounded border border-slate-200 bg-white p-3 text-sm font-semibold text-slate-700">
             <input type="checkbox" checked={allowPrinting} onChange={(event) => setAllowPrinting(event.target.checked)} className="mt-1 h-4 w-4 accent-teal-600" />
             <span>{label(locale, "Allow printing", "允许打印")}</span>
@@ -1957,7 +1957,7 @@ function UnlockPdfTool({ locale }: { locale: Locale }) {
   }, [file, locale, password]);
 
   return (
-    <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
+    <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
       <div className="space-y-4 rounded border border-slate-200 bg-slate-50 p-4">
         {!file ? <FilePicker accept={pdfAccept} multiple={false} labelText={label(locale, "Choose one protected PDF", "选择一个加密 PDF")} onFiles={chooseFile} /> : null}
         {file ? <PdfFileList files={[file]} locale={locale} onRemove={() => { setFile(null); setResult(null); }} /> : null}
@@ -2025,13 +2025,13 @@ function HeicToPdfTool({ locale }: { locale: Locale }) {
   }, [files, locale, margin, orientation, pageSize]);
 
   return (
-    <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
+    <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
       <div className="space-y-4 rounded border border-slate-200 bg-slate-50 p-4">
         <FilePicker accept={heicAccept} multiple labelText={label(locale, "Choose HEIC or HEIF images", "选择 HEIC 或 HEIF 图片")} onFiles={chooseFiles} />
         {files.length ? (
           <div className="divide-y divide-slate-200 rounded border border-slate-200 bg-white">
             {files.map((file, index) => (
-              <div key={`${file.name}-${file.lastModified}-${index}`} className="grid gap-3 px-3 py-3 text-sm md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
+              <div key={`${file.name}-${file.lastModified}-${index}`} className="grid grid-cols-1 gap-3 px-3 py-3 text-sm md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
                 <div className="min-w-0">
                   <p className="truncate font-black text-slate-950">{file.name}</p>
                   <p className="mt-1 text-xs text-slate-500">{formatFileSize(file.size, locale)}</p>
@@ -2043,7 +2043,7 @@ function HeicToPdfTool({ locale }: { locale: Locale }) {
             ))}
           </div>
         ) : null}
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <label>
             <span className="mb-2 block text-sm font-bold text-slate-700">{label(locale, "Page size", "页面尺寸")}</span>
             <select className={inputClass} value={pageSize} onChange={(event) => setPageSize(event.target.value as ImagePdfPageSize)}>
@@ -2130,13 +2130,13 @@ function OcrPdfTool({ locale }: { locale: Locale }) {
     : "";
 
   return (
-    <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
+    <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
       <div className="space-y-4 rounded border border-slate-200 bg-slate-50 p-4">
         {!file ? <FilePicker accept={pdfAccept} multiple={false} labelText={label(locale, "Choose a scanned PDF", "选择扫描版 PDF")} onFiles={chooseFile} /> : null}
         {file ? <PdfFileList files={[file]} locale={locale} onRemove={() => { setFile(null); setResult(null); setProgress(null); }} /> : null}
         <div>
           <p className="mb-2 text-sm font-bold text-slate-700">{label(locale, "OCR language", "OCR 语言")}</p>
-          <div className="grid gap-2 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             {ocrLanguages.map((item) => (
               <button key={item} type="button" onClick={() => setLanguage(item)} className={language === item ? activeCompactButtonClass : compactButtonClass}>
                 {ocrLanguageLabel(locale, item)}
@@ -2201,7 +2201,7 @@ function OfficeToPdfTool({ locale, source }: { locale: Locale; source: "word" | 
   }, [file, includeEmptyRows, isWord, locale, margin, pageSize]);
 
   return (
-    <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
+    <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
       <div className="space-y-4 rounded border border-slate-200 bg-slate-50 p-4">
         {!file ? (
           <FilePicker
@@ -2212,10 +2212,10 @@ function OfficeToPdfTool({ locale, source }: { locale: Locale; source: "word" | 
           />
         ) : null}
         {file ? <PdfFileList files={[file]} locale={locale} onRemove={() => { setFile(null); setResult(null); }} /> : null}
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div>
             <p className="mb-2 text-sm font-bold text-slate-700">{label(locale, "Page size", "页面尺寸")}</p>
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {textPdfPageSizes.map((item) => (
                 <button key={item} type="button" onClick={() => setPageSize(item)} className={pageSize === item ? activeCompactButtonClass : compactButtonClass}>
                   {item.toUpperCase()}
@@ -2225,7 +2225,7 @@ function OfficeToPdfTool({ locale, source }: { locale: Locale; source: "word" | 
           </div>
           <div>
             <p className="mb-2 text-sm font-bold text-slate-700">{label(locale, "Margins", "边距")}</p>
-            <div className="grid gap-2 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
               {textPdfMargins.map((item) => (
                 <button key={item} type="button" onClick={() => setMargin(item)} className={margin === item ? activeCompactButtonClass : compactButtonClass}>
                   {textPdfMarginLabel(locale, item)}
@@ -2294,7 +2294,7 @@ function TextDocumentPdfTool({ locale, source }: { locale: Locale; source: TextP
   }, [content, fileName, locale, margin, pageSize, source]);
 
   return (
-    <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
+    <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
       <div className="space-y-4 rounded border border-slate-200 bg-slate-50 p-4">
         <FilePicker
           accept={isHtml ? ".html,.htm,text/html" : ".md,.markdown,text/markdown,text/plain"}
@@ -2310,10 +2310,10 @@ function TextDocumentPdfTool({ locale, source }: { locale: Locale; source: TextP
             onChange={(event) => { setContent(event.target.value); setResult(null); }}
           />
         </label>
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div>
             <p className="mb-2 text-sm font-bold text-slate-700">{label(locale, "Page size", "页面尺寸")}</p>
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {textPdfPageSizes.map((item) => (
                 <button key={item} type="button" onClick={() => setPageSize(item)} className={pageSize === item ? activeCompactButtonClass : compactButtonClass}>
                   {item.toUpperCase()}
@@ -2323,7 +2323,7 @@ function TextDocumentPdfTool({ locale, source }: { locale: Locale; source: TextP
           </div>
           <div>
             <p className="mb-2 text-sm font-bold text-slate-700">{label(locale, "Margins", "边距")}</p>
-            <div className="grid gap-2 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
               {textPdfMargins.map((item) => (
                 <button key={item} type="button" onClick={() => setMargin(item)} className={margin === item ? activeCompactButtonClass : compactButtonClass}>
                   {textPdfMarginLabel(locale, item)}

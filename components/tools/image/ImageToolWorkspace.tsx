@@ -487,7 +487,7 @@ export default function ImageToolWorkspace({
 
         {collageFiles.length > 0 && (
           <div className="mt-5 space-y-5">
-            <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
               <div className="rounded border border-slate-200 bg-slate-50 p-3">
                 <div className="mb-3 flex items-center justify-between gap-3">
                   <p className="text-sm font-black text-slate-950">
@@ -661,7 +661,7 @@ export default function ImageToolWorkspace({
 
       {file && source && (
         <div className="mt-5 space-y-5">
-          <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
             <div className="rounded border border-slate-200 bg-slate-50 p-3">
               <img src={source.url} alt={file.name} className="max-h-[420px] w-full rounded object-contain" />
               <div className="mt-3 flex flex-wrap gap-3 text-sm text-slate-600">
@@ -1050,7 +1050,7 @@ export default function ImageToolWorkspace({
                   {isZh ? "下载调色板" : "Download palette"}
                 </button>
               </div>
-              <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
                 {paletteColors.map((color) => (
                   <button
                     key={color.hex}
@@ -1111,7 +1111,7 @@ export default function ImageToolWorkspace({
                 rows={5}
                 className="mt-4 w-full rounded border border-slate-200 bg-white p-3 font-mono text-xs leading-5 text-slate-700"
               />
-              <div className="mt-4 grid gap-3 md:grid-cols-2">
+              <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
                 {[
                   { label: "HTML", value: htmlSnippet },
                   { label: "CSS", value: cssSnippet },
@@ -1187,7 +1187,7 @@ export default function ImageToolWorkspace({
                 </div>
               </div>
               <div
-                className="mt-4 grid max-w-xl gap-2"
+                className="mt-4 grid grid-cols-1 max-w-xl gap-2"
                 style={{ gridTemplateColumns: `repeat(${INSTAGRAM_GRID_LAYOUTS[gridLayoutIndex].cols}, minmax(0, 1fr))` }}
               >
                 {gridTiles.map((tile) => (

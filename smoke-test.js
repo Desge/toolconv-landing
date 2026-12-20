@@ -304,6 +304,30 @@ const results = { pass: [], fail: [], warnings: [], shots: [] };
     results.fail.push({ item: '错误提示 role=alert', reason: e.message });
   }
 
+  // ---------- 14. 移动端窄屏下工具页无横向溢出 ----------
+  try {
+    const overflowCases = [
+      { width: 320, routes: ['/tools/svg-editor/', '/zh/tools/svg-editor/', '/tools/barcode-generator/', '/tools/bmr-calculator/', '/tools/open-graph-preview/', '/tools/sitemap-validator/', '/zh/tools/sitemap-validator/', '/tools/wifi-qr-code-generator/', '/zh/tools/wifi-qr-code-generator/', '/convert/word-to-pdf/', '/convert/excel-to-pdf/', '/tools/uuid-generator/'] },
+      { width: 390, routes: ['/tools/svg-editor/', '/zh/tools/svg-editor/', '/tools/barcode-generator/', '/zh/tools/barcode-generator/', '/tools/qr-code-with-logo/', '/zh/tools/qr-code-with-logo/'] },
+    ];
+    const overflowing = [];
+    for (const testCase of overflowCases) {
+      const mobileCtx = await browser.newContext({ viewport: { width: testCase.width, height: 844 } });
+      const mobilePage = await mobileCtx.newPage();
+      for (const route of testCase.routes) {
+        await mobilePage.goto(BASE + route, { waitUntil: 'load' });
+        await mobilePage.waitForTimeout(650);
+        const scrollWidth = await mobilePage.evaluate(() => document.documentElement.scrollWidth);
+        if (scrollWidth > testCase.width + 1) overflowing.push(`${testCase.width}px ${route} -> ${scrollWidth}`);
+      }
+      await mobileCtx.close();
+    }
+    assert.deepEqual(overflowing, [], '窄屏横向溢出: ' + overflowing.join('; '));
+    results.pass.push('移动端 320/390px 代表工具页无横向溢出');
+  } catch (e) {
+    results.fail.push({ item: '移动端工具页横向溢出', reason: e.message });
+  }
+
   await browser.close();
 
   // 输出汇总

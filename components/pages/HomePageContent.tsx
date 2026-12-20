@@ -62,7 +62,7 @@ export default function HomePageContent({ locale }: { locale: Locale }) {
       <JsonLd data={organizationSchema(locale)} />
 
       <section className="border-b border-slate-200 pb-6">
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-end">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-end">
           <div>
             <h1 className="text-3xl font-black tracking-tight text-slate-950 md:text-4xl">
               {isZh ? "日常文件、数据和计算工具" : "Tools for everyday files, data, and calculations"}
@@ -99,7 +99,7 @@ export default function HomePageContent({ locale }: { locale: Locale }) {
 
       <section className="border-b border-slate-200 py-6">
         <h2 className="text-xl font-black tracking-tight text-slate-950">{isZh ? "按任务选工具" : "Choose a tool for your task"}</h2>
-        <div className="mt-4 grid gap-3 md:grid-cols-3">
+        <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
           {taskExamples.map(({ slug, title, detail }) => (
             <div key={slug} className="rounded border border-slate-200 bg-white p-4">
               <h3 className="font-bold text-slate-950">
@@ -195,7 +195,7 @@ export default function HomePageContent({ locale }: { locale: Locale }) {
       </section>
 
       <section className="border-t border-slate-200 py-8">
-        <div className="grid gap-4 lg:grid-cols-[1fr_2fr]">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_2fr]">
           <div>
             <h2 className="text-xl font-black text-slate-950">
               {isZh ? "澳大利亚税务工具" : "Australian tax tools"}
@@ -204,7 +204,7 @@ export default function HomePageContent({ locale }: { locale: Locale }) {
               {isZh ? "为澳大利亚报税整理材料，或估算工作采购和居家办公的抵扣。" : "Prepare documents for an Australian tax return or estimate deductions for work purchases and working from home."}
             </p>
           </div>
-          <div className="grid gap-3 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
             {[
               {
                 href: "/au/eofy-tax-savings-calculator/",

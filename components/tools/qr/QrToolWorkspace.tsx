@@ -175,7 +175,7 @@ function QrContentFields({
 
   if (kind === "vcard") {
     return (
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {input("name")}
         {input("phone", "tel")}
         {input("email", "email")}
@@ -213,7 +213,7 @@ function QrContentFields({
   if (kind === "phone") return <>{input("phone", "tel")}</>;
 
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
       <div className="md:col-span-2">{input("eventTitle")}</div>
       {input("start", values.allDay ? "date" : "datetime-local")}
       {input("end", values.allDay ? "date" : "datetime-local")}
@@ -243,7 +243,7 @@ function DesignControls({ locale, design, setDesign }: { locale: Locale; design:
   return (
     <div className="space-y-4 rounded border border-slate-200 bg-white p-4">
       <p className="text-sm font-black text-slate-950">{tr(locale, "Design", "样式")}</p>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Field label={tr(locale, "Foreground", "前景色")} htmlFor="qr-foreground">
           <input id="qr-foreground" type="color" className="h-10 w-full rounded border border-slate-300 bg-white p-1" value={design.foreground} onChange={(event) => update("foreground", event.target.value)} />
         </Field>
@@ -347,7 +347,7 @@ function QrGeneratorTool({ toolSlug, locale }: { toolSlug: QrGeneratorSlug; loca
       intro={tr(locale, "Generate a static QR code locally with SVG preview and download.", "在本地生成静态二维码，支持 SVG 预览和下载。")}
       locale={locale}
     >
-      <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-4">
           <div className="space-y-4 rounded border border-slate-200 bg-slate-50 p-4">
             <div className="flex items-center justify-between gap-3">
@@ -362,7 +362,7 @@ function QrGeneratorTool({ toolSlug, locale }: { toolSlug: QrGeneratorSlug; loca
 
         <div className="space-y-4 rounded border border-slate-200 bg-white p-4">
           <p className="text-sm font-black text-slate-950">{tr(locale, "Preview", "预览")}</p>
-          <div className="grid aspect-square place-items-center rounded border border-slate-200 bg-slate-50 p-4">
+          <div className="grid grid-cols-1 aspect-square place-items-center rounded border border-slate-200 bg-slate-50 p-4">
             {result ? (
               <img src={result.dataUrl} alt={tr(locale, "Generated QR code", "生成的二维码")} className="h-full w-full object-contain" />
             ) : (
@@ -377,7 +377,7 @@ function QrGeneratorTool({ toolSlug, locale }: { toolSlug: QrGeneratorSlug; loca
               {result.warnings.map((warning) => (
                 <p key={warning} className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-800">{localizeToolText(locale, warning)}</p>
               ))}
-              <div className="grid gap-2 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <button type="button" className={primaryButtonClass} onClick={() => downloadText(result.svg, `${toolSlug}.svg`, "image/svg+xml")}>
                   {tr(locale, "Download SVG", "下载 SVG")}
                 </button>
@@ -464,7 +464,7 @@ function BulkQrTool({ locale }: { locale: Locale }) {
       intro={tr(locale, "Create up to 100 static URL QR codes in a local ZIP package.", "在本地一次生成最多 100 个 URL 静态二维码 ZIP 包。")}
       locale={locale}
     >
-      <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-4 rounded border border-slate-200 bg-slate-50 p-4">
           <Field label={tr(locale, "URLs or CSV", "URL 或 CSV")} htmlFor="bulk-qr-input">
             <textarea id="bulk-qr-input" rows={13} className={textAreaClass} value={input} onChange={(event) => setInput(event.target.value)} spellCheck={false} />
@@ -472,7 +472,7 @@ function BulkQrTool({ locale }: { locale: Locale }) {
           <p className="text-xs leading-5 text-slate-500">
             {tr(locale, "Use plain URLs or name,url CSV rows. Header is optional. ZIP files are generated locally.", "支持纯 URL 或 name,url CSV；表头可选；ZIP 完全在浏览器本地生成。")}
           </p>
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <div className="rounded border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm font-bold text-emerald-800">
               {validRows.length} {tr(locale, "valid", "有效")}
             </div>
@@ -515,7 +515,7 @@ function BulkQrTool({ locale }: { locale: Locale }) {
               ))}
             </div>
           ) : (
-            <div className="grid min-h-[300px] place-items-center rounded border border-dashed border-slate-300 bg-slate-50 px-4 text-center text-sm text-slate-500">
+            <div className="grid grid-cols-1 min-h-[300px] place-items-center rounded border border-dashed border-slate-300 bg-slate-50 px-4 text-center text-sm text-slate-500">
               <p><strong className="block text-slate-700">{validRows.length} {tr(locale, "codes ready", "个二维码待生成")}</strong>{tr(locale, "Generate the ZIP to see the first eight previews.", "生成 ZIP 后可查看前 8 个预览。")}</p>
             </div>
           )}
@@ -631,7 +631,7 @@ function ScannerTool({ locale }: { locale: Locale }) {
       locale={locale}
     >
       <section
-        className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]"
+        className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_420px]"
         onPaste={(event) => {
           const file = Array.from(event.clipboardData.files).find((item) => item.type.startsWith("image/"));
           if (file) {
@@ -669,7 +669,7 @@ function ScannerTool({ locale }: { locale: Locale }) {
 
         <div className="space-y-4 rounded border border-slate-200 bg-white p-4">
           <p className="text-sm font-black text-slate-950">{tr(locale, "Scan result", "扫描结果")}</p>
-          <div className="grid min-h-[260px] place-items-center overflow-hidden rounded border border-slate-200 bg-slate-50 p-4">
+          <div className="grid grid-cols-1 min-h-[260px] place-items-center overflow-hidden rounded border border-slate-200 bg-slate-50 p-4">
             {status === "camera" ? (
               <video ref={videoRef} muted playsInline className="max-h-[360px] w-full rounded bg-slate-950" />
             ) : preview ? (
@@ -765,7 +765,7 @@ function BarcodeTool({ locale }: { locale: Locale }) {
       intro={tr(locale, "Generate Code 128, Code 39, EAN, UPC, and ITF barcodes locally.", "在本地生成 Code 128、Code 39、EAN、UPC 和 ITF 条码。")}
       locale={locale}
     >
-      <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
+      <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
         <div className="space-y-4 rounded border border-slate-200 bg-slate-50 p-4">
           <Field label={tr(locale, "Barcode format", "条码格式")} htmlFor="barcode-format">
             <select id="barcode-format" className={inputClass} value={format} onChange={(event) => loadExample(event.target.value as BarcodeFormat)}>
@@ -776,7 +776,7 @@ function BarcodeTool({ locale }: { locale: Locale }) {
             <input id="barcode-value" className={`${inputClass} font-mono`} value={value} onChange={(event) => setValue(event.target.value)} autoComplete="off" />
           </Field>
           <p className="text-xs leading-5 text-slate-500">{locale === "zh" ? definition.description.zh : definition.description.en}</p>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Field label={tr(locale, "Bars", "条码颜色")} htmlFor="barcode-foreground">
               <input id="barcode-foreground" type="color" className="h-10 w-full rounded border border-slate-300 bg-white p-1" value={foreground} onChange={(event) => setForeground(event.target.value)} />
             </Field>
@@ -794,7 +794,7 @@ function BarcodeTool({ locale }: { locale: Locale }) {
         </div>
         <div className="space-y-4 rounded border border-slate-200 bg-white p-4">
           <p className="text-sm font-black text-slate-950">{definition.label}</p>
-          <div className="grid min-h-[260px] place-items-center overflow-auto rounded border border-slate-200 bg-white p-4">
+          <div className="grid grid-cols-1 min-h-[260px] place-items-center overflow-auto rounded border border-slate-200 bg-white p-4">
             {!normalized && <p className="text-center text-sm text-slate-500">{tr(locale, "Enter valid data to generate a barcode.", "输入有效数据后即可生成条码。")}</p>}
             <canvas ref={canvasRef} aria-label={tr(locale, "Generated barcode preview", "生成的条码预览")} />
           </div>
@@ -804,7 +804,7 @@ function BarcodeTool({ locale }: { locale: Locale }) {
                 <span className="font-bold">{tr(locale, "Encoded value", "编码值")}: </span>
                 <code>{normalized}</code>
               </div>
-              <div className="grid gap-2 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <button type="button" className={primaryButtonClass} onClick={() => canvasRef.current && downloadDataUrl(canvasRef.current.toDataURL("image/png"), `${format}-${normalized}.png`)}>
                   PNG
                 </button>
@@ -870,9 +870,9 @@ function PrintableLabelsTool({ locale }: { locale: Locale }) {
       intro={tr(locale, "Create printable barcode label sheets from name,value rows.", "根据 name,value 行生成可打印条码标签纸。")}
       locale={locale}
     >
-      <div className="mt-5 grid gap-4 xl:grid-cols-[390px_minmax(0,1fr)]">
+      <div className="mt-5 grid grid-cols-1 gap-4 xl:grid-cols-[390px_minmax(0,1fr)]">
         <div className="space-y-4 rounded border border-slate-200 bg-slate-50 p-4">
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-1">
             <Field label={tr(locale, "Barcode format", "条码格式")} htmlFor="label-format">
               <select
                 id="label-format"
@@ -936,7 +936,7 @@ function PrintableLabelsTool({ locale }: { locale: Locale }) {
 
         <div className="overflow-auto rounded border border-slate-200 bg-slate-100 p-4">
           <div
-            className="mx-auto grid content-start gap-[3mm] bg-white p-[10mm] text-slate-950 shadow-sm"
+            className="mx-auto grid grid-cols-1 content-start gap-[3mm] bg-white p-[10mm] text-slate-950 shadow-sm"
             style={{ ...paperStyle, gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
             aria-label={tr(locale, "Printable barcode label preview", "可打印条码标签预览")}
           >
@@ -997,7 +997,7 @@ function Gs1Tool({ locale }: { locale: Locale }) {
       locale={locale}
     >
       <form
-        className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px]"
+        className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_380px]"
         onSubmit={(event) => {
           event.preventDefault();
           run();

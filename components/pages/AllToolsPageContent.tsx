@@ -36,7 +36,7 @@ export default function AllToolsPageContent({ locale }: { locale: Locale }) {
         <span className="font-medium text-slate-700">{isZh ? "全部工具" : "All Tools"}</span>
       </nav>
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-end">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-end">
         <div>
           <h1 className="text-3xl font-black tracking-tight text-slate-950">
             {title}

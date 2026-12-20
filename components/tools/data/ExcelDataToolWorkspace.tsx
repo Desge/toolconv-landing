@@ -85,7 +85,7 @@ export default function ExcelDataToolWorkspace({ toolSlug, locale }: { toolSlug:
         </p>
       </div>
 
-      <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-4 rounded border border-slate-200 bg-slate-50 p-4">
           {needsFile ? (
             <label className="flex min-h-[180px] cursor-pointer flex-col items-center justify-center rounded border-2 border-dashed border-slate-300 bg-white px-4 py-8 text-center hover:border-teal-400 hover:bg-teal-50 focus-within:border-teal-500 focus-within:bg-teal-50 focus-within:ring-2 focus-within:ring-teal-500 focus-within:ring-offset-2">

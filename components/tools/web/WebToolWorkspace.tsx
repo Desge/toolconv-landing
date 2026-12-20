@@ -192,7 +192,7 @@ function UtmTool({ locale }: { locale: Locale }) {
 
   return (
     <form
-      className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]"
+      className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_420px]"
       onSubmit={(event) => {
         event.preventDefault();
         run();
@@ -202,7 +202,7 @@ function UtmTool({ locale }: { locale: Locale }) {
         <Field labelText={label(locale, "Base URL", "基础 URL")} htmlFor="utm-base-url">
           <input id="utm-base-url" className={inputClass} value={values.baseUrl} onChange={(event) => update("baseUrl", event.target.value)} />
         </Field>
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {fields.map(([key, fieldLabel, required]) => (
             <Field key={key} labelText={`${fieldLabel}${required ? " *" : ""}`} htmlFor={`utm-${key}`}>
               <input id={`utm-${key}`} className={inputClass} value={values[key]} onChange={(event) => update(key, event.target.value)} />
@@ -246,7 +246,7 @@ function MetaTool({ locale }: { locale: Locale }) {
 
   return (
     <form
-      className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]"
+      className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_420px]"
       onSubmit={(event) => {
         event.preventDefault();
         run();
@@ -262,7 +262,7 @@ function MetaTool({ locale }: { locale: Locale }) {
         <Field labelText="Canonical URL" htmlFor="meta-canonical">
           <input id="meta-canonical" className={inputClass} value={values.canonical} onChange={(event) => update("canonical", event.target.value)} />
         </Field>
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <Field labelText={label(locale, "Social image URL", "社交图片 URL")} htmlFor="meta-image">
             <input id="meta-image" className={inputClass} value={values.image} onChange={(event) => update("image", event.target.value)} />
           </Field>
@@ -324,7 +324,7 @@ function OpenGraphPreviewTool({ locale }: { locale: Locale }) {
 
   return (
     <form
-      className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]"
+      className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_420px]"
       onSubmit={(event) => {
         event.preventDefault();
         run();
@@ -398,7 +398,7 @@ function HreflangTool({ locale }: { locale: Locale }) {
 
   return (
     <form
-      className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]"
+      className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_420px]"
       onSubmit={(event) => {
         event.preventDefault();
         run();
@@ -454,7 +454,7 @@ function SubnetTool({ locale }: { locale: Locale }) {
 
   return (
     <form
-      className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]"
+      className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_420px]"
       onSubmit={(event) => {
         event.preventDefault();
         run();
@@ -503,7 +503,7 @@ function JwtTool({ locale }: { locale: Locale }) {
 
   return (
     <form
-      className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]"
+      className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_420px]"
       onSubmit={(event) => {
         event.preventDefault();
         run();
@@ -556,7 +556,7 @@ function UuidTool({ locale }: { locale: Locale }) {
 
   return (
     <form
-      className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]"
+      className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_420px]"
       onSubmit={(event) => {
         event.preventDefault();
         run();
@@ -596,7 +596,7 @@ function HashTool({ locale }: { locale: Locale }) {
 
   return (
     <form
-      className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]"
+      className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_420px]"
       onSubmit={(event) => {
         event.preventDefault();
         void run();
@@ -669,7 +669,7 @@ function RemoteTool({ locale, checkSlug }: { locale: Locale; checkSlug: RemoteCh
 
   return (
     <form
-      className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]"
+      className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_420px]"
       onSubmit={(event) => {
         event.preventDefault();
         void run();

@@ -147,7 +147,7 @@ export default function DataToolWorkspace({ toolSlug, locale }: { toolSlug: Data
         </div>
       </div>
 
-      <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-4">
           <label className="block">
             <span className="mb-2 block text-sm font-bold text-slate-700">{isZh ? "输入" : "Input"}</span>

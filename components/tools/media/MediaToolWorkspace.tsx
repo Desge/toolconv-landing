@@ -401,7 +401,7 @@ export default function MediaToolWorkspace({ toolSlug, locale }: { toolSlug: Med
         <p className="mt-2 text-sm leading-6 text-slate-600">{toolIntro(locale, toolSlug)}</p>
       </div>
 
-      <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
+      <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
         <div className="space-y-4 rounded border border-slate-200 bg-slate-50 p-4">
           <FilePicker accept={acceptForTool(toolSlug)} multiple={canUseMultiple(toolSlug)} labelText={label(locale, "Choose media files", "选择媒体文件")} onFiles={chooseFiles} />
           {toolSlug === "video-subtitles" ? (
@@ -411,7 +411,7 @@ export default function MediaToolWorkspace({ toolSlug, locale }: { toolSlug: Med
           {files.length ? (
             <div className="divide-y divide-slate-200 rounded border border-slate-200 bg-white">
               {files.map((file, index) => (
-                <div key={`${file.name}-${index}`} className="grid gap-3 px-3 py-3 text-sm md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
+                <div key={`${file.name}-${index}`} className="grid grid-cols-1 gap-3 px-3 py-3 text-sm md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
                   <div className="min-w-0">
                     <p className="truncate font-black text-slate-950">{file.name}</p>
                     <p className="mt-1 text-xs text-slate-500">{formatFileSize(file.size, locale)}</p>
@@ -433,7 +433,7 @@ export default function MediaToolWorkspace({ toolSlug, locale }: { toolSlug: Med
           {showAudioFormat ? (
             <div>
               <p className="mb-2 text-sm font-bold text-slate-700">{label(locale, "Output audio format", "输出音频格式")}</p>
-              <div className="grid gap-2 sm:grid-cols-4">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-4">
                 {(toolSlug === "audio-extract" || toolSlug === "video-extract-audio" ? audioExtractionFormats : audioFormats).map((item) => (
                   <button key={item} type="button" onClick={() => setAudioFormat(item)} className={audioFormat === item ? activeCompactButtonClass : compactButtonClass}>
                     {item.toUpperCase()}
@@ -446,7 +446,7 @@ export default function MediaToolWorkspace({ toolSlug, locale }: { toolSlug: Med
           {showVideoFormat ? (
             <div>
               <p className="mb-2 text-sm font-bold text-slate-700">{label(locale, "Output video format", "输出视频格式")}</p>
-              <div className="grid gap-2 sm:grid-cols-5">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-5">
                 {videoFormats.map((item) => (
                   <button key={item} type="button" onClick={() => setVideoFormat(item)} className={videoFormat === item ? activeCompactButtonClass : compactButtonClass}>
                     {item.toUpperCase()}
@@ -457,7 +457,7 @@ export default function MediaToolWorkspace({ toolSlug, locale }: { toolSlug: Med
           ) : null}
 
           {showTimeRange ? (
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <label>
                 <span className="mb-2 block text-sm font-bold text-slate-700">{label(locale, "Start time", "开始时间")}</span>
                 <input className={inputClass} value={startTime} onChange={(event) => setStartTime(event.target.value)} placeholder={toolSlug === "audio-trim" ? "0" : "00:00:00"} />
@@ -472,7 +472,7 @@ export default function MediaToolWorkspace({ toolSlug, locale }: { toolSlug: Med
           {showBitrate ? (
             <div>
               <p className="mb-2 text-sm font-bold text-slate-700">{label(locale, "Audio bitrate", "音频码率")}</p>
-              <div className="grid gap-2 sm:grid-cols-5">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-5">
                 {bitrates.map((item) => (
                   <button key={item} type="button" onClick={() => setBitrate(item)} className={bitrate === item ? activeCompactButtonClass : compactButtonClass}>
                     {item}
@@ -510,7 +510,7 @@ export default function MediaToolWorkspace({ toolSlug, locale }: { toolSlug: Med
           ) : null}
 
           {toolSlug === "video-resize" ? (
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <label>
                 <span className="mb-2 block text-sm font-bold text-slate-700">{label(locale, "Width", "宽度")}</span>
                 <input type="number" min={16} className={inputClass} value={width} onChange={(event) => setWidth(Number(event.target.value) || 1280)} />
@@ -525,7 +525,7 @@ export default function MediaToolWorkspace({ toolSlug, locale }: { toolSlug: Med
           {toolSlug === "video-rotate" ? (
             <div>
               <p className="mb-2 text-sm font-bold text-slate-700">{label(locale, "Rotation", "旋转")}</p>
-              <div className="grid gap-2 sm:grid-cols-5">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-5">
                 {rotations.map((item) => (
                   <button key={item} type="button" onClick={() => setRotation(item)} className={rotation === item ? activeCompactButtonClass : compactButtonClass}>
                     {item === "flip-h" ? label(locale, "Flip H", "水平翻转") : item === "flip-v" ? label(locale, "Flip V", "垂直翻转") : `${item}°`}
@@ -536,7 +536,7 @@ export default function MediaToolWorkspace({ toolSlug, locale }: { toolSlug: Med
           ) : null}
 
           {toolSlug === "video-to-gif" ? (
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <label>
                 <span className="mb-2 block text-sm font-bold text-slate-700">FPS · {fps}</span>
                 <input type="range" min={5} max={30} value={fps} onChange={(event) => setFps(Number(event.target.value))} className="w-full accent-teal-600" />

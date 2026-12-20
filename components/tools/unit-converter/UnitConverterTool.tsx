@@ -54,7 +54,7 @@ export default function UnitConverterTool({
         </div>
       </div>
 
-      <div className="mt-5 grid gap-4 lg:grid-cols-[1fr_auto_1fr] lg:items-end">
+      <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[1fr_auto_1fr] lg:items-end">
         <label className="block">
           <span className="mb-2 block text-sm font-bold text-slate-700">{isZh ? "输入数值" : "Value"}</span>
           <input
@@ -83,7 +83,7 @@ export default function UnitConverterTool({
         </div>
       </div>
 
-      <div className="mt-4 grid gap-4 md:grid-cols-2">
+      <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
         <label className="block">
           <span className="mb-2 block text-sm font-bold text-slate-700">{isZh ? "从" : "From"}</span>
           <select
