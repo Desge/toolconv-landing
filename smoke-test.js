@@ -200,9 +200,42 @@ const results = { pass: [], fail: [], warnings: [], shots: [] };
     assert.equal(await searchInput.getAttribute('aria-expanded'), 'false');
     await searchInput.focus();
     await searchList.waitFor({ timeout: 5000 });
-    results.pass.push('工具搜索支持外部点击与空结果 Escape 收起，aria-expanded 同步');
+    // Tab 离开输入框应收起建议且不进入不可见选项
+    await searchInput.press('Tab');
+    await searchList.waitFor({ state: 'hidden', timeout: 5000 });
+    assert.equal(await searchInput.getAttribute('aria-expanded'), 'false');
+    assert.notEqual(await page.evaluate(() => document.activeElement && document.activeElement.getAttribute('role')), 'option');
+    // 方向键选择与 Enter 跳转
+    await searchInput.fill('PDF');
+    await searchList.waitFor({ timeout: 5000 });
+    assert.equal(await page.getByRole('option').first().getAttribute('tabindex'), '-1');
+    const firstActive = await searchInput.getAttribute('aria-activedescendant');
+    await searchInput.press('ArrowDown');
+    const secondActive = await searchInput.getAttribute('aria-activedescendant');
+    assert.notEqual(firstActive, secondActive);
+    await searchInput.press('Enter');
+    await page.waitForURL(/\/tools\//, { timeout: 5000 });
+    results.pass.push('工具搜索支持外部点击与空结果 Escape 收起，Tab 离开收起并可用方向键选择');
   } catch (e) {
     results.fail.push({ item: '工具搜索收起交互', reason: e.message });
+  }
+
+  // ---------- 9b. /tools/?q= 与 /zh/tools/?q= 预填搜索（匹配 WebSite SearchAction 目标） ----------
+  try {
+    for (const path of ['/tools/?q=PDF', '/zh/tools/?q=PDF']) {
+      await page.goto(BASE + path, { waitUntil: 'networkidle' });
+      const input = page.locator('input[role="combobox"]');
+      await page.getByRole('listbox').waitFor({ timeout: 5000 });
+      assert.equal(await input.inputValue(), 'PDF');
+      assert.ok((await page.getByRole('option').count()) > 0);
+      assert.equal(await input.getAttribute('aria-expanded'), 'true');
+      await input.press('Escape');
+      await page.getByRole('listbox').waitFor({ state: 'hidden', timeout: 5000 });
+      assert.equal(await input.inputValue(), '');
+    }
+    results.pass.push('/tools/?q= 与 /zh/tools/?q= 预填搜索建议并可通过 Escape 收起');
+  } catch (e) {
+    results.fail.push({ item: '搜索查询参数预填', reason: e.message });
   }
 
   // ---------- 10. 文件上传区支持键盘 Tab 聚焦与 Enter 选择文件 ----------

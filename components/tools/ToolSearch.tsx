@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import Link from "@/components/common/AppLink";
 import { useRouter } from "next/navigation";
 import type { Locale } from "@/lib/locale";
@@ -12,9 +12,20 @@ export default function ToolSearch({ tools, locale }: { tools: ToolSearchItem[];
   const router = useRouter();
   const listId = useId();
   const containerRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const [open, setOpen] = useState(false);
+
+  // 支持 /tools/?q=关键词 预填搜索：与首页 WebSite SearchAction 的目标保持一致。
+  useEffect(() => {
+    const initialQuery = new URLSearchParams(window.location.search).get("q");
+    if (initialQuery && initialQuery.trim()) {
+      setQuery(initialQuery);
+      setOpen(true);
+      setActiveIndex(0);
+    }
+  }, []);
 
   const filtered = useMemo(() => {
     if (!query.trim()) return [];
@@ -62,9 +73,28 @@ export default function ToolSearch({ tools, locale }: { tools: ToolSearchItem[];
     router.push(localizedPath(locale, toolRoutePath(activeTool.slug)));
   }
 
+  function handleContainerKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
+    if (event.key !== "Escape" || !showSuggestions) return;
+    event.preventDefault();
+    closeSuggestions();
+    inputRef.current?.focus();
+  }
+
+  // 焦点移出搜索容器（例如按 Tab 离开）时收起建议列表，避免浮层残留并困住键盘焦点。
+  function handleContainerBlur(event: FocusEvent<HTMLDivElement>) {
+    const next = event.relatedTarget as Node | null;
+    if (!next || !containerRef.current?.contains(next)) setOpen(false);
+  }
+
   return (
-    <div className="relative" ref={containerRef}>
+    <div
+      className="relative"
+      ref={containerRef}
+      onKeyDown={handleContainerKeyDown}
+      onBlur={handleContainerBlur}
+    >
       <input
+        ref={inputRef}
         type="text"
         value={query}
         onChange={(e) => updateQuery(e.target.value)}
@@ -72,13 +102,6 @@ export default function ToolSearch({ tools, locale }: { tools: ToolSearchItem[];
           if (query.trim()) setOpen(true);
         }}
         onKeyDown={(event) => {
-          if (event.key === "Escape") {
-            if (showSuggestions) {
-              event.preventDefault();
-              closeSuggestions();
-            }
-            return;
-          }
           if (!showSuggestions || !hasResults) return;
           if (event.key === "ArrowDown") {
             event.preventDefault();
@@ -117,6 +140,7 @@ export default function ToolSearch({ tools, locale }: { tools: ToolSearchItem[];
               role="option"
               aria-selected={index === activeIndex}
               href={localizedPath(locale, toolRoutePath(tool.slug))}
+              tabIndex={-1}
               onClick={closeSuggestions}
               onMouseEnter={() => setActiveIndex(index)}
               className={`flex items-center gap-3 rounded px-3 py-2 text-sm text-slate-700 hover:bg-teal-50 ${index === activeIndex ? "bg-teal-50" : ""}`}
