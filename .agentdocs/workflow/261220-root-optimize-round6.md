@@ -46,7 +46,7 @@
 
 ### O23（P1，提交 `f97fd14`）工具页 320/390px 横向溢出
 
-- 问题：24 条路由在 320/390px 出现横向滚动（48 个视口组合），最严重 `/tools/svg-editor/` 518px、`/tools/barcode-generator/` 840px、`/tools/qr-code-with-logo/` 413px、`/convert/word-to-pdf/` 383px；根因为基础断点未声明的 grid 隐式 `auto` 轨道按 min-content 撑宽，以及正文中 `WIFI:...` 等无空格 token 不折行。
+- 问题：42 条路由（中英各 21 条）在 320/390px 出现横向滚动（48 个路由×视口组合），最严重 `/tools/svg-editor/` 518px、`/tools/barcode-generator/` 840px、`/tools/qr-code-with-logo/` 413px、`/convert/word-to-pdf/` 383px；根因为基础断点未声明的 grid 隐式 `auto` 轨道按 min-content 撑宽，以及正文中 `WIFI:...` 等无空格 token 不折行。
 - 改动：14 个组件中缺少基础列定义的 `grid` 容器补充 `grid-cols-1`；`app/globals.css` 为 `main p, main li` 设置 `overflow-wrap: anywhere`；`smoke-test.js` 新增 320/390px 代表路由无溢出断言。
 - 验收：全量 296 条工具页 390/320（592 次加载）overflows=0、console=0；全量 442 条路由 390/320（884 次加载）overflows=0、console=0；smoke 26 项通过。
 
