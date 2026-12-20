@@ -98,6 +98,8 @@ const EXACT_ZH: Record<string, string> = {
   "Code 39 supports A-Z, 0-9, space, and . - $ / + %.": "Code 39 仅支持 A-Z、0-9、空格以及 . - $ / + %。",
   "Code 39 content is limited to 48 characters.": "Code 39 内容最多 48 个字符。",
   "Unclosed quote.": "引号未闭合。",
+  "Enter a complete URL.": "请输入完整 URL。",
+  "Invalid CSV row.": "无效的 CSV 行。",
   // Web 工具
   "Enter a valid absolute URL.": "请输入有效的绝对 URL。",
   "Title and description are required.": "标题和描述为必填项。",
@@ -194,6 +196,7 @@ const PATTERN_ZH: PatternRule[] = [
   // QR / 条码动态错误
   { pattern: /^(.+) is required\.$/, translate: (m) => `${QR_FIELD_LABELS[m[1]] ?? m[1]} 为必填项。` },
   { pattern: /^(.+) requires (\d+) digits to calculate or (\d+) digits to validate\.$/, translate: (m) => `${m[1]} 需要 ${m[2]} 位数字才能计算，或 ${m[3]} 位数字才能校验。` },
+  { pattern: /^Batch limit is (\d+) rows\.$/, translate: (m) => `批量上限为 ${m[1]} 行。` },
   { pattern: /^Invalid check digit\. Expected (.+)\.$/, translate: (m) => `校验位无效，应为 ${m[1]}。` },
   { pattern: /^Unsupported barcode format: (.+)$/, translate: (m) => `不支持的条码格式：${m[1]}` },
   // Web 动态错误

@@ -304,7 +304,26 @@ const results = { pass: [], fail: [], warnings: [], shots: [] };
     results.fail.push({ item: '错误提示 role=alert', reason: e.message });
   }
 
-  // ---------- 14. 移动端窄屏下工具页无横向溢出 ----------
+  // ---------- 14. 中文批量二维码与条码标签的无效行错误已本地化 ----------
+  try {
+    await page.goto(BASE + '/zh/tools/bulk-qr-code-generator/', { waitUntil: 'networkidle' });
+    const bulk = page.locator('#tool-workspace');
+    await bulk.locator('#bulk-qr-input').fill('not-a-url');
+    await bulk.getByText('请输入完整 URL。').waitFor({ timeout: 5000 });
+    assert.doesNotMatch(await bulk.innerText(), /Enter a complete URL\./);
+
+    await page.goto(BASE + '/zh/tools/printable-barcode-labels/', { waitUntil: 'networkidle' });
+    const labels = page.locator('#tool-workspace');
+    await labels.locator('#label-format').selectOption('ean13');
+    await labels.locator('#label-input').fill('无效,12345');
+    await labels.getByText(/GTIN-13 \/ EAN-13 需要 12 位数字才能计算/).waitFor({ timeout: 5000 });
+    assert.doesNotMatch(await labels.innerText(), /requires 12 digits/);
+    results.pass.push('中文批量二维码与条码标签的无效行错误已本地化为中文');
+  } catch (e) {
+    results.fail.push({ item: '中文无效行错误本地化', reason: e.message });
+  }
+
+  // ---------- 15. 移动端窄屏下工具页无横向溢出 ----------
   try {
     const overflowCases = [
       { width: 320, routes: ['/tools/svg-editor/', '/zh/tools/svg-editor/', '/tools/barcode-generator/', '/tools/bmr-calculator/', '/tools/open-graph-preview/', '/tools/sitemap-validator/', '/zh/tools/sitemap-validator/', '/tools/wifi-qr-code-generator/', '/zh/tools/wifi-qr-code-generator/', '/convert/word-to-pdf/', '/convert/excel-to-pdf/', '/tools/uuid-generator/'] },

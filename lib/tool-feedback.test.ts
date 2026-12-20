@@ -40,6 +40,14 @@ test("localizeToolText translates result stats, warnings, progress and remote su
   assert.equal(localizeToolText("zh", "Rendering page 2/5"), "正在渲染第 2/5 页");
   assert.equal(localizeToolText("zh", "Merged 2 PDFs into 8 pages."), "已将 2 个 PDF 合并为 8 页。");
   assert.equal(localizeToolText("zh", "HTTP 200 · 2 recommended security headers missing."), "HTTP 200 · 缺少 2 个推荐安全响应头。");
+  assert.equal(localizeToolText("zh", "Enter a complete URL."), "请输入完整 URL。");
+  assert.equal(localizeToolText("zh", "Only HTTP and HTTPS URLs are supported."), "仅支持 HTTP 和 HTTPS URL。");
+  assert.equal(localizeToolText("zh", "Invalid CSV row."), "无效的 CSV 行。");
+  assert.equal(localizeToolText("zh", "Batch limit is 100 rows."), "批量上限为 100 行。");
+  assert.equal(
+    localizeToolText("zh", "GTIN-13 / EAN-13 requires 12 digits to calculate or 13 digits to validate."),
+    "GTIN-13 / EAN-13 需要 12 位数字才能计算，或 13 位数字才能校验。",
+  );
   assert.equal(localizeToolText("zh", "Unknown custom warning."), "Unknown custom warning.");
   assert.equal(translateToolMessageToZh("Compressed 3 pages. Size change: 2.00 MB to 1.50 MB (25.0% smaller)."), "已压缩 3 页，体积从 2.00 MB 变为 1.50 MB（减少 25.0%）。");
 });

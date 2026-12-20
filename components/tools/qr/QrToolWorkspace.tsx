@@ -483,7 +483,7 @@ function BulkQrTool({ locale }: { locale: Locale }) {
           {invalidRows.length > 0 && (
             <div className="space-y-1 rounded border border-red-200 bg-red-50 px-3 py-2 text-xs leading-5 text-red-700">
               {invalidRows.slice(0, 8).map((row) => (
-                <p key={`${row.line}-${row.url}`}>{tr(locale, "Line", "第")} {row.line}{locale === "zh" ? " 行" : ""}: {row.error}</p>
+                <p key={`${row.line}-${row.url}`}>{tr(locale, "Line", "第")} {row.line}{locale === "zh" ? " 行" : ""}: {localizeToolText(locale, row.error ?? "")}</p>
               ))}
             </div>
           )}
@@ -917,7 +917,7 @@ function PrintableLabelsTool({ locale }: { locale: Locale }) {
           {invalidRows.length > 0 && (
             <div className="space-y-1 rounded border border-red-200 bg-red-50 px-3 py-2 text-xs leading-5 text-red-700">
               {invalidRows.slice(0, 8).map((row) => (
-                <p key={row.line}>{tr(locale, "Line", "第")} {row.line}{locale === "zh" ? " 行" : ""}: {row.error}</p>
+                <p key={row.line}>{tr(locale, "Line", "第")} {row.line}{locale === "zh" ? " 行" : ""}: {localizeToolText(locale, row.error ?? "")}</p>
               ))}
             </div>
           )}
