@@ -97,6 +97,69 @@
   - 本轮修复生效核对：`/tools/open-graph-preview/` 含 `Input is processed in your browser` 且不含远程检查隐私文案，预览 `<img src="/og-image.png" alt="Social card image preview">`；`/convert/html-to-pdf/` 格式显示 `html, htm → pdf`；`/tools/ocr-pdf/` 显示 `pdf → txt`；`/tools/svg-editor/` 响应 HTML 含 `grid-cols-1`。
   - Preview 平台对全部响应附加 `x-robots-tag: noindex` 属预览环境保护；未执行 `vercel --prod`，未修改生产 alias/域名/部署配置。回退不适用（未发布生产，当前生产仍为 `dpl_D7ks6jcvT4yZy9ZnyjHEZmtFdzBp`）。
 
+## 生产发布与验收（2026-12-20）
+
+### 发布基线与部署
+
+- 授权：事项 154 所有者已明确选择「验收 Preview 后发布生产」，授权将第 6 轮候选发布至生产；未改 DNS、域名绑定、环境变量、生产配置或其它项目。
+- 生产项目：`toolconv-landing`（`prj_QD1PJJH7YFsgtHloy5GKI5Z5teag`，团队 `desges-projects` / `team_sVOlUtVuZ8YxP3gE8MpweyYi`）。
+- 发布前确认当前生产为 `dpl_D7ks6jcvT4yZy9ZnyjHEZmtFdzBp`（第 5 轮，READY，target production，aliases `toolconv.com`、`www.toolconv.com`、`toolconv-landing.vercel.app`、`toolconv-landing-desges-projects.vercel.app`），记为回退目标；发布前生产未被改动。
+- 新生产部署：`dpl_4N4eqqTxD1x6HwDQGvse5WezTwuL`
+  - 状态：READY，target production，createdAt `2026-12-20T11:53:43.603Z`（`1797767623603`）。
+  - URL：`https://toolconv-landing-7yzmp52k9-desges-projects.vercel.app`；生产入口 `https://toolconv.com`。
+  - aliases：`toolconv.com`、`www.toolconv.com`、`toolconv-landing.vercel.app`、`toolconv-landing-desges-projects.vercel.app`；发布后通过 Vercel 只读 API（`/v13/deployments/:id` 与 `/v4/aliases`）逐条确认 4 个别名均指向新部署。
+  - 源码元数据：`gitCommitSha` `7346bf3ca70fe7a2fbb5eab825f139ed385107d0`（`gitCommitRef` 为工作分支 `Desge/toolconv-root-release6`，提交信息「同步清单中已归档任务文档路径」）；包含第 6 轮全部代码提交 `3d578a2`（O24）、`f97fd14`（O23）、`dd7c710`（O25）、`b1886e5`（O26）、`597f434`（O27）及文档提交 `9ba4ffa`、`6340a5b`、`7346bf3`。
+- 部署方式：将第 6 轮工作区 `toolconv-root-opt6` 已链接的 `.vercel/project.json`（忽略文件）复制到本 worktree；Vercel CLI `69.5.0` 执行 `vercel --prod --yes --archive=tgz`。依赖通过 `cp -al` 硬链接复用同锁文件工作区 `toolconv-root-opt6/node_modules`（`package-lock.json` SHA-256 一致 `9064426e…`），未执行 `npm ci`、未做全局安装；未改 `.env`/密钥，未 push main，未改其它项目。
+
+### 发布前本地复验（2026-12-20，Node.js `v24.23.0`）
+
+- `git fetch origin fix/toolconv-root-optimize-round6 && git reset --hard FETCH_HEAD` 后工作区干净，`HEAD`=`7346bf3`；逐项确认 `3d578a2`、`f97fd14`、`dd7c710`、`b1886e5`、`597f434`、`9ba4ffa`、`6340a5b`、`7346bf3` 均为 HEAD 祖先。
+- `npm run lint`（`tsc --noEmit`）：通过。
+- 单元测试 `npx tsx --test lib/*.test.ts packages/converters/src/__tests__/*.test.ts`：145 项通过。
+- 集成测试（本地生产构建 `127.0.0.1:3199`，通过 `VERIFY_BASE_URL` 指定）：`scripts/public-content.integration.ts` 19 项、`scripts/html-lang.integration.ts` 7 项、`scripts/catalog-payload.integration.ts` 3 项、`scripts/root-host.integration.ts` 4 项全部通过。
+- `npm run verify:seo`（20 英文 / 5 中文工具页与分类抽样）、`npm run verify:links`（442 条 sitemap 路由、337 条抽样内链）、`npm run verify:internal-links`：通过。
+- `npm run build`：通过，`.next` 约 211 MB。
+- `npm run verify:deployment`：通过（318 条预期内容路由、442 条 sitemap 路由、已知历史重定向）。
+- `git diff --check`：通过；发布前 `git status --short` 为空。
+
+### Vercel 来源线上验收（`vercel curl --deployment dpl_4N4eqqTxD1x6HwDQGvse5WezTwuL`）
+
+- 共 460 项断言通过 / 0 失败：
+  - 38 条代表页面（`/`、`/zh/`、`/about/`、`/zh/about/`、`/tools/`、`/zh/tools/`、`/compare/`、`/zh/compare/`、`/learn/`、`/zh/learn/`、`/au/`、`/zh/au/`、`/us/`、`/zh/us/`、`/contact/`、`/zh/contact/`、`/privacy/`、`/zh/privacy/`、`/tools/percentage-calculator/`、`/zh/tools/percentage-calculator/`、`/tools/image-compress/`、`/zh/tools/image-compress/`、`/convert/pdf-to-word/`、`/zh/convert/pdf-to-word/`、`/convert/word-to-pdf/`、`/zh/convert/word-to-pdf/`、`/tools/svg-editor/`、`/zh/tools/svg-editor/`、`/tools/barcode-generator/`、`/zh/tools/barcode-generator/`、`/tools/open-graph-preview/`、`/zh/tools/open-graph-preview/`、`/convert/html-to-pdf/`、`/zh/convert/html-to-pdf/`、`/convert/markdown-to-pdf/`、`/zh/convert/markdown-to-pdf/`、`/tools/ocr-pdf/`、`/zh/tools/ocr-pdf/`）返回 200，`lang` 与路径一致，canonical 与 `https://toolconv.com<path>` 一致，4 个基础安全头齐全（`x-content-type-options: nosniff`、`referrer-policy: strict-origin-when-cross-origin`、`x-frame-options: DENY`、`permissions-policy: camera=(), microphone=(), geolocation=()`）且无 `X-Powered-By`。
+  - 5 条未知路径（`/tools/unknown-tool/`、`/does-not-exist/`、`/zh/does-not-exist/`、`/zh/tools/unknown-tool/`、`/zh/deep/unknown/path/`）返回 404 完整全局文档（`<nav>`、`<footer>`、对应语言 404 文案）、无 `__next_error__`、`lang` 正确、含 `x-robots-tag: noindex` 与 4 个安全头。
+  - `/en/about` → 308 `/about/`、`/tools/percentage-calculator` → 308 `/tools/percentage-calculator/`、`/convert/pdf-to-word` → 308 `/convert/pdf-to-word/`、`/en/tools/csv-to-json` → 308 `/convert/csv-to-json/`、`/en/tools/image-compress/` → 308 `/tools/image-compress/`、`/zh` → 308 `/zh/`、`/zh/about` → 308 `/zh/about/`；目标均 200。
+  - `/sitemap.xml`（`application/xml`，619B）、`/robots.txt`、`/llms.txt`、`/favicon.ico`、`/og-image.png` 均 200，4 个安全头齐全且无 `X-Powered-By`。
+  - 第 6 轮修复内容已上线：`/tools/open-graph-preview/` 含 `Input is processed in your browser`、不含旧远程抓取文案且预览图为 `<img src="/og-image.png" alt="Social card image preview">`，中文页含「不抓取页面」与「当前工具在浏览器本地处理输入，不会上传到服务器。」；`/convert/html-to-pdf/` 格式显示 `html, htm → pdf`；`/tools/ocr-pdf/` 显示 `pdf → txt`；`/tools/svg-editor/` HTML 含 `grid-cols-1`。
+- API（`vercel curl --deployment`）：
+  - `/api/monitoring/` 合法 `web-vital` 事件 → 200 `{"ok":true}`；`curl/8.0` UA → 202 `{"ok":true,"ignored":true}`；20 KB 超限载荷 → 413 `{"error":"Monitoring payload is too large."}`。
+  - `/api/check/robots/` 超限载荷 → 413 `{"error":"Request body is too large."}`；空对象 → 400 `{"error":"Enter a public website URL."}`；非法 JSON → 400 `{"error":"Send a JSON body with a URL."}`；`ftp://` URL → 400 `{"error":"Only HTTP and HTTPS URLs are supported."}`；`/api/check/unknown/` → 404 `{"error":"Unknown website check."}`；`https://example.com/` 返回 200 检查结果 `{"key":"robots","title":"Robots.txt","status":"warning",...}`。
+- 静态资源 Cache-Control 与旧部署 `dpl_D7ks6jcvT4yZy9ZnyjHEZmtFdzBp` 逐项一致：`/` 为 `public, max-age=0, must-revalidate`；`/robots.txt`、`/sitemap.xml`、`/llms.txt` 为 `public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400`；`/og-image.png` 为 `public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400`；`/favicon.ico` 为 `public, max-age=0, must-revalidate`；`/_next/static` CSS/JS（新 CSS `2u0s-sgm717t5.css`，JS 如 `0paxexg6-m0de.js`、`2tlb80chx-93f.js`）为 `public,max-age=31536000,immutable`（旧部署 CSS `1wi-1veqnc9hw.css` 和同名 JS 同值）。
+- `vercel curl --deployment` 绕过保护时平台对全部响应附加 `x-robots-tag: noindex`（旧生产同样如此）；任务要求的 404 `x-robots-tag: noindex` 已满足。
+
+### Cloudflare 公网入口验收（浏览器 UA，未改 DNS/规则）
+
+- 普通 `curl`（curl UA）访问 `https://toolconv.com/` 与 `https://www.toolconv.com/` 均返回 Cloudflare 403 挑战，未尝试绕过；使用浏览器 UA 的 `curl` 与 Playwright Chrome 正常访问。
+- 公网入口 295 项断言通过 / 0 失败（浏览器 UA `curl`）：
+  - 28 条代表页面 200、`lang`/canonical 正确、4 个基础安全头齐全且无 `X-Powered-By`；5 条未知路径 404 完整全局文档、无 `__next_error__`、`lang` 正确（公网响应不含 `x-robots-tag`，与第 4/5 轮记录相同的 Cloudflare 转发差异，HTML 亦无 robots meta）；7 条历史 308 与目标 200 全部通过；`/sitemap.xml`、`/robots.txt`、`/llms.txt`、`/favicon.ico`、`/og-image.png` 200 且 Cache-Control 与旧部署一致；`www.toolconv.com` 的 `/`、`/zh/`、`/tools/percentage-calculator/` 308 到 `https://toolconv.com` 对应路径，`www` `/sitemap.xml` 200，`www` `/?from=guide` 308 且保留查询串。
+  - API：`/api/monitoring/` 合法事件 200 `{"ok":true}`、超限 413 `{"error":"Monitoring payload is too large."}`；`/api/check/robots/` 超限 413 `{"error":"Request body is too large."}`、空 URL 400 `{"error":"Enter a public website URL."}`、非法 JSON 400 `{"error":"Send a JSON body with a URL."}`、`ftp://` 400 `{"error":"Only HTTP and HTTPS URLs are supported."}`、`/api/check/unknown/` 404 `{"error":"Unknown website check."}`；`curl/8.0` UA 的监控请求在公网被 Cloudflare 返回 403（应用 202 `ignored` 行为已在 Vercel 来源验证）。
+- Playwright（Chrome，公网；对可能被边缘旧缓存命中的页面在 URL 追加 `?check=r6…` 获取新部署动态响应）18 项交互断言全部通过：
+  - 320/390px 窄屏 `/tools/svg-editor/`、`/zh/tools/svg-editor/`、`/tools/barcode-generator/`、`/zh/tools/barcode-generator/`、`/tools/qr-code-with-logo/`、`/convert/word-to-pdf/` 代表组合 `scrollWidth == viewport`（无横向溢出），页面引用新构建 CSS `2u0s-sgm717t5.css`；对照 `/tools/svg-editor/` 规范地址（sfo1 边缘 `cf-cache-status: HIT`）验收时也已为新 CSS 且 390px 无溢出（scrollWidth=390）。
+  - `/tools/open-graph-preview/?check=r6`：页面含 `Input is processed in your browser` 与「processes input locally in your browser without server upload」，不含旧远程抓取文案；预览 `<img src="/og-image.png" alt="Social card image preview">` 加载成功（natural 1200×630，`currentSrc` 同源 `https://toolconv.com`），console error、pageerror、失败请求均为 0；`/zh/tools/open-graph-preview/?check=r6` 含「在浏览器内运行——不抓取页面、不请求服务器、不上传内容」与中文隐私文案。
+  - `/zh/tools/bulk-qr-code-generator/?check=r6` 输入 `not-a-url` 显示「请输入完整 URL。」且不含 `Enter a complete URL.`；`/zh/tools/printable-barcode-labels/?check=r6` 选择 `ean13` 输入 `无效,12345` 显示「GTIN-13 / EAN-13 需要 12 位数字…」且不含 `requires 12 digits`。
+  - `/tools/?check=r6&q=pdf` 与 `/zh/tools/?check=r6&q=pdf`：搜索框预填 `pdf`、建议列表展开且选项 > 0、`aria-expanded="true"`；英文页 Escape 后收起并清空输入。
+  - `/zh/tools/image-compress/?check=r6` 选择 `bad.txt` 显示 `role="alert"` 错误「图片读取失败…」；`/zh/tools/merge-pdf/?check=r6` 与 `/zh/tools/compress-pdf/?check=r6` 选择 `bad.txt` 显示「请选择 PDF 文件。」。
+- Cloudflare 边缘缓存已知差异（如实记录，未修改 Cloudflare 配置、未清缓存）：
+  - 验收初期 pdx1 边缘对 `/sitemap.xml`、`/robots.txt`、`/favicon.ico` 返回发布前缓存（`cf-cache-status: HIT/REVALIDATED`，缺 4 个基础安全头，Cache-Control 仍与旧部署一致）；随后 sfo1 边缘已刷新，`/robots.txt`、`/sitemap.xml`、`/llms.txt` 经 `MISS` 回源新部署，静态文件已带齐 4 个安全头。
+  - sfo1 边缘上 `/` 规范地址仍为旧 HTML 缓存（`cf-cache-status: HIT`，`age` 约 2.9 小时，引用第 5 轮 CSS `1wi-1veqnc9hw.css`）；`/?check=r6final` 动态回源返回新部署（CSS `2u0s-sgm717t5.css`）；`/zh/`、`/tools/open-graph-preview/` 等已为新部署内容与新 CSS（OG 页在验收初期部分边缘曾命中旧 HTML 缓存，随后刷新为新文案与同源预览图）。
+  - 公网 404 不含 `x-robots-tag` 与 robots meta（同第 4/5 轮）；默认 curl UA 被 Cloudflare 403。
+- 上述边缘缓存差异不影响新部署产物正确性：Vercel 来源 460/460 与公网动态回源（`?check=`）交互检查全部通过；待边缘 TTL 过期后公网规范入口返回新内容。
+
+### 回退目标与步骤
+
+- 回退目标：`dpl_D7ks6jcvT4yZy9ZnyjHEZmtFdzBp`（第 5 轮生产部署，READY，target production，aliases 含 `toolconv.com`、`www.toolconv.com`）。
+- 本次验收未触发回退。
+- 如需回退：在本 worktree（已含忽略的 `.vercel/project.json`，指向 `toolconv-landing`）执行 `npx vercel rollback dpl_D7ks6jcvT4yZy9ZnyjHEZmtFdzBp --yes`，仅通过 Vercel rollback/alias 机制切换生产 alias；回退后通过只读 API 或 `vercel inspect` 确认 `toolconv.com`、`www.toolconv.com` 重新指向该部署。不改 DNS、域名绑定与生产配置。
+
 ## 下一轮建议与未完成项
 
 - 未完成项：O16（`[Blocked]`，需 Next 上游或平台日志核对）、O18（五个 >1000 行存量模块拆分，需逐字比对回归）、O28（音频/视频/bulk QR/QR scanner 文案按实际工作区重写，P1，建议优先）、O29（26 条 >160 字符 meta description）、O30（结构化数据一致性与富结果类型）、O31（标题/短描述启发式）、O32（robots 显式 Claude-SearchBot/Claude-User）。
