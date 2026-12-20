@@ -356,7 +356,35 @@ const results = { pass: [], fail: [], warnings: [], shots: [] };
     results.fail.push({ item: '中文无效行错误本地化', reason: e.message });
   }
 
-  // ---------- 15. 移动端窄屏下工具页无横向溢出 ----------
+  // ---------- 15. 图片与 PDF 工具选择不支持的格式时给出可读错误提示 ----------
+  try {
+    const badText = { name: 'bad.txt', mimeType: 'text/plain', buffer: Buffer.from('not an image or pdf') };
+    await page.goto(BASE + '/zh/tools/image-compress/', { waitUntil: 'networkidle' });
+    const imageWs = page.locator('#tool-workspace');
+    await imageWs.locator('input[type=file]').first().setInputFiles(badText);
+    const imageAlert = imageWs.locator('[role="alert"]');
+    await imageAlert.waitFor({ timeout: 5000 });
+    assert.match(await imageAlert.innerText(), /图片读取失败/);
+
+    await page.goto(BASE + '/zh/tools/merge-pdf/', { waitUntil: 'networkidle' });
+    const mergeWs = page.locator('#tool-workspace');
+    await mergeWs.locator('input[type=file]').first().setInputFiles(badText);
+    const mergeAlert = mergeWs.locator('[role="alert"]');
+    await mergeAlert.waitFor({ timeout: 5000 });
+    assert.match(await mergeAlert.innerText(), /请选择 PDF 文件。/);
+
+    await page.goto(BASE + '/zh/tools/compress-pdf/', { waitUntil: 'networkidle' });
+    const singleWs = page.locator('#tool-workspace');
+    await singleWs.locator('input[type=file]').first().setInputFiles(badText);
+    const singleAlert = singleWs.locator('[role="alert"]');
+    await singleAlert.waitFor({ timeout: 5000 });
+    assert.match(await singleAlert.innerText(), /请选择 PDF 文件。/);
+    results.pass.push('图片与 PDF 工具选择不支持的文件格式时显示 role=alert 错误提示');
+  } catch (e) {
+    results.fail.push({ item: '非法文件类型反馈', reason: e.message });
+  }
+
+  // ---------- 16. 移动端窄屏下工具页无横向溢出 ----------
   try {
     const overflowCases = [
       { width: 320, routes: ['/tools/svg-editor/', '/zh/tools/svg-editor/', '/tools/barcode-generator/', '/tools/bmr-calculator/', '/tools/open-graph-preview/', '/tools/sitemap-validator/', '/zh/tools/sitemap-validator/', '/tools/wifi-qr-code-generator/', '/zh/tools/wifi-qr-code-generator/', '/convert/word-to-pdf/', '/convert/excel-to-pdf/', '/tools/uuid-generator/'] },

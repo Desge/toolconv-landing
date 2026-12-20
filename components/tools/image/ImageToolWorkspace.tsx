@@ -401,7 +401,10 @@ export default function ImageToolWorkspace({
 
   const handleCollageFiles = useCallback(async (selectedFiles: FileList | File[]) => {
     const nextFiles = Array.from(selectedFiles).filter((item) => item.type.startsWith("image/"));
-    if (nextFiles.length === 0) return;
+    if (nextFiles.length === 0) {
+      setError(isZh ? "请选择 JPG、PNG 或 WebP 图片。" : "Choose JPG, PNG, or WebP images.");
+      return;
+    }
     setError("");
     clearCollage();
 
@@ -595,8 +598,6 @@ export default function ImageToolWorkspace({
               </div>
             </div>
 
-            {error && <p role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p>}
-
             {collageResult && (
               <div className="rounded border border-slate-200 bg-slate-50 p-4">
                 <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
@@ -619,6 +620,8 @@ export default function ImageToolWorkspace({
             )}
           </div>
         )}
+
+        {error && <p role="alert" className="mt-4 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p>}
       </section>
     );
   }
@@ -1031,8 +1034,6 @@ export default function ImageToolWorkspace({
             </div>
           </div>
 
-          {error && <p role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p>}
-
           {paletteColors.length > 0 && (
             <div className="rounded border border-slate-200 bg-slate-50 p-4">
               <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
@@ -1242,6 +1243,8 @@ export default function ImageToolWorkspace({
           )}
         </div>
       )}
+
+      {error && <p role="alert" className="mt-4 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p>}
     </section>
   );
 }

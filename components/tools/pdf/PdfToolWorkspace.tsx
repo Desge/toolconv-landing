@@ -337,6 +337,10 @@ function MergePdfTool({ locale }: { locale: Locale }) {
 
   const addFiles = useCallback((newFiles: File[]) => {
     const pdfs = newFiles.filter((file) => file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf"));
+    if (newFiles.length > 0 && pdfs.length === 0) {
+      setError(label(locale, "Choose PDF files only.", "请选择 PDF 文件。"));
+      return;
+    }
     const items: PdfInputFile[] = pdfs.map((file) => ({ id: `${file.name}-${file.lastModified}-${Math.random().toString(36).slice(2)}`, file, status: "loading" }));
     setFiles((current) => [...current, ...items]);
     setResult(null);
@@ -349,7 +353,7 @@ function MergePdfTool({ locale }: { locale: Locale }) {
         .then((pageCount) => setFiles((current) => current.map((entry) => entry.id === item.id ? { ...entry, status: "ready", pageCount } : entry)))
         .catch(() => setFiles((current) => current.map((entry) => entry.id === item.id ? { ...entry, status: "error" } : entry)));
     });
-  }, []);
+  }, [locale]);
 
   const run = useCallback(async () => {
     setIsProcessing(true);
@@ -403,7 +407,10 @@ function SplitPdfTool({ locale }: { locale: Locale }) {
 
   const chooseFile = useCallback((newFiles: File[]) => {
     const selected = newFiles.find((item) => item.type === "application/pdf" || item.name.toLowerCase().endsWith(".pdf"));
-    if (!selected) return;
+    if (!selected) {
+      if (newFiles.length > 0) setError(label(locale, "Choose a PDF file.", "请选择 PDF 文件。"));
+      return;
+    }
     const item: PdfInputFile = { id: `${selected.name}-${selected.lastModified}`, file: selected, status: "loading" };
     setFile(item);
     setResult(null);
@@ -411,8 +418,7 @@ function SplitPdfTool({ locale }: { locale: Locale }) {
     void selected.arrayBuffer()
       .then((buffer) => getPdfPageCount(buffer))
       .then((pageCount) => setFile({ ...item, status: "ready", pageCount }))
-      .catch(() => setFile({ ...item, status: "error" }));
-  }, []);
+      .catch(() => setFile({ ...item, status: "error" }));  }, [locale]);
 
   const run = useCallback(async () => {
     if (!file) return;
@@ -644,7 +650,10 @@ function RotatePdfTool({ locale }: { locale: Locale }) {
 
   const chooseFile = useCallback((newFiles: File[]) => {
     const selected = findPdf(newFiles);
-    if (!selected) return;
+    if (!selected) {
+      if (newFiles.length > 0) setError(label(locale, "Choose a PDF file.", "请选择 PDF 文件。"));
+      return;
+    }
     const item = createPdfInput(selected);
     setFile(item);
     setResult(null);
@@ -652,8 +661,7 @@ function RotatePdfTool({ locale }: { locale: Locale }) {
     void selected.arrayBuffer()
       .then((buffer) => getPdfPageCount(buffer))
       .then((pageCount) => setFile({ ...item, status: "ready", pageCount }))
-      .catch(() => setFile({ ...item, status: "error" }));
-  }, []);
+      .catch(() => setFile({ ...item, status: "error" }));  }, [locale]);
 
   const run = useCallback(async () => {
     if (!file) return;
@@ -709,7 +717,10 @@ function WatermarkPdfTool({ locale }: { locale: Locale }) {
 
   const chooseFile = useCallback((newFiles: File[]) => {
     const selected = findPdf(newFiles);
-    if (!selected) return;
+    if (!selected) {
+      if (newFiles.length > 0) setError(label(locale, "Choose a PDF file.", "请选择 PDF 文件。"));
+      return;
+    }
     const item = createPdfInput(selected);
     setFile(item);
     setResult(null);
@@ -717,8 +728,7 @@ function WatermarkPdfTool({ locale }: { locale: Locale }) {
     void selected.arrayBuffer()
       .then((buffer) => getPdfPageCount(buffer))
       .then((pageCount) => setFile({ ...item, status: "ready", pageCount }))
-      .catch(() => setFile({ ...item, status: "error" }));
-  }, []);
+      .catch(() => setFile({ ...item, status: "error" }));  }, [locale]);
 
   const run = useCallback(async () => {
     if (!file) return;
@@ -813,7 +823,10 @@ function PageNumbersPdfTool({ locale }: { locale: Locale }) {
 
   const chooseFile = useCallback((newFiles: File[]) => {
     const selected = findPdf(newFiles);
-    if (!selected) return;
+    if (!selected) {
+      if (newFiles.length > 0) setError(label(locale, "Choose a PDF file.", "请选择 PDF 文件。"));
+      return;
+    }
     const item = createPdfInput(selected);
     setFile(item);
     setResult(null);
@@ -821,8 +834,7 @@ function PageNumbersPdfTool({ locale }: { locale: Locale }) {
     void selected.arrayBuffer()
       .then((buffer) => getPdfPageCount(buffer))
       .then((pageCount) => setFile({ ...item, status: "ready", pageCount }))
-      .catch(() => setFile({ ...item, status: "error" }));
-  }, []);
+      .catch(() => setFile({ ...item, status: "error" }));  }, [locale]);
 
   const run = useCallback(async () => {
     if (!file) return;
@@ -903,7 +915,10 @@ function OrganizePdfTool({ locale }: { locale: Locale }) {
 
   const chooseFile = useCallback((newFiles: File[]) => {
     const selected = findPdf(newFiles);
-    if (!selected) return;
+    if (!selected) {
+      if (newFiles.length > 0) setError(label(locale, "Choose a PDF file.", "请选择 PDF 文件。"));
+      return;
+    }
     const item = createPdfInput(selected);
     setFile(item);
     setPageOrder("");
@@ -917,8 +932,7 @@ function OrganizePdfTool({ locale }: { locale: Locale }) {
         setFile({ ...item, status: "ready", pageCount });
         setPageOrder(pageOrderFromCount(pageCount));
       })
-      .catch(() => setFile({ ...item, status: "error" }));
-  }, []);
+      .catch(() => setFile({ ...item, status: "error" }));  }, [locale]);
 
   const applyPreset = (preset: "original" | "reverse" | "odd" | "even") => {
     const pageCount = file?.pageCount || 0;
@@ -986,7 +1000,10 @@ function CropPdfTool({ locale }: { locale: Locale }) {
 
   const chooseFile = useCallback((newFiles: File[]) => {
     const selected = findPdf(newFiles);
-    if (!selected) return;
+    if (!selected) {
+      if (newFiles.length > 0) setError(label(locale, "Choose a PDF file.", "请选择 PDF 文件。"));
+      return;
+    }
     const item = createPdfInput(selected);
     setFile(item);
     setResult(null);
@@ -994,8 +1011,7 @@ function CropPdfTool({ locale }: { locale: Locale }) {
     void selected.arrayBuffer()
       .then((buffer) => getPdfPageCount(buffer))
       .then((pageCount) => setFile({ ...item, status: "ready", pageCount }))
-      .catch(() => setFile({ ...item, status: "error" }));
-  }, []);
+      .catch(() => setFile({ ...item, status: "error" }));  }, [locale]);
 
   const updateMargin = (key: keyof Omit<PdfCropMargins, "baseName">, value: string) => {
     const next = Math.max(0, Number(value) || 0);
@@ -1065,7 +1081,10 @@ function CompressPdfTool({ locale }: { locale: Locale }) {
 
   const chooseFile = useCallback((newFiles: File[]) => {
     const selected = findPdf(newFiles);
-    if (!selected) return;
+    if (!selected) {
+      if (newFiles.length > 0) setError(label(locale, "Choose a PDF file.", "请选择 PDF 文件。"));
+      return;
+    }
     const item = createPdfInput(selected);
     setFile(item);
     setResult(null);
@@ -1074,8 +1093,7 @@ function CompressPdfTool({ locale }: { locale: Locale }) {
     void selected.arrayBuffer()
       .then((buffer) => getPdfPageCount(buffer))
       .then((pageCount) => setFile({ ...item, status: "ready", pageCount }))
-      .catch(() => setFile({ ...item, status: "error" }));
-  }, []);
+      .catch(() => setFile({ ...item, status: "error" }));  }, [locale]);
 
   const run = useCallback(async () => {
     if (!file) return;
@@ -1139,7 +1157,10 @@ function PdfToImageTool({ locale, fixedFormat }: { locale: Locale; fixedFormat?:
 
   const chooseFile = useCallback((newFiles: File[]) => {
     const selected = findPdf(newFiles);
-    if (!selected) return;
+    if (!selected) {
+      if (newFiles.length > 0) setError(label(locale, "Choose a PDF file.", "请选择 PDF 文件。"));
+      return;
+    }
     const item = createPdfInput(selected);
     setFile(item);
     setResult(null);
@@ -1148,8 +1169,7 @@ function PdfToImageTool({ locale, fixedFormat }: { locale: Locale; fixedFormat?:
     void selected.arrayBuffer()
       .then((buffer) => getPdfPageCount(buffer))
       .then((pageCount) => setFile({ ...item, status: "ready", pageCount }))
-      .catch(() => setFile({ ...item, status: "error" }));
-  }, []);
+      .catch(() => setFile({ ...item, status: "error" }));  }, [locale]);
 
   const run = useCallback(async () => {
     if (!file) return;
@@ -1264,7 +1284,10 @@ function PdfToTextTool({ locale }: { locale: Locale }) {
 
   const chooseFile = useCallback((newFiles: File[]) => {
     const selected = findPdf(newFiles);
-    if (!selected) return;
+    if (!selected) {
+      if (newFiles.length > 0) setError(label(locale, "Choose a PDF file.", "请选择 PDF 文件。"));
+      return;
+    }
     const item = createPdfInput(selected);
     setFile(item);
     setResult(null);
@@ -1273,8 +1296,7 @@ function PdfToTextTool({ locale }: { locale: Locale }) {
     void selected.arrayBuffer()
       .then((buffer) => getPdfPageCount(buffer))
       .then((pageCount) => setFile({ ...item, status: "ready", pageCount }))
-      .catch(() => setFile({ ...item, status: "error" }));
-  }, []);
+      .catch(() => setFile({ ...item, status: "error" }));  }, [locale]);
 
   const run = useCallback(async () => {
     if (!file) return;
@@ -1329,7 +1351,10 @@ function PdfToWordTool({ locale }: { locale: Locale }) {
 
   const chooseFile = useCallback((newFiles: File[]) => {
     const selected = findPdf(newFiles);
-    if (!selected) return;
+    if (!selected) {
+      if (newFiles.length > 0) setError(label(locale, "Choose a PDF file.", "请选择 PDF 文件。"));
+      return;
+    }
     const item = createPdfInput(selected);
     setFile(item);
     setResult(null);
@@ -1338,8 +1363,7 @@ function PdfToWordTool({ locale }: { locale: Locale }) {
     void selected.arrayBuffer()
       .then((buffer) => getPdfPageCount(buffer))
       .then((pageCount) => setFile({ ...item, status: "ready", pageCount }))
-      .catch(() => setFile({ ...item, status: "error" }));
-  }, []);
+      .catch(() => setFile({ ...item, status: "error" }));  }, [locale]);
 
   const run = useCallback(async () => {
     if (!file) return;
@@ -1404,7 +1428,10 @@ function PdfToExcelTool({ locale }: { locale: Locale }) {
 
   const chooseFile = useCallback((newFiles: File[]) => {
     const selected = findPdf(newFiles);
-    if (!selected) return;
+    if (!selected) {
+      if (newFiles.length > 0) setError(label(locale, "Choose a PDF file.", "请选择 PDF 文件。"));
+      return;
+    }
     const item = createPdfInput(selected);
     setFile(item);
     setResult(null);
@@ -1413,8 +1440,7 @@ function PdfToExcelTool({ locale }: { locale: Locale }) {
     void selected.arrayBuffer()
       .then((buffer) => getPdfPageCount(buffer))
       .then((pageCount) => setFile({ ...item, status: "ready", pageCount }))
-      .catch(() => setFile({ ...item, status: "error" }));
-  }, []);
+      .catch(() => setFile({ ...item, status: "error" }));  }, [locale]);
 
   const run = useCallback(async () => {
     if (!file) return;
@@ -1474,7 +1500,10 @@ function PdfToPowerPointTool({ locale }: { locale: Locale }) {
 
   const chooseFile = useCallback((newFiles: File[]) => {
     const selected = findPdf(newFiles);
-    if (!selected) return;
+    if (!selected) {
+      if (newFiles.length > 0) setError(label(locale, "Choose a PDF file.", "请选择 PDF 文件。"));
+      return;
+    }
     const item = createPdfInput(selected);
     setFile(item);
     setResult(null);
@@ -1483,8 +1512,7 @@ function PdfToPowerPointTool({ locale }: { locale: Locale }) {
     void selected.arrayBuffer()
       .then((buffer) => getPdfPageCount(buffer))
       .then((pageCount) => setFile({ ...item, status: "ready", pageCount }))
-      .catch(() => setFile({ ...item, status: "error" }));
-  }, []);
+      .catch(() => setFile({ ...item, status: "error" }));  }, [locale]);
 
   const run = useCallback(async () => {
     if (!file) return;
@@ -1543,7 +1571,10 @@ function EditPdfTool({ locale }: { locale: Locale }) {
 
   const chooseFile = useCallback((newFiles: File[]) => {
     const selected = findPdf(newFiles);
-    if (!selected) return;
+    if (!selected) {
+      if (newFiles.length > 0) setError(label(locale, "Choose a PDF file.", "请选择 PDF 文件。"));
+      return;
+    }
     const item = createPdfInput(selected);
     setFile(item);
     setResult(null);
@@ -1551,8 +1582,7 @@ function EditPdfTool({ locale }: { locale: Locale }) {
     void selected.arrayBuffer()
       .then((buffer) => getPdfPageCount(buffer))
       .then((pageCount) => setFile({ ...item, status: "ready", pageCount }))
-      .catch(() => setFile({ ...item, status: "error" }));
-  }, []);
+      .catch(() => setFile({ ...item, status: "error" }));  }, [locale]);
 
   const run = useCallback(async () => {
     if (!file) return;
@@ -1651,7 +1681,10 @@ function SignPdfTool({ locale }: { locale: Locale }) {
 
   const chooseFile = useCallback((newFiles: File[]) => {
     const selected = findPdf(newFiles);
-    if (!selected) return;
+    if (!selected) {
+      if (newFiles.length > 0) setError(label(locale, "Choose a PDF file.", "请选择 PDF 文件。"));
+      return;
+    }
     const item = createPdfInput(selected);
     setFile(item);
     setResult(null);
@@ -1659,12 +1692,14 @@ function SignPdfTool({ locale }: { locale: Locale }) {
     void selected.arrayBuffer()
       .then((buffer) => getPdfPageCount(buffer))
       .then((pageCount) => setFile({ ...item, status: "ready", pageCount }))
-      .catch(() => setFile({ ...item, status: "error" }));
-  }, []);
+      .catch(() => setFile({ ...item, status: "error" }));  }, [locale]);
 
   const chooseSignatureImage = useCallback(async (newFiles: File[]) => {
     const selected = newFiles.find((item) => /image\/(png|jpeg)/.test(item.type) || /\.(png|jpe?g)$/i.test(item.name));
-    if (!selected) return;
+    if (!selected) {
+      if (newFiles.length > 0) setError(label(locale, "Choose a JPG or PNG signature image.", "请选择 JPG 或 PNG 签名图片。"));
+      return;
+    }
     setError("");
     setResult(null);
     try {
@@ -1824,7 +1859,10 @@ function ProtectPdfTool({ locale }: { locale: Locale }) {
 
   const chooseFile = useCallback((newFiles: File[]) => {
     const selected = findPdf(newFiles);
-    if (!selected) return;
+    if (!selected) {
+      if (newFiles.length > 0) setError(label(locale, "Choose a PDF file.", "请选择 PDF 文件。"));
+      return;
+    }
     const item = createPdfInput(selected);
     setFile(item);
     setResult(null);
@@ -1832,8 +1870,7 @@ function ProtectPdfTool({ locale }: { locale: Locale }) {
     void selected.arrayBuffer()
       .then((buffer) => getPdfPageCount(buffer))
       .then((pageCount) => setFile({ ...item, status: "ready", pageCount }))
-      .catch(() => setFile({ ...item, status: "error" }));
-  }, []);
+      .catch(() => setFile({ ...item, status: "error" }));  }, [locale]);
 
   const run = useCallback(async () => {
     if (!file) return;
@@ -1928,7 +1965,10 @@ function UnlockPdfTool({ locale }: { locale: Locale }) {
 
   const chooseFile = useCallback((newFiles: File[]) => {
     const selected = findPdf(newFiles);
-    if (!selected) return;
+    if (!selected) {
+      if (newFiles.length > 0) setError(label(locale, "Choose a PDF file.", "请选择 PDF 文件。"));
+      return;
+    }
     const item = createPdfInput(selected);
     setFile(item);
     setResult(null);
@@ -1936,8 +1976,7 @@ function UnlockPdfTool({ locale }: { locale: Locale }) {
     void selected.arrayBuffer()
       .then((buffer) => getPdfPageCount(buffer))
       .then((pageCount) => setFile({ ...item, status: "ready", pageCount }))
-      .catch(() => setFile({ ...item, status: "ready" }));
-  }, []);
+      .catch(() => setFile({ ...item, status: "ready" }));  }, [locale]);
 
   const run = useCallback(async () => {
     if (!file) return;
@@ -2094,7 +2133,10 @@ function OcrPdfTool({ locale }: { locale: Locale }) {
 
   const chooseFile = useCallback((newFiles: File[]) => {
     const selected = findPdf(newFiles);
-    if (!selected) return;
+    if (!selected) {
+      if (newFiles.length > 0) setError(label(locale, "Choose a PDF file.", "请选择 PDF 文件。"));
+      return;
+    }
     const item = createPdfInput(selected);
     setFile(item);
     setResult(null);
@@ -2103,8 +2145,7 @@ function OcrPdfTool({ locale }: { locale: Locale }) {
     void selected.arrayBuffer()
       .then((buffer) => getPdfPageCount(buffer))
       .then((pageCount) => setFile({ ...item, status: "ready", pageCount }))
-      .catch(() => setFile({ ...item, status: "error" }));
-  }, []);
+      .catch(() => setFile({ ...item, status: "error" }));  }, [locale]);
 
   const run = useCallback(async () => {
     if (!file) return;
@@ -2173,7 +2214,14 @@ function OfficeToPdfTool({ locale, source }: { locale: Locale; source: "word" | 
       const name = item.name.toLowerCase();
       return isWord ? /\.(docx?|doc)$/i.test(name) : /\.(xlsx?|xls)$/i.test(name);
     });
-    if (!selected) return;
+    if (!selected) {
+      if (newFiles.length > 0) {
+        setError(isWord
+          ? label(locale, "Choose a Word .doc/.docx file.", "请选择 Word .doc/.docx 文件。")
+          : label(locale, "Choose an Excel .xls/.xlsx file.", "请选择 Excel .xls/.xlsx 文件。"));
+      }
+      return;
+    }
     setFile({
       id: `${selected.name}-${selected.lastModified}-${Math.random().toString(36).slice(2)}`,
       file: selected,
@@ -2181,7 +2229,7 @@ function OfficeToPdfTool({ locale, source }: { locale: Locale; source: "word" | 
     });
     setResult(null);
     setError("");
-  }, [isWord]);
+  }, [isWord, locale]);
 
   const run = useCallback(async () => {
     if (!file) return;
@@ -2269,7 +2317,12 @@ function TextDocumentPdfTool({ locale, source }: { locale: Locale; source: TextP
 
   const chooseFile = useCallback(async (files: File[]) => {
     const selected = files[0];
-    if (!selected) return;
+    if (!selected) {
+      setError(isHtml
+        ? label(locale, "Choose an HTML file.", "请选择 HTML 文件。")
+        : label(locale, "Choose a Markdown file.", "请选择 Markdown 文件。"));
+      return;
+    }
     setError("");
     setResult(null);
     try {
@@ -2278,7 +2331,7 @@ function TextDocumentPdfTool({ locale, source }: { locale: Locale; source: TextP
     } catch (reason) {
       setError(localizeToolError(locale, reason, label(locale, "File loading failed.", "文件读取失败。")));
     }
-  }, [locale]);
+  }, [isHtml, locale]);
 
   const run = useCallback(async () => {
     setIsProcessing(true);
