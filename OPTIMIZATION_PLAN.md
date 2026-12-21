@@ -1,4 +1,4 @@
-# toolconv.com 根站优化清单（Round 1–Round 6）
+# toolconv.com 根站优化清单（Round 1–Round 7）
 
 审计基线：`f90726b`（Round 1 分支 `fix/toolconv-root-optimize-round1`）→ `72e3b6a`（Round 2 基线，分支 `fix/toolconv-root-optimize-round2`，2026-12-18 本地生产预览 `127.0.0.1:3197`）。
 执行规则：按 P0 → P1 → P2 顺序，每轮最多执行 5 项；其余项保留在清单中等待后续轮次。
@@ -54,6 +54,24 @@
 - 浏览器巡检：Chrome 桌面 1280px 与移动 390px 各 93 条代表路由（工具、目录、分类、对比、术语、AU/US、About/Contact/隐私/条款、中英 404）无预期外 console 报错/警告、无网络失败（仅 404 文档自身 404 响应）、无横向溢出、`<h1>` 均为 1、图片均含 alt、链接/按钮可访问名称完整、表单控件无未命名；93 处 small-target 启发式均为正文内联链接/面包屑/`sr-only` 跳转链接（WCAG 2.2 内联链接豁免）。全量 296 条工具页在 390px 与 320px 视口扫描（等待 250ms）横向溢出 0、console 错误 0；全量 442 条路由在 390px 与 320px（884 次加载）横向溢出 0、console 错误 0。
 - 遗留项复测：O16 仍存在，最终构建日志计数：请求 `/tools/unknown-tool/` +1、`/does-not-exist/` +1、正常工具页 +0，用户侧仍为正确 404 完整全局文档，维持 `[Blocked]`；O18 仍存在，五个存量模块行数为 `PdfToolWorkspace.tsx` 2,433、`ImageToolWorkspace.tsx` 1,250、`QrToolWorkspace.tsx` 1,076、`lib/pdf-processing.ts` 1,165、`data/tools-registry.ts` 1,661，保留待后续；O14/O17/O19/O20/O21/O22 已完成项保持有效（`public-content`、`html-lang`、`root-host` 与浏览器回归通过）。
 - 新发现与执行：O23、O24、O25、O26、O27 已按 P1 → P2 执行并逐项提交；O28–O32 已登记待后续。
+
+## Round 7 复测与增量巡检结果（2026-12-21，基线 `3f5c79f`，分支 `fix/toolconv-root-optimize-round7`）
+
+- 基线重置：`git fetch origin fix/toolconv-root-optimize-round6 && git reset --hard 3f5c79f3b890d93c9047b77625ab2e0423231651`（第 6 轮生产部署 `dpl_4N4eqqTxD1x6HwDQGvse5WezTwuL` 对应基线）；新建分支 `fix/toolconv-root-optimize-round7`。工作区通过 `cp -al` 硬链接复用同锁文件工作区 `../toolconv-root-opt6/node_modules`（`package-lock.json` SHA-256 一致 `9064426e…`，未执行 `npm ci`）；本地预览 `127.0.0.1:3199`（3197 被 `toolconv-root-opt2`、3198 被其它工作区占用）。
+- 仓库校验基线（改动前）：`npm run lint`、`tsc --noEmit --noUnusedLocals --noUnusedParameters` 通过；单元测试 145 项通过；`scripts/public-content.integration.ts` 19 项、`scripts/html-lang.integration.ts` 7 项、`scripts/catalog-payload.integration.ts` 3 项、`scripts/root-host.integration.ts` 4 项全部通过；`verify:seo`（20 英文 / 5 中文工具页与分类抽样）、`verify:links`（442 条 sitemap 路由、337 条抽样内链）、`verify:internal-links`、`verify:deployment`（318 条内容路由）通过；`npm run build` 通过、无构建告警（`.next` 约 211 MB）；`smoke-test.js`（Chrome，`~/.npm/_npx` 缓存 Playwright 1.61.1）26 项通过 / 0 失败。
+- claude-seo 审计（`claude-seo doctor --json` ready；本会话无 seo-* 子代理，按 seo-audit / seo-technical / seo-content / seo-schema / seo-sitemap / seo-images / seo-hreflang / seo-geo / seo-page / seo-drift 流程在本会话执行；仅免费/本地脚本，审计产物在 `/tmp/toolconv-r7/`，未入库）：
+  - 全量路由复核（自写脚本抓取 442 条 sitemap 路由）：全部 200；`lang` 与路径一致；canonical 自指向；`hreflang` en/zh/x-default 自引用、互返且目标均在 sitemap；无重复或缺失 title/description；`<h1>` 均为 1；JSON-LD 全部可解析且无 noindex/`__next_error__`；改动前 description >160 共 22 条（20 个英文术语页 298–369、about 223、privacy 166），另有 4 个英文对比页在 160 字符处硬截断单词（见 O33）。
+  - `crawl_site.py`（本地 `--max-pages 500 --max-depth 8`）抓取 221 页：`crawl_complete=true`、`errors_count=0`、`robots_status=ok`、无重复标题/描述、无缺失标题/描述；`sitemap_discovery.py --expand`：本地 `/sitemap.xml` 为合法 sitemapindex、7 个子地图 442 条 URL（robots.txt 声明的 `https://toolconv.com/sitemap.xml` 在本地被安全策略拒绝，属预期）；`llms.txt` 159 条与 `llms-full.txt` 148 条 `toolconv.com` 链接去重 159 条本地全部 200。
+  - `page_checks.py` 代表路由（23 条）：除本地 host 与正式 canonical 不一致造成的 `canonical-points-elsewhere`/`hreflang-missing-self` 假阳性外，真实启发式发现为 `title-too-short`（344 条，多为 `工具名 | toolconv` 自动标题）、`meta-description-too-long`（22 条 >160，另有 4 条对比页硬截断）、`/contact/` `thin-content`（联系页正常）与 `title>60`（4 个 AU 指南页 61–70 字符，见 O31）。
+  - 结构化数据全量扫描：`BreadcrumbList` 436（缺 `/`、`/zh/`、`/privacy/`、`/zh/privacy/`、`/terms/`、`/zh/terms/`）、`Article` 72（Glossary 20×2 + Compare 16×2，缺可靠日期来源与 `image`）、`HowTo` 296、`FAQPage` 404、`SoftwareApplication` 318、`CollectionPage`/`ItemList` 28、`Organization` 74、`WebSite` 2；无 Critical/High 结构化数据错误。按 seo-schema 规则：Google 已停止 HowTo 富结果（2023-09）与全站 FAQPage 富结果（2026-05-07），现有标记保留无害，不新增、不编造日期/评分（见 O30）。
+  - 内容质量（`content_quality.py`）与图片（`parse_html.py --probe-images`）：首页无内容 `<img>`（内联 SVG 图标体系）；`public/og-image.png` 57,770 B（1200×630）、`favicon.ico` 3,079 B；未检出填充词、AI 模板短语或不可见 Unicode 水印（上轮代表页得分 75–92）。
+  - 安全与传输：`transport_check.py https://toolconv.com/` 显示 TLS 1.3、证书有效（剩余 58 天、签发 Google Trust Services、SAN 覆盖 `toolconv.com` 与 `*.shots.toolconv.com`，未覆盖 www）；HTTP 头检查受环境代理（127.0.0.1）限制未由脚本取回，由本地 curl 实测 4 个基础安全头齐全、无 `X-Powered-By`；本地 `/`、`/zh/`、工具页 Cache-Control `s-maxage=31536000`，404 `private, no-cache, no-store, max-age=0, must-revalidate` + `<meta name="robots" content="noindex">`，`/robots.txt`、`/sitemap.xml`、`/llms.txt` 与静态资源缓存规则与上轮一致。
+  - GEO / agentic：`robots.txt` 显式放行 Googlebot/Bingbot/Applebot/DuckDuckBot/OAI-SearchBot/ChatGPT-User/PerplexityBot 等，显式拦截训练类与高消耗爬虫；`Claude-SearchBot`/`Claude-User` 改动前仅由通配符放行（O32）；`agentic_check.py` P0 检查 3/3 通过，P1 仅 info（未声明 `Content-Signal`、无 `Accept: text/markdown`/`.md` 对等交付），P2/P3 的 webmcp 与 well-known 多为 NA（见 O37）。
+  - 能力文档抽查：复测 O28 确认 `data/tool-content.audio.ts`、`video.ts`、`convert.ts`（`video-to-gif`/`gif-to-video`）与 `qr.ts` 大量说明与 `MediaToolWorkspace` / `QrToolWorkspace` 实际控件、输出格式和限制不符，范围较上轮扩大（除 bulk QR、QR scanner 外，Wi-Fi/vCard/Email/SMS/Phone/Calendar/QR-with-logo/Barcode/GS1/Printable labels 也存在未实现能力描述）；另抽查发现 `data/tool-content.web.ts` 与 `data/tool-content.data-video.ts` 中 UTM Builder、Meta Tag Generator、JSON to CSV、JSON Diff 等条目存在同类偏差（O34），`json-to-csv` 还在两个内容文件重复定义并被覆盖（O35）。
+  - SEO Drift：改动前对 `/`、`/zh/`、`/tools/percentage-calculator/`、`/learn/what-is-png/` 建立基线；改动后 `/`、`/zh/`、`/tools/percentage-calculator/` 为 17 条规则 0 Critical / 0 Warning / 1 Info（仅 `content_hash_changed`）；`/learn/what-is-png/` 为 0 Critical / 1 Warning（预期内 `meta_description_changed`，O29 按句界精简 description）+ 1 Info。
+- 浏览器巡检：Chrome 桌面 1280px 与移动 390px 各 121 条代表路由（静态/索引、分类、工具、转换、对比、学习、AU/US、中英 404）共 242 次加载：无横向溢出（scrollWidth ≤ viewport）、`<h1>` 均为 1、`lang` 与路径一致、无缺失 alt、无未命名链接/按钮/表单控件、无 console 警告、无 page error、无预期外网络失败；仅 5 条 404 路由各自产生预期的文档 404 console 记录（10 次加载）；small-target 启发式均为正文内联链接/面包屑/`sr-only` 跳转链接（WCAG 2.2 内联链接豁免）。
+- 遗留项复测：O16 仍存在，最终构建日志：请求 `/tools/unknown-tool/` +1、`/does-not-exist/` +1、正常工具页 +0（`NoFallbackError` 2 条），用户侧为正确 404 完整全局文档，维持 `[Blocked]`；O18 仍存在，五个存量模块行数：`PdfToolWorkspace.tsx` 2,433、`ImageToolWorkspace.tsx` 1,250、`QrToolWorkspace.tsx` 1,076、`lib/pdf-processing.ts` 1,165、`data/tools-registry.ts` 1,661，保留待后续；O28/O29/O30/O32 复测确认存在并按本轮执行；O31 复测仍为 title<30 344、title>60 4、desc<70 200，不批量盲改。
+- 新发现与执行：O33–O37 已登记；本轮按 P1 → P2 执行 O28、O29、O30、O32、O33（5 项），O34–O37 待后续；O16 维持 `[Blocked]`，O18、O31 保留待后续。
 
 ## 审计基线结果
 
@@ -271,23 +289,26 @@
 - 本轮实现与验收：`ImageToolWorkspace.tsx` 调整错误渲染位置并补拼贴无图片提示；`PdfToolWorkspace.tsx` 为合并与全部单文件/签名/Office/HTML/Markdown 选择器补充无匹配文件的错误提示并更新 `locale` 依赖；`smoke-test.js` 新增第 15 项中文图片压缩、合并 PDF、压缩 PDF 非法文件类型 `role=alert` 断言（26 项通过）。提交 `597f434`。
 - 状态：[x] 已完成（2026-12-20，提交 `597f434`）
 
-### O28（P1，待后续）音频、视频与部分 QR 工具说明仍描述未实现能力
+### O28（P1，Round 7 执行）音频、视频与 QR 工具说明与实际 FFmpeg / QR 工作区能力不符
 
-- 现状与根因：本轮抽查确认 `data/tool-content.audio.ts` 与 `video.ts` 中多个条目描述的能力在根站实际工作区 `components/tools/media/MediaToolWorkspace.tsx`（基于 `public/media-ffmpeg-worker.js` 的 FFmpeg WASM，仅有格式、起始/结束时间、码率、音量、速度、CRF、缩放、旋转、帧率、GIF 宽度、水印文字、SRT 字幕等控件）中并不存在：例如音频裁剪声称 Web Audio API 波形图与拖动手柄、自动淡入淡出，音频合并声称 OfflineAudioContext 交叉淡入、音频压缩声称单声道下混/自定义比特率、音频音量声称归一化与软限制、音频变速声称“保持音高”开关、音频提取声称不使用 ffmpeg；视频转换声称 WebCodecs 硬件解码与自动 remux 判断，等。`data/tool-content.qr.ts` 的 `bulk-qr-code-generator` 声称接受 CSV/TXT/Excel 文件上传、列映射与 PNG 输出（实际仅文本框输入 URL 或 name,url CSV，最多 100 行，输出 SVG ZIP）；`qr-code-scanner` 声称支持 Data Matrix/Aztec/PDF417/EAN/UPC/Code128/Code39 与 Wi-Fi 一键连接、vCard 联系人按钮（实际 `components/tools/qr/QrToolWorkspace.tsx:528-713` 仅用 `BrowserQRCodeReader` 解码 QR，结果仅展示文本、复制与安全网址打开）。
-- 优化方案与验收标准：逐一按 `MediaToolWorkspace` 与 `QrToolWorkspace` 实际控件、输出格式、限制重写上述内容条目的 intro、howToSteps、useCases、features 与 FAQ（中英同步）；为每个工具的“能力关键词”与工作区控件补充核对清单/测试断言，避免再次把子域设想功能写成根站功能。验收：说明中不再出现未实现的控件或输出格式；用户可按文案完成全部实际操作；内容检查与冒烟测试通过。
-- 复测与状态：Round 6 新发现（P1，需大范围双语内容重写，本轮未执行）。状态：[ ] 待后续
+- 现状与根因：第 6 轮抽查已确认音频、视频与部分 QR 条目描述未实现能力，本轮完整复测确认范围扩大：`components/tools/media/MediaToolWorkspace.tsx` 与 `lib/media-processing.ts` 仅提供浏览器内 FFmpeg WASM 参数（单/多文件、起止时间、码率、音量倍数、速度、CRF/720px 降采样、宽高、旋转/翻转、FPS/GIF 宽度、水印文字、SRT 字幕），所有路径均为完整 FFmpeg 编码；`data/tool-content.audio.ts` 仍声称 Web Audio API / OfflineAudioContext、波形与拖动手柄、自动淡入淡出、交叉淡入淡出、单声道下混、归一化/软限制、保持音高开关、0.25×–4×、`<video>` + Web Audio 提取等；`data/tool-content.video.ts` 与 `data/tool-content.convert.ts`（`video-to-gif`/`gif-to-video`）仍声称 WebCodecs/硬件解码、自动 remux、帧精确重编码与时间轴拖拽/波形、1080p/720p/480p 预设与模糊背景/双三次缩放/码率上限、元数据旋转、0.25×–4× 与音高校正/复制帧、三种倒放音频模式、LUFS 归一化、PNG Logo/九种位置/不透明度/平铺、软字幕与 VTT/ASS/字体样式/粘贴文本等。QR 侧 `components/tools/qr/QrToolWorkspace.tsx` 与 `lib/qr-processing.ts` 实际仅输出 SVG（生成器含颜色/码点/静区/纠错控制，默认 M 级；Logo 固定居中白底 20% 宽高并强制 H 级纠错）、vCard 4.0 单电话/单邮箱、`sms:` + `?body=`、日历按 TZID 本地时间（非 UTC）、扫描器仅二维码（zxing `BrowserQRCodeReader`，结果仅复制与打开 http/https 链接）、批量仅粘贴 URL 或 `name,url`（上限 100 行，ZIP 内为 SVG + `manifest.csv`）、条码使用 bwip-js 六种码制仅 PNG/SVG、可打印标签仅 5 种码制并通过浏览器打印（上限 60 行、A4/Letter 2/3 列）、GS1 仅 GTIN-8/12/13/14 与 SSCC-18 且需手选标准；`data/tool-content.qr.ts` 仍声称 PNG/JPG 导出、多电话/多邮箱标签、smsto:、UTC 存储、1D/Data Matrix/Aztec/PDF417 扫描与一键联网/添加联系人、CSV/TXT/XLSX 上传与列映射/PNG、JsBarcode/JPG、Avery 模板/热转印 PDF、GLN/自动识别/逐步计算等。
+- 优化方案与验收标准：按 `MediaToolWorkspace` 与 `QrToolWorkspace` 实际控件、输出格式、限制逐条重写上述内容的 intro/howToSteps/useCases/features/FAQ 与 `inputFormats`/`outputFormats`/`maxFileSize`/`description`（中英同步），移除未实现能力；在 `scripts/public-content.integration.ts` 为每个媒体/QR 工具补充“格式元数据 + 禁止旧能力关键词 + 必需真实能力关键词”断言，避免再次漂移。验收：说明不含未实现控件/输出格式，用户可按文案完成实际操作，集成测试与冒烟通过。
+- 本轮实现与验收：重写 `data/tool-content.audio.ts`（7 条）、`data/tool-content.video.ts`（11 条）、`data/tool-content.convert.ts`（`video-to-gif`/`gif-to-video` 2 条）与 `data/tool-content.qr.ts`（12 条，保留已准确的 `url-qr-code-generator`）；媒体工具统一 `maxFileSize: "500MB"`（与工作区推荐上限一致）并修正格式元数据；`data/tool-content.data-video.ts` 的 `video-compress` 经核对准确保持。`npm run build` 重新生成 `public/llms.txt` 与 `public/llms-full.txt`（同步新描述）；`scripts/public-content.integration.ts` 新增第 20 项能力对齐断言（30 个媒体/QR 工具页中英 60 次请求，含格式与禁止/必需文案），22 项集成测试全部通过；`lib/media-processing.test.ts` 等既有测试与浏览器回归通过。提交 `b01c568`。
+- 状态：[x] 已完成（2026-12-21，提交 `b01c568`）
 
-### O29（P2，待后续）26 条路由 meta description 超过 160 字符显示建议值
+### O29（P2，Round 7 执行）多条路由 meta description 超过 160 字符
 
-- 现状与根因：全量 442 路由扫描 `desc_len>160` 共 26 条：`/learn/what-is-*` 20 个英文术语页（300–369 字符，直接取 `entry.definition.en` 整段作为 description，见 `app/(en)/learn/[term]/page.tsx:24`）、`/about/`（223）、`/privacy/`（166）与 4 个 compare 页（165）。搜索结果中可能被截断（启发式阈值，并非搜索引擎硬限制）；中文术语页与列表页描述多为 46–69 字符，未超限。
-- 优化方案与验收标准：为术语数据增加独立的短 `metaDescription`（建议 120–155 字符，或按句界截断 `definition` 的前一两句）并在 `generateMetadata` 使用，保持页面可见定义段不变；同步精简 About/Privacy/Compare 页面 metadata。验收：442 条路由 description 均在 160 字符内且唯一、非简单重复 title；`page_checks.py` 不再报 `meta-description-too-long`；页面可见内容不变。
-- 状态：[ ] 待后续
+- 现状与根因：全量 442 路由扫描 `desc_len>160` 共 22 条：`/learn/what-is-*` 20 个英文术语页（298–369 字符，直接取 `entry.definition.en` 整段作为 description，见 `app/(en)/learn/[term]/page.tsx:26`）、`/about/`（223）、`/privacy/`（166）；中文术语页与列表页描述多为 46–69 字符未超限。另发现 4 个英文对比页 `slice(0,160)` 硬截断单词，单列为 O33。启发式阈值并非搜索引擎硬限制，但过长会令搜索结果摘要被截断。
+- 优化方案与验收标准：新增按句界截断的 meta description 整理函数（优先保留完整句子，首句超长时才按词/字符边界加省略号），术语页与 About/Privacy 等静态页 metadata 统一使用，保持页面可见定义段/正文不变；同步覆盖 Compare 页面（见 O33）。验收：442 条路由 description 均 ≤160 且唯一、非简单重复 title；`page_checks.py` 不再报 `meta-description-too-long`；页面可见内容不变。
+- 本轮实现与验收：新增 `lib/meta-description.ts` 的 `clampMetaDescription`（中文句号后不插空格，英文按句/词边界），应用于 `app/(en)/learn/[term]/page.tsx`、`app/(zh)/[locale]/learn/[term]/page.tsx` 与 `components/pages/StaticPageContent.tsx` 的 `getStaticPageDescription`（About/Privacy/Terms/Contact metadata，页面可见正文不变）；新增 `lib/meta-description.test.ts` 4 项单元测试与 `public-content.integration.ts` 第 21 项长描述页面断言；全量 442 路由扫描 description 均 ≤160、无重复；`page_checks.py` 不再报 `meta-description-too-long`。与 O33 合并提交 `d9965f3`。
+- 状态：[x] 已完成（2026-12-21，提交 `d9965f3`）
 
-### O30（P2，待后续）结构化数据富结果类型与低覆盖路由一致性
+### O30（P2，Round 7 执行）结构化数据富结果类型与低覆盖路由一致性
 
-- 现状与根因：全量扫描 JSON-LD：`BreadcrumbList` 436（首页 `/`、`/zh/` 与 `/privacy/`、`/zh/privacy/`、`/terms/`、`/zh/terms/` 6 条路由无面包屑，首页属正常，隐私/条款可补）；`Article` 72（`components/pages/GlossaryPageContent.tsx` 输出 `headline/description/url/mainEntityOfPage/author/publisher`，缺 `datePublished`/`dateModified`/`image`，无可靠日期来源时不编造）；`HowTo` 296 与 `FAQPage` 404 实例较多，Google 已分别弃用/停止 HowTo、FAQ 富结果（现有标记保留无害，可继续服务 GEO）。站点无 Critical/High 结构化数据错误，所有 JSON-LD 可解析。
-- 优化方案与验收标准：评估为 `/privacy/`、`/terms/`（中英）补 `BreadcrumbList` 与 `WebPage`；为 Glossary `Article` 评估是否引入真实维护日期（无真实日期则保持现状或精简）；评估是否保留或缩减已无富结果的 HowTo/FAQPage 标记但不得破坏现有 `public-content.integration.ts` 断言与 GEO 结构。验收：新增/调整后 JSON-LD 可解析、地址同语言绝对、集成测试与 `verify:seo` 通过。
-- 状态：[ ] 待后续
+- 现状与根因：全量扫描 JSON-LD：`BreadcrumbList` 436（缺 `/`、`/zh/`、`/privacy/`、`/zh/privacy/`、`/terms/`、`/zh/terms/`，首页缺省属正常）、`Article` 72（Glossary 20×2 与 Compare 16×2，缺少可靠日期来源与 `image`；Compare Article description 被硬截断归入 O33）、`HowTo` 296 与 `FAQPage` 404 较多；站点无 Critical/High 结构化数据错误，所有 JSON-LD 可解析。按 seo-schema 规则，Google 已停止 HowTo 富结果（2023-09）与 FAQPage 富结果（2026-05-07 全站），现有标记保留无害可继续服务 GEO，不新增 HowTo、不编造日期/评分。
+- 优化方案与验收标准：为 `/privacy/`、`/terms/`（中英）补 `BreadcrumbList` 与 `WebPage`（与可见面包屑一致）；Glossary/Compare `Article` 评估后保留现有真实字段，无可靠日期源时不添加 `datePublished`/`dateModified`；HowTo/FAQPage 维持现状并记录评估结果。验收：JSON-LD 可解析、地址同语言绝对、与可见内容一致，集成测试与 `verify:seo` 通过。
+- 本轮实现与验收：`components/seo/JsonLd.tsx` 新增 `webPageSchema`；`components/pages/StaticPageContent.tsx` 为 privacy/terms（中英 4 页）输出同语言 `BreadcrumbList` 与 `WebPage`（About/Contact 保持 AboutPage/ContactPage + Organization）；`public-content.integration.ts` 新增第 22 项断言；全量 442 路由 JSON-LD 可解析，`BreadcrumbList` 增至 440、`WebPage` 4；Glossary/Compare `Article` 不编造日期，HowTo/FAQPage 按评估保留。提交 `1037f1d`。
+- 状态：[x] 已完成（2026-12-21，提交 `1037f1d`）
 
 ### O31（P2，待后续）标题与短描述长度启发式（不批量盲改）
 
@@ -295,11 +316,43 @@
 - 优化方案与验收标准：仅对确有流量或展示需要的高价值工具/分类页补充更具体的描述性 title（保持 ≤60 字符且不与现有 title 重复）；中文短描述按字符宽度评估，不因启发式阈值批量改写；如需执行先以真实点击率数据筛选，验收用 `page_checks.py` 与全量重复检查确认无回归。
 - 状态：[ ] 待后续
 
-### O32（P2，待后续）robots.txt 显式列出 Claude-SearchBot / Claude-User 放行
+### O32（P2，Round 7 执行）robots.txt 显式列出 Claude-SearchBot / Claude-User 放行
 
 - 现状与根因：`public/robots.txt` 已显式放行 `OAI-SearchBot`、`ChatGPT-User`、`PerplexityBot` 等搜索类爬虫，训练类爬虫 `ClaudeBot`/`anthropic-ai` 被 `Disallow: /`；`Claude-SearchBot` 与 `Claude-User` 目前仅由 `User-agent: *` 的 `Allow: /` 覆盖，未被显式列出。按 `seo-geo` 区分，`Claude-SearchBot` 决定 Claude 搜索引用（与训练爬虫 `ClaudeBot` 不同），显式放行可减少爬虫实现差异与维护歧义。
 - 优化方案与验收标准：在 robots.txt 的搜索类爬虫放行区增加 `User-agent: Claude-SearchBot` 与 `User-agent: Claude-User` 的 `Allow: /`（中英注释说明只放行搜索/用户触发抓取，不改变 `ClaudeBot` 拦截）；不改动现有 Sitemap 行与其它指令。验收：robots 解析与 `seo-geo` 核对显示两类爬虫允许、`ClaudeBot` 仍禁止；测试与构建不受影响。
+- 本轮实现与验收：`public/robots.txt` 在搜索类爬虫放行区新增两条 `Allow: /` 并更新注释；`lib/cdn-optimization.test.ts` 将两者加入 `allowedAgents` 并继续断言 `ClaudeBot`/`anthropic-ai` 禁止（6 项测试通过）；`agentic_check.py` 仍确认搜索类爬虫未被禁止。提交 `c4552d8`。
+- 状态：[x] 已完成（2026-12-21，提交 `c4552d8`）
+
+### O33（P2，Round 7 执行）英文对比页 meta description 与 Article description 在 160 字符处硬截断单词
+
+- 现状与根因：全量 442 路由扫描发现 14 个英文对比页（如 `/compare/png-vs-jpg/`、`/compare/webp-vs-png/`、`/compare/pdf-vs-word/`）的 `<meta name="description">` 长度恰为 160 字符但末尾截在单词中间（`/compare/png-vs-jpg/` 为 `... PNG uses lossless compression an`）；根因为 `app/(en)/compare/[slug]/page.tsx:30`、`app/(zh)/[locale]/compare/[slug]/page.tsx:41` 与 `components/pages/ComparePageContent.tsx:42` 直接 `pair.intro[locale].slice(0, 160)`，同样截断进入 `Article` JSON-LD `description`；中文对比页 intro 多为 89–143 字符未触顶但也走硬截断逻辑。
+- 优化方案与验收标准：统一改用 O29 的 `clampMetaDescription`（按句界截断），对比页 metadata 与 Article description 均完整句收尾且 ≤160 字符、与继承的 `og:description` 一致；中文短 intro 保持原文；补充集成断言。
+- 本轮实现与验收：三处 `.slice(0, 160)` 改为 `clampMetaDescription(pair.intro[locale])`；全量扫描确认 14 个英文对比页 description 均以完整句收尾且 ≤160、无重复，Article description 同步；`public-content.integration.ts` 第 21 项覆盖 `/compare/png-vs-jpg/`、`/compare/pdf-vs-word/` 中英 4 页；提交 `d9965f3`（与 O29 合并）。
+- 状态：[x] 已完成（2026-12-21，提交 `d9965f3`）
+
+### O34（P1，待后续）数据与 Web 工具说明仍存在与工作区能力不符的声明
+
+- 现状与根因：本轮内容审计抽查 `data/tool-content.web.ts` 与 `data/tool-content.data-video.ts` 发现与 O28 同根因的能力偏差：`utm-builder` 声称值默认小写、校验空格/非 ASCII 与混用参数、实时解码预览与批量 CSV 导出，而 `components/tools/web/WebToolWorkspace.tsx` 的 `UtmTool` 仅 6 个输入框 + Build URL；`meta-tag-generator` 声称输出 viewport/charset/Twitter Card 并可导出片段，实际 `lib/web-processing.ts:144-174` 仅输出 title/description/canonical/robots/OG（可选 `og:site_name`/`og:image`）；`json-to-csv` 声称可选 UTF-8 BOM、数组拼接/延展开关，实际 `lib/data-processing.ts:190-208` 固定按点号展平、数组以 JSON 字符串写入并警告，仅有分隔符选项；`json-diff` 声称数组对齐方式/忽略键序与空白选项及 HTML 输出，实际 `lib/data-processing.ts:362-373` 仅输出文本差异。
+- 优化方案与验收标准：沿用 O28 方法逐条核对 `data/tool-content.{data-video,web,...}.ts` 与对应工作区组件/`lib/*-processing.ts`，按真实控件、输出与限制重写中英内容及格式元数据，并为各类别补充能力关键词核对断言；先以 UTM、Meta Tag、JSON to CSV、JSON Diff 四条为起点建立样板。验收：说明不再出现未实现选项/导出，集成测试与浏览器回归通过。
+- 复测与状态：Round 7 新发现（P1，需较大范围双语内容重写；本轮 O28 已占同类内容重写容量，按单项闭环不拆半成品，下一轮首位执行）。状态：[ ] 待后续
+
+### O35（P2，待后续）tool-content 中存在重复定义且被覆盖的 json-to-csv 条目
+
+- 现状与根因：`data/tool-content.data-video.ts` 与 `data/tool-content.convert.ts` 均定义 `json-to-csv`；`data/tool-content.ts` 的 `TOOL_CONTENT` 合并顺序中 `CONVERT_CONTENT` 在后，前者被后者整体覆盖，成为不生效的重复数据；两份内容还各自包含与工作区不符的描述（见 O34），增加维护与漂移风险。
+- 优化方案与验收标准：删除 `data/tool-content.data-video.ts` 中重复的 `json-to-csv`（保留并重写单一权威条目），确认 `TOOL_CONTENT` 键数量不减少；可增加测试检查各 `tool-content.*.ts` 键不重复。验收：工具页内容与元数据不变（除 O34 重写外），测试通过。
 - 状态：[ ] 待后续
+
+### O36（P2，待后续）媒体工具首次运行下载约 32 MB FFmpeg 引擎未在界面预告
+
+- 现状与根因：`public/ffmpeg/ffmpeg-core.wasm` 为 32,129,114 B（本地 gzip 传输 10,255,565 B），`public/ffmpeg/ffmpeg-core.umd.js` 114,673 B；`components/tools/media/MediaToolWorkspace.tsx:76` 仅在首次点击运行后显示 `Loading FFmpeg engine...` 进度条，未提前告知需下载约 32 MB（gzip 约 10 MB）引擎；弱网或移动网络下用户可能误以为卡死并重复点击。
+- 优化方案与验收标准：在媒体工作区文件选择区/说明中提前提示首次运行会加载约 32 MB 的本地 FFmpeg 引擎、之后由浏览器缓存；保持不预加载（避免所有页面承担体积）与现有缓存头；如要优化可进一步评估压缩与缓存策略。验收：中英文案与实际 `/ffmpeg/*` 响应大小一致，工作区提示首屏可见，测试与构建通过。
+- 状态：[ ] 待后续
+
+### O37（P2，待后续）Agent 可发现性可选信号（Content-Signal / Markdown 交付 / WebMCP）
+
+- 现状与根因：`agentic_check.py` 对本地构建输出：P0 3/3 通过；P1 仅 info 项——robots.txt 未声明 `Content-Signal`，站点未提供 `Accept: text/markdown` 或 `.md` 对等页面；P2 `webmcp-tools` info 与若干 well-known 项 NA（`api-catalog`、`oauth-*`、`agent-card.json` 等仅适用于对应服务）。当前 `llms.txt`、`llms-full.txt`、服务端渲染与 robots 显式 AI 组已满足核心可发现性。
+- 优化方案与验收标准：评估是否在各 robots 分组补充 `Content-Signal: search=yes, ai-input=yes, ai-train=no`（社区草案，非强制；Google 不据此执行）；如决定提供 Markdown 对等交付，需为静态/工具页建立内容等价与 `Vary: Accept` 约定；WebMCP/well-known 按业务需要再启用，不盲目添加。验收：变更需有明确产品决策并与现有 SEO/缓存/安全测试一致；未启用前保持现状并记录为评估项。
+- 复测与状态：Round 7 新发现（seo-agentic info，非缺陷；无消费者确认请求 Markdown 或 WebMCP，暂不改造）。状态：[ ] 待后续
 
 ## 本轮执行顺序与边界
 
@@ -309,6 +362,7 @@ Round 3：O10 → O11 → O12 → O13，每项独立提交并按影响范围运�
 Round 4：O14 → O17（逐项独立提交与验证）；O16 评估后标 `[Blocked]`，O18–O20 保留待后续。
 Round 5：O21 → O19 → O20 → O22（逐项独立提交与验证）；O18 保留待后续。
 Round 6：O23 → O24 → O25 → O26 → O27（逐项独立提交与验证）；O28–O32 待后续，O16 维持 `[Blocked]`，O18 保留待后续。
+Round 7：O28 → O29 → O30 → O32 → O33（按项独立提交与验证）；O34–O37 待后续，O16 维持 `[Blocked]`，O18、O31 保留待后续。
 每项完成后更新本清单状态为 `[x]`；如两次修复仍失败则回滚该项并标记 `[Blocked]`。
 不发布生产，不修改 `.env`、生产配置、域名与部署脚本。
 
@@ -386,7 +440,21 @@ Round 6：O23 → O24 → O25 → O26 → O27（逐项独立提交与验证）�
 - O18 行数实测：`PdfToolWorkspace.tsx` 2433、`ImageToolWorkspace.tsx` 1250、`QrToolWorkspace.tsx` 1076、`lib/pdf-processing.ts` 1165、`data/tools-registry.ts` 1661，仍待后续。
 - 本轮未执行 `vercel --prod`，未修改生产 alias/域名/部署配置、`.env` 或 DNS；仅生成本地验收与（如已记录）非生产 Preview 候选。
 
-## 累计待验收摘要（Round 1–Round 6）
+## Round 7 最终回归验证（2026-12-21）
+
+- `npm run lint`（`tsc --noEmit`）与 `tsc --noEmit --noUnusedLocals --noUnusedParameters`：通过。
+- 单元测试 `npx tsx --test lib/*.test.ts packages/converters/src/__tests__/*.test.ts`：149 项通过（新增 `lib/meta-description.test.ts` 4 项）。
+- 集成测试（本地生产构建 `127.0.0.1:3199`，通过 `VERIFY_BASE_URL` 指定）：`scripts/public-content.integration.ts` 22 项（新增媒体/QR 能力对齐、长描述句界、隐私/条款结构化数据断言）、`scripts/html-lang.integration.ts` 7 项、`scripts/catalog-payload.integration.ts` 3 项、`scripts/root-host.integration.ts` 4 项全部通过。
+- `npm run build`：通过、无 workspace root 警告与构建告警（先删除旧 `.next` 后重建，`.next` 约 211 MB）；重新生成 `public/llms.txt`、`public/llms-full.txt`；`git diff --check`：通过。
+- `verify:seo`（20 英文 / 5 中文工具页与分类抽样）、`verify:links`（442 条 sitemap 路由、337 条抽样内链）、`verify:internal-links`、`verify:deployment`（318 条内容路由、442 条 sitemap 路由）全部通过。
+- 全量路由扫描（442 条 sitemap 路由）：全部 200、`lang`/canonical/`hreflang`/JSON-LD/`<h1>` 无异常、无重复或缺失 title/description；description >160 数量 0（改动前 22 条 + 4 个硬截断对比页）；`page_checks.py` 不再报 `meta-description-too-long`，其余真实启发式仍为 `title-too-short`（344）、`title>60`（4）、`/contact/ thin-content`。
+- 浏览器（Chrome）：`smoke-test.js` 26 项通过 / 0 失败；桌面 1280px 与移动 390px 各 121 条代表路由（242 次加载）无横向溢出、`<h1>`=1、`lang` 与路径一致、无缺失 alt/未命名链接按钮/未标注表单控件、无 console 警告、无 page error、无预期外网络失败（仅 5 条 404 路由自身的文档 404 console 记录，共 10 次加载）；small-target 启发式均为内联链接/面包屑/`sr-only` 跳转链接。
+- `seo-drift`（`drift_compare --skip-cwv`）：`/`、`/zh/`、`/tools/percentage-calculator/` 为 0 Critical / 0 Warning / 1 Info（`content_hash_changed`）；`/learn/what-is-png/` 为 0 Critical / 1 Warning（预期内 `meta_description_changed`，由 O29 按句界精简）+ 1 Info。
+- O16 日志实测（最终构建）：请求 `/tools/unknown-tool/` +1、`/does-not-exist/` +1、`/tools/percentage-calculator/` +0（`NoFallbackError` 2 条），维持 `[Blocked]`。
+- O18 行数实测：`PdfToolWorkspace.tsx` 2433、`ImageToolWorkspace.tsx` 1250、`QrToolWorkspace.tsx` 1076、`lib/pdf-processing.ts` 1165、`data/tools-registry.ts` 1661，仍待后续。
+- 本轮未执行 `vercel --prod`，未修改生产 alias/域名/部署配置、`.env` 或 DNS；仅本地构建验收并生成非生产 Preview 候选：`dpl_GsJA7VtEPHEeDSRfTFp44S4zYfrS`（`https://toolconv-landing-5oaf5jc5z-desges-projects.vercel.app`，`vercel deploy --target=preview --yes --archive=tgz`，Vercel CLI 69.5.0，状态 READY、environment preview、`deploymentProtection: vercel_authentication`）。本轮环境到 `*.vercel.app` 的 HTTPS 直连返回 `SSL_ERROR_SYSCALL`，未能用 `vercel curl --deployment` 做 Preview 线上复核；本地生产构建验收与上表全部通过，Preview 待外部访问或下一轮复核。
+
+## 累计待验收摘要（Round 1–Round 7）
 
 - 分支：`fix/toolconv-root-optimize-round1`（首轮，提交基线 `f90726b`，首轮候选 `72e3b6a`）；Round 2 分支 `fix/toolconv-root-optimize-round2`（待验收，基于 `72e3b6a`，提交范围 `72e3b6a..fix/toolconv-root-optimize-round2`）；Round 3 分支 `fix/toolconv-root-optimize-round3`（已验收并发布生产，基于 `3f6ac53`，提交范围 `3f6ac53..fix/toolconv-root-optimize-round3`，代码提交 `4941acd`、`485626c`、`f7c7a76`、`50ecf5f`）。
 - 已完成项：Round 1 = O1–O5；Round 2 = O6、O7、O8、O15、O9；Round 3 = O10、O11、O12、O13。
@@ -415,3 +483,7 @@ Round 6：O23 → O24 → O25 → O26 → O27（逐项独立提交与验证）�
 - Round 6 已完成项：O23、O24、O25、O26、O27；待后续项：O16（`[Blocked]`）、O18、O28–O32。Round 6 已验收并发布生产（2026-12-20）。
 - Round 6 Preview 记录：Preview 候选（Round 6）：`dpl_DNsC4TLuJmg2KbQj4TeZFgTFvrRv`（`https://toolconv-landing-6eg99xdu4-desges-projects.vercel.app`），`vercel deploy --target=preview --yes --archive=tgz` 生成（Vercel CLI 69.5.0），状态 READY、target preview，创建时间 2026-12-20T19:15:08+08:00，源码对应本地代码提交 `597f434`（其后仅文档与 Preview 记录提交）。通过 `vercel curl --deployment` 核对：/、/zh/、/tools/、/zh/tools/、/compare/、/learn/、/au/、/us/、/about/、/contact/、/privacy/ 及中英工具页/专区代表页共 32 条正例返回 200、`lang` 与路径一致、4 个基础安全头齐全且无 `X-Powered-By`；5 条未知路径返回 404 完整全局文档、`lang` 正确、无 `__next_error__`、含 `x-robots-tag: noindex`；`/en/about`、`/en/tools/image-compress/`、`/tools/image-compress`、`/zh`、`/tools/percentage-calculator`、`/en/tools/csv-to-json` 返回 308 到规范目标；`/robots.txt`、`/sitemap.xml`、`/og-image.png`、`/favicon.ico` 返回 200 且 Cache-Control 与既有规则一致；`/tools/open-graph-preview/` 隐私模式显示 `Input is processed in your browser`、预览图为 `src="/og-image.png"` 并带描述性 alt，`/convert/html-to-pdf/` 格式显示 `html, htm → pdf`，`/tools/ocr-pdf/` 显示 `pdf → txt`，`/tools/svg-editor/` 输出含 `grid-cols-1`。Preview 平台对响应附加 `x-robots-tag: noindex` 属预览环境保护；未执行 `vercel --prod`，未修改生产 alias/域名/部署配置。
 - 生产发布（Round 6，2026-12-20）：`dpl_4N4eqqTxD1x6HwDQGvse5WezTwuL`（`https://toolconv-landing-7yzmp52k9-desges-projects.vercel.app`，READY，target production，createdAt `2026-12-20T11:53:43.603Z`），aliases 含 `toolconv.com`、`www.toolconv.com`、`toolconv-landing.vercel.app`、`toolconv-landing-desges-projects.vercel.app`，源码提交 `7346bf3`（代码提交 `3d578a2`（O24）、`f97fd14`（O23）、`dd7c710`（O25）、`b1886e5`（O26）、`597f434`（O27））；回退目标 `dpl_D7ks6jcvT4yZy9ZnyjHEZMtFdzBp`（第 5 轮），回退命令 `npx vercel rollback dpl_D7ks6jcvT4yZy9ZnyjHEZMtFdzBp --yes`；发布前门禁（lint、单元 145 项、集成 19/7/3/4 项、`verify:seo`/`verify:links`/`verify:internal-links`、`build`、`verify:deployment`、`git diff --check`）全部通过；Vercel 来源 460/460 项、Cloudflare 公网入口 295/295 项与 Playwright 公网交互 18/18 项通过（公网默认 curl 403、公网 404 无 `x-robots-tag`、Cloudflare 边缘旧 HTML/静态缓存与安全头差异照实记录）；未触发回退，详情见 `workflow/261220-root-optimize-round6.md`。
+
+- Round 7 分支：`fix/toolconv-root-optimize-round7`（候选分支，基于第 6 轮生产基线 `3f5c79f`，代码提交 `b01c568`（O28）、`d9965f3`（O29/O33）、`1037f1d`（O30）、`c4552d8`（O32）及文档/Preview 记录提交；未合并 main、未发布生产，未改 DNS/域名/生产配置）。
+- Round 7 已完成项：O28（P1，媒体与 QR 内容能力对齐）、O29（P2，description 长度）、O30（P2，隐私/条款 BreadcrumbList + WebPage）、O32（P2，robots 显式 Claude 搜索类爬虫）、O33（P2，对比页描述按句界截断）；待后续项：O16（`[Blocked]`）、O18、O31、O34、O35、O36、O37。
+- Round 7 Preview 候选：`dpl_GsJA7VtEPHEeDSRfTFp44S4zYfrS`（`https://toolconv-landing-5oaf5jc5z-desges-projects.vercel.app`），`vercel deploy --target=preview --yes --archive=tgz` 生成（Vercel CLI 69.5.0），状态 READY、environment preview，源码对应本地代码提交 `c4552d8`（其后仅文档与记录提交）；本轮环境到 `*.vercel.app` 的 HTTPS 直连失败（`SSL_ERROR_SYSCALL`），Preview 线上复核待通过外部网络或下一轮补充；本地 `127.0.0.1:3199` 生产构建全部验收通过，未执行 `vercel --prod`、未修改生产 alias/域名/部署配置。
