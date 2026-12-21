@@ -825,7 +825,7 @@ test("媒体与二维码工具说明及格式元数据与实际本地工作区�
 });
 
 test("长描述页面输出最多 160 字符且在句界完整收尾的 meta description", async () => {
-  const routes = ["/learn/what-is-heic/", "/learn/what-is-png/", "/compare/png-vs-jpg/", "/compare/pdf-vs-word/", "/about/", "/privacy/"];
+  const routes = ["/learn/what-is-heic/", "/learn/what-is-png/", "/compare/png-vs-jpg/", "/compare/heic-vs-jpg/", "/compare/pdf-vs-word/", "/about/", "/privacy/"];
   for (const locale of LOCALES) {
     for (const route of routes) {
       const pathname = localizedPath(locale, route);

@@ -529,7 +529,7 @@ export const COMPARE_PAIRS: ComparePair[] = [
     b: { name: { en: "JPG", zh: "JPG" } },
     category: "image",
     intro: {
-      en: "HEIC (High Efficiency Image Container) is Apple's modern default for photos, using HEVC compression to store images at roughly half the size of JPG at the same quality. JPG remains the universal interchange format — every browser, device, and editor reads it. HEIC's downsides are spotty support outside Apple and patent licensing concerns.",
+      en: "HEIC (High Efficiency Image Container) is Apple's modern default for photos, using HEVC to store images at roughly half the size of JPG at the same quality. JPG remains the universal interchange format — every browser, device, and editor reads it. HEIC's downsides are spotty support outside Apple and patent licensing concerns.",
       zh: "HEIC（高效图像容器）是 Apple 现代照片默认格式，采用 HEVC 压缩，在同等质量下体积约为 JPG 的一半。JPG 仍是通用交换格式——所有浏览器、设备和编辑器都能读取。HEIC 的短板是在 Apple 生态之外支持参差，且涉及专利授权。",
     },
     rows: [
