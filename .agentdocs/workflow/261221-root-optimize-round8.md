@@ -50,7 +50,7 @@
 - 改动：删除 `data/tool-content.data-video.ts` 中被覆盖的 `json-to-csv`，仅保留 `data/tool-content.convert.ts` 权威条目（由 O34 按实际能力重写）；新增 `lib/tool-content.test.ts` 3 项单元测试：11 个内容文件之间无重复 slug、`json-to-csv` 仅在 convert.ts 且 `TOOL_CONTENT` 指向该条目、`TOOL_CONTENT` 覆盖全部 148 个登记工具且键数为 148。
 - 验收：`npx tsx --test lib/tool-content.test.ts` 3 项通过；`TOOL_CONTENT` 数量与页面元数据不变（除 O34 重写外）。
 
-### O34（P1，提交 `2947873`、`02ba1c0`）数据与 Web 工具说明、格式元数据与工作区实际能力对齐
+### O34（P1，提交 `2947873`、`02ba1c0`，断言用例模块拆分 `32b4d38`）数据与 Web 工具说明、格式元数据与工作区实际能力对齐
 
 - 问题与审计范围：逐条核对 `data/tool-content.web.ts`、`data/tool-content.data-video.ts`、`data/tool-content.convert.ts` 与 `WebToolWorkspace.tsx`、`DataToolWorkspace.tsx`、`lib/web-processing.ts`、`lib/web-remote-checks.ts`、`lib/data-processing.ts`：
   - `web.ts` 14 条中 11 条存在未实现能力声明：UTM Builder（声称小写/警告/解码预览/批量 CSV，实际仅 6 输入框 + Build URL）、Meta Tag Generator（声称 viewport/charset/Twitter/导出文件，实际输出 title/description/canonical/robots/OG）、Robots.txt Tester（声称报告 crawl-delay/sitemap/常见错误，实际仅抓 `/robots.txt` 评估 Allow/Disallow 与命中规则）、Sitemap Validator（声称解压/跟随索引/lastmod/50k 限制，实际仅识别容器并统计 `<loc>`，读取上限 1.2 MB）、Hreflang Generator（声称自动自引用/回链检查/zh-Hans，实际仅校验两条以上、代码格式与绝对 URL）、Redirect Checker（声称 5 跳阈值/循环检测/meta-refresh，实际最多 10 跳、仅 3xx）、SSL Certificate Checker（声称评分/密钥/TLS 版本/链校验，实际仅 TLS 结果 authorized、subject/issuer/有效期/SAN、14 天阈值）、IP/Subnet Calculator（声称 IPv6/通配符/二进制/反推/拆分，实际仅 IPv4 CIDR 九项结果）、JWT Decoder（声称多种算法/nbf/可读时间/十六进制签名，实际仅解码 header/payload 并提示过期 `exp`）、UUID Generator（声称 v7/nil/格式选项/重复检测/批量数千，实际仅 v4、1–100、复制列表）、Hash Generator（声称文件输入/SHA-1/MD5/base64/多算法，实际仅文本 SHA-256/384/512 小写十六进制）；`open-graph-preview` 仅图片 URL 可选性措辞需微调；`http-header-checker`、`dns-lookup` 准确保留。
@@ -74,7 +74,7 @@
 ## 第 8 轮回归验证
 
 - `npm run lint`（`tsc --noEmit`）与 `tsc --noEmit --noUnusedLocals --noUnusedParameters`：通过。
-- 单元测试：152 项通过（原 149 + `lib/tool-content.test.ts` 3 项）。
+- 单元测试：152 项通过（原 149 + `lib/tool-content.test.ts` 3 项）；`scripts/public-content.integration.ts` 新增用例在 `32b4d38` 拆分到 `scripts/capability-cases.ts`（测试文件 885 行，保持 1000 行以内）。
 - 集成测试（本地生产构建 `127.0.0.1:3199`）：`public-content` 24 项、`html-lang` 7 项、`catalog-payload` 3 项、`root-host` 4 项全部通过。
 - `verify:seo`（20 英文 / 5 中文工具页与分类抽样）、`verify:links`（442 条 sitemap 路由、337 条抽样内链）、`verify:internal-links`、`verify:deployment`（318 条内容路由、442 条 sitemap 路由）：通过。
 - `npm run build`：通过、无告警（最终构建前删除旧 `.next` 重建，约 210 MB）；`git diff --check`：通过。
@@ -85,7 +85,8 @@
 
 ## Preview 候选与验收
 
-- 待补：非生产 Vercel Preview 候选（`vercel deploy --target=preview --yes --archive=tgz`）部署结果与 URL；未执行 `vercel --prod`，未修改生产 alias/域名/部署配置。
+- Preview 候选：`dpl_FiEc6vdNfAf89CWBwHrH37RFnuCj`（`https://toolconv-landing-czf4hj933-desges-projects.vercel.app`），通过 `vercel deploy --target=preview --yes --archive=tgz`（Vercel CLI 69.5.0，`--target` 提示已弃用但仍按等价 preview 环境部署）生成；`readyState=READY`、`environment=preview`、`target=null`、`deploymentProtection=vercel_authentication`，构建耗时约 69 秒，源码对应本地提交 `403b012`（其后仅有测试模块拆分提交 `32b4d38`，不改变站点运行代码）。未执行 `vercel --prod`，未修改生产 alias/域名/部署配置；当前生产仍为 `dpl_4N4eqqTxD1x6HwDQGvse5WezTwuL` @ `3f5c79f`。
+- 本会话环境到 `*.vercel.app` 的 HTTPS 直连仍返回 `curl: (35) LibreSSL SSL_connect: SSL_ERROR_SYSCALL`（`vercel curl --deployment` 同受网络限制，无法显示 Deployment Protection 外访问结果），未能在本会话完成 Preview 线上页面复核；本地生产构建（`127.0.0.1:3199`）已完成全部验收，Preview 待外部网络访问或下一轮 `vercel curl --deployment` 复核。
 
 ## 下一轮建议与未完成项
 
