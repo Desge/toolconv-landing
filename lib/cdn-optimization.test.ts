@@ -127,6 +127,8 @@ test("public/robots.txt 放行主流搜索引擎与轻量问答爬虫，显式�
     "OAI-SearchBot",
     "ChatGPT-User",
     "PerplexityBot",
+    "Claude-SearchBot",
+    "Claude-User",
   ];
   for (const agent of allowedAgents) {
     assert.ok(groups.has(agent.toLowerCase()), `robots.txt 缺少显式声明: ${agent}`);

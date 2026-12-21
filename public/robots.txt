@@ -24,11 +24,17 @@ Allow: /
 User-agent: DuckDuckBot
 Allow: /
 
-# 显式放行轻量实时问答搜索爬虫（用于实时检索与引用）
+# 显式放行轻量实时问答搜索爬虫（用于实时检索与引用；Claude-SearchBot/Claude-User 为搜索与用户触发抓取，不改动 ClaudeBot 训练拦截）
 User-agent: OAI-SearchBot
 Allow: /
 
 User-agent: ChatGPT-User
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
 Allow: /
 
 User-agent: PerplexityBot
