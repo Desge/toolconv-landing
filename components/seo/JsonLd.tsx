@@ -55,6 +55,16 @@ export function contactPageSchema(name: string, description: string, url: string
   };
 }
 
+export function webPageSchema(name: string, description: string, url: string) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name,
+    description,
+    url,
+  };
+}
+
 export function faqSchema(items: { q: string; a: string }[]) {
   return {
     "@context": "https://schema.org",

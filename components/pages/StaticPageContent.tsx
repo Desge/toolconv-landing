@@ -1,7 +1,7 @@
 import Link from "@/components/common/AppLink";
 import type { Locale } from "@/lib/locale";
 import { absoluteLocalizedUrl, localizedPath } from "@/lib/locale";
-import { JsonLd, aboutPageSchema, breadcrumbSchema, contactPageSchema, organizationSchema } from "@/components/seo/JsonLd";
+import { JsonLd, aboutPageSchema, breadcrumbSchema, contactPageSchema, organizationSchema, webPageSchema } from "@/components/seo/JsonLd";
 import { clampMetaDescription } from "@/lib/meta-description";
 
 type StaticPageKey = "about" | "privacy" | "terms" | "contact";
@@ -249,6 +249,12 @@ export default function StaticPageContent({ page, locale }: { page: StaticPageKe
           <JsonLd data={breadcrumb} />
           <JsonLd data={contactPageSchema(copy.title[locale], copy.intro[locale], pageUrl)} />
           <JsonLd data={organizationSchema(locale)} />
+        </>
+      )}
+      {(page === "privacy" || page === "terms") && (
+        <>
+          <JsonLd data={breadcrumb} />
+          <JsonLd data={webPageSchema(copy.title[locale], copy.intro[locale], pageUrl)} />
         </>
       )}
       <nav className="mb-6 text-sm text-slate-500">

@@ -836,3 +836,22 @@ test("长描述页面输出最多 160 字符且在句界完整收尾的 meta des
     }
   }
 });
+
+test("隐私政策与条款页输出同语言 BreadcrumbList 与 WebPage 结构化数据", async () => {
+  for (const locale of LOCALES) {
+    for (const { route, key } of [{ route: "/privacy/", key: "privacy" as const }, { route: "/terms/", key: "terms" as const }]) {
+      const pathname = localizedPath(locale, route);
+      const html = await readPage(pathname);
+      const schemas = parseJsonLd(html);
+      const byType = new Map(schemas.map((schema) => [schema["@type"], schema]));
+      assert.ok(byType.has("BreadcrumbList"), `${pathname} missing BreadcrumbList`);
+      assert.ok(byType.has("WebPage"), `${pathname} missing WebPage`);
+      const pageSchema = byType.get("WebPage")!;
+      assert.equal(pageSchema.url, absoluteLocalizedUrl(locale, route), `${pathname} WebPage url`);
+      const breadcrumbs = byType.get("BreadcrumbList")!.itemListElement as Array<{ name: string; item: string }>;
+      assert.equal(breadcrumbs.length, 2, `${pathname} breadcrumb depth`);
+      assert.deepEqual(breadcrumbs.map((entry) => entry.item), [absoluteLocalizedUrl(locale), absoluteLocalizedUrl(locale, route)], `${pathname} breadcrumb urls`);
+      assert.ok(key);
+    }
+  }
+});
