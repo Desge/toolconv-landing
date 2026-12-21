@@ -101,7 +101,57 @@
 - Preview 候选：`dpl_oUdj7GFAwKY5hWXrD3Mx2eqnHn5n`（`https://toolconv-landing-25igu9t91-desges-projects.vercel.app`），通过 `vercel deploy --environment preview --yes --archive=tgz`（Vercel CLI 69.5.0，`--environment preview` 等价于 `--target=preview`；工作区先复制 `../toolconv-root-opt8/.vercel/project.json` 连接既有项目 `prj_QD1PJJH7YFsgtHloy5GKI5Z5teag`，未新建项目）生成；`inspect` 显示 `readyState=READY`、`target=preview`、`environment=preview`、`productionUrl=null`、`deploymentProtection=vercel_authentication`，构建耗时约 63 秒，源码对应本地提交 `34d5c2e`（代码最新提交 `81004a3`，其后仅文档与记录提交）。未执行 `vercel --prod`，未修改生产 alias/域名/部署配置；当前生产仍为 `dpl_4N4eqqTxD1x6HwDQGvse5WezTwuL` @ `3f5c79f`。
 - 本会话到 `*.vercel.app` 的 HTTPS 直连与 `vercel curl --deployment dpl_oUdj7GFAwKY5hWXrD3Mx2eqnHn5n`（对 `/`、`/zh/`、`/convert/json-to-yaml/`、`/compare/heic-vs-jpg/`、`/tools/sql-formatter/`、中英未知路径与 `/en/about/`）均返回 `HTTP 000`（SSL/代理网络受限），未能在本会话完成 Preview 线上页面复核；本地生产构建（`127.0.0.1:3200`）已完成全部验收，Preview 待外部网络或下一轮 `vercel curl --deployment` 复核。
 
+## 生产发布与线上验收（2026-12-21）
+
+### 发布基线与部署
+
+- 授权：事项 164 所有者已明确选择「验收 Preview 后发布生产」，授权将第 7–9 轮累积分支候选发布至生产；未改 DNS、域名绑定、环境变量、生产配置、Cloudflare 设置或其它项目。
+- 发布源码：`git fetch origin fix/toolconv-root-optimize-round9 && git reset --hard 92c4ecb8075a79f184efbdc4494087dde61e552a`；分支 `fix/toolconv-root-optimize-round9` tip `92c4ecb`（累积第 7 轮 O28–O33、第 8 轮 O34–O36、第 9 轮 O18/O38/O40）。
+- 生产项目：`toolconv-landing`（`prj_QD1PJJH7YFsgtHloy5GKI5Z5teag`，团队 `desges-projects` / `team_sVOlUtVuZ8YxP3gE8MpweyYi`）。
+- 发布前生产：`dpl_4N4eqqTxD1x6HwDQGvse5WezTwuL`（第 6 轮，`3f5c79f`，READY，target production，aliases `toolconv.com`、`www.toolconv.com`、`toolconv-landing.vercel.app`、`toolconv-landing-desges-projects.vercel.app`），记为回退目标；发布前生产未被改动。
+- Preview 候选确认：`dpl_oUdj7GFAwKY5hWXrD3Mx2eqnHn5n`（READY，target preview，`vercel inspect` 只读确认，未重新生成）。
+- 新生产部署：`dpl_JE4tdKrGwF3MuK93cpM7V989M4SC`
+  - 状态：READY，target production，createdAt `2026-12-21T13:59:17.853Z`（`1797861557853`）。
+  - URL：`https://toolconv-landing-auffvidyu-desges-projects.vercel.app`；生产入口 `https://toolconv.com`。
+  - aliases：`toolconv.com`、`www.toolconv.com`、`toolconv-landing.vercel.app`、`toolconv-landing-desges-projects.vercel.app`；发布后通过 Vercel 只读 API（`/v13/deployments/:id` 与 `/v4/aliases`）逐条确认 4 个别名均指向新部署。
+  - 源码元数据：`gitCommitSha` `92c4ecb8075a79f184efbdc4494087dde61e552a`（`gitCommitRef` `Desge/toolconv-root-release9`，提交信息「记录第 9 轮非生产 Preview 候选与网络复核限制」）。
+- 部署方式：复制 `../toolconv-root-opt9/.vercel/project.json`（忽略文件）连接既有项目；`cp -al` 硬链接复用 `../toolconv-root-opt9/node_modules`（`package-lock.json` SHA-256 `9064426e…` 一致，未执行 `npm ci`）；Vercel CLI `69.6.1` 执行 `npx vercel --prod --yes --archive=tgz`。未 push main、未合并分支、未改 `.env`/密钥或其它项目。
+
+### 发布前门禁（2026-12-21，Node.js `v24.23.0`）
+
+- `npm run lint`（`tsc --noEmit`）：通过。
+- 单元测试 `npx tsx --test lib/*.test.ts packages/converters/src/__tests__/*.test.ts`：154 项通过。
+- 集成测试（本地生产构建 `127.0.0.1:3200`，`VERIFY_BASE_URL` 指定）：`scripts/public-content.integration.ts` 25 项、`scripts/html-lang.integration.ts` 7 项、`scripts/catalog-payload.integration.ts` 3 项、`scripts/root-host.integration.ts` 4 项（共 39 项）全部通过。
+- `npm run verify:seo`（20 英文 / 5 中文工具页与分类抽样）、`npm run verify:links`（442 条 sitemap 路由、337 条抽样内链）、`npm run verify:internal-links`、`npm run verify:deployment`（318 条预期内容路由、442 条 sitemap 路由）：通过。
+- `npm run build`：通过；`git diff --check`：通过。
+
+### Vercel 来源与公网入口验收
+
+- Vercel 来源：本环境到 `*.vercel.app` 直连与 `npx vercel curl --deployment dpl_JE4tdKrGwF3MuK93cpM7V989M4SC` 均返回 HTTP 000（TLS 握手 `SSL_ERROR_SYSCALL`，同第 7–9 轮记录），未能在本会话直接读取 Vercel 来源响应；改用 Vercel 只读 API 确认新部署 READY、target=production、`gitCommitSha` 与 4 个别名指向。
+- 公网入口（Cloudflare → Vercel，浏览器 UA 的 Node fetch；规范地址）：自动验收 1231 项断言通过 / 0 失败。
+  - 76 条代表页面（46 条中英主干/工具/转换/对比页 + 30 条 O18 拆分涉及的 PDF/QR/图片工具页）返回 200，`<html lang>` 与路径一致（en/zh），canonical 为 `https://toolconv.com<path>`，hreflang `en`/`zh`/`x-default` 完整且含自引用，JSON-LD 均可解析且有 `@type`，4 个基础安全头齐全（`x-content-type-options: nosniff`、`referrer-policy: strict-origin-when-cross-origin`、`x-frame-options: DENY`、`permissions-policy: camera=(), microphone=(), geolocation=()`）且无 `X-Powered-By`。
+  - 5 条未知路径（`/tools/unknown-tool/`、`/does-not-exist/`、`/zh/does-not-exist/`、`/zh/tools/unknown-tool/`、`/zh/deep/unknown/path/`）返回 404 完整全局文档（`<nav>`、`<footer>`）、无 `__next_error__`、`lang` 正确、`Cache-Control` 为私有禁缓存；公网 404 缺 `x-robots-tag` 为已知 Cloudflare 边缘差异（同第 4–6 轮）。
+  - 7 条历史 308（`/en/about` → `/about/`、`/tools/percentage-calculator` → `/tools/percentage-calculator/`、`/convert/pdf-to-word` → `/convert/pdf-to-word/`、`/en/tools/csv-to-json` → `/convert/csv-to-json/`、`/en/tools/image-compress/` → `/tools/image-compress/`、`/zh` → `/zh/`、`/zh/about` → `/zh/about/`）单跳且目标 200；`/tools/json-to-yaml/`、`/tools/html-to-pdf/` 亦 308 到 `/convert/…`。
+  - `/sitemap.xml`（7 个子地图）、`/robots.txt`、`/llms.txt`、`/llms-full.txt`、`/favicon.ico`、`/og-image.png` 均 200；robots 显式放行 `Claude-SearchBot`/`Claude-User`，`ClaudeBot` 训练类保持 `Disallow: /`。
+  - API：`/api/monitoring/` 合法 `web-vital` → 200 `{"ok":true}`、超限 → 413 `{"error":"Monitoring payload is too large."}`、未知类型 → 400 `{"error":"Unknown monitoring event type."}`；`/api/check/robots/` 超限 → 413 `{"error":"Request body is too large."}`、空 URL → 400 `{"error":"Enter a public website URL."}`、非法 JSON → 400 `{"error":"Send a JSON body with a URL."}`、`ftp://` → 400 `{"error":"Only HTTP and HTTPS URLs are supported."}`；`/api/check/unknown/` → 404 `{"error":"Unknown website check."}`。
+  - `www.toolconv.com` 的 `/`、`/zh/`、`/tools/percentage-calculator/` 308 到 `https://toolconv.com` 对应路径。
+- 本轮修复上线抽查（公网 HTTP）：
+  - `/compare/heic-vs-jpg/` meta description 144 字符（转义后 149），完整句「HEIC (High Efficiency Image Container) is Apple's modern default for photos, storing images at roughly half the size of JPG at the same quality.」；中文页 124 字符完整句收尾；均无省略号。
+  - `/convert/json-to-yaml/` 与 `/zh/convert/json-to-yaml/` 含缩进控件 `data-tool-option="indent"` 且文案改为“2 或 4 个空格”；`/convert/json-to-csv/` 及中文页隐藏缩进控件；不再出现“固定使用 2 空格缩进/always uses two-space indentation”。
+  - 拆分后工具页 `/tools/merge-pdf/`、`/tools/rotate-pdf/`、`/convert/pdf-to-text/`、`/tools/watermark-pdf/`、`/tools/sign-pdf/`、`/convert/html-to-pdf/`、`/tools/url-qr-code-generator/`、`/tools/image-collage/`、`/tools/compress-pdf/`、`/tools/image-compress/` 均 200 且包含 `#tool-workspace`。
+  - 隐私/条款中英文四页均输出 `BreadcrumbList` 与 `WebPage` JSON-LD；4 个媒体工具路由中英文首屏均含 FFmpeg WASM 引擎约 32 MB 首次运行提示。
+- 浏览器交互验收（有头 Chrome，公网 `toolconv.com`，逐页限速与挑战退避重试）：
+  - 37/39 项断言通过：O38 `json-to-yaml` 中英 4 空格输出与统计一致、缩进控件按能力显隐、QR 生成预览、GS1 校验、条码渲染、PDF 合并/旋转/水印/签名/HTML 转 PDF、图片压缩/调尺寸/水印/拼贴均成功且无 console 错误。
+  - 唯一失败项为 `/convert/pdf-to-text/`：页内 pdfjs 的 `/pdf.worker.min.mjs` 请求收到 Cloudflare `403 cf-mitigated: challenge`（`Setting up fake worker failed`），浏览器内反复重试仍被挑战；同路径普通请求可取得 200 且与本地 `public/pdf.worker.min.mjs` 逐字节一致（SHA-256 `2ab9e096…`、1,255,067 B），该文件与第 6 轮生产（`3f5c79f`）逐字节一致、本轮未改 Cloudflare 设置；本地同一提交（`92c4ecb`）生产构建的完整交互回归 39/39 通过（含 pdf-to-text 提取文本）。判定为本次高频公网验收触发 Cloudflare 人机挑战的环境因素，非本轮发布回归；公网 pdf-to-text 浏览器提取待换网络或挑战冷却后复测。
+- 已知差异：Vercel 来源本环境不可达（HTTP 000）；公网 404 缺 `x-robots-tag`（Cloudflare 边缘，同第 4–6 轮）；验收时段 `sitemap.xml`（`cf-cache-status: HIT`，`age=443`）与 `favicon.ico`（`HIT`，`age=7948`）沿用 Cloudflare 边缘旧缓存响应，缺 4 个基础安全头，其余 SEO 文件经回源带齐；高频请求期间 Cloudflare 对部分请求返回 `403 cf-mitigated: challenge`，退避重试后通过；未修改 Cloudflare 配置、未清缓存。
+
+### 回退目标与步骤
+
+- 回退目标：`dpl_4N4eqqTxD1x6HwDQGvse5WezTwuL`（第 6 轮生产部署，READY，target production，aliases 含 `toolconv.com`、`www.toolconv.com`）。
+- 本次验收未触发回退。
+- 如需回退：在本 worktree（已含忽略的 `.vercel/project.json`，指向 `toolconv-landing`）执行 `npx vercel rollback dpl_4N4eqqTxD1x6HwDQGvse5WezTwuL --yes`，仅通过 Vercel rollback/alias 机制切换生产 alias；回退后通过只读 API 或 `vercel inspect` 确认 `toolconv.com`、`www.toolconv.com` 重新指向该部署。不改 DNS、域名绑定与生产配置。
+
 ## 下一轮建议与未完成项
 
 - 未完成项：O16（`[Blocked]`，Next 上游/平台日志核对）、O31（待真实点击率数据再决定）、O37（评估项，可选信号暂不启用）、O39（P1，计算器/单位换算/Excel/图片/PDF 内容能力对齐与断言）。
-- 下一轮建议：首位执行 O39（先建立能力核对清单与断言用例，按类别逐条重写中英说明与格式元数据，避免继续堆入 `public-content.integration.ts`）；继续 O31 仅在获得真实 SERP/CTR 数据后精选高价值页执行；Preview 候选通过外部网络或 `vercel curl --deployment` 复核。
+- 下一轮建议：首位执行 O39（先建立能力核对清单与断言用例，按类别逐条重写中英说明与格式元数据，避免继续堆入 `public-content.integration.ts`）；继续 O31 仅在获得真实 SERP/CTR 数据后精选高价值页执行；生产已发布（`dpl_JE4tdKrGwF3MuK93cpM7V989M4SC` @ `92c4ecb`），后续可从外部网络复核 Vercel 来源与公网 pdf-to-text 浏览器提取。
