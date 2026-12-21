@@ -567,6 +567,11 @@ export default function MediaToolWorkspace({ toolSlug, locale }: { toolSlug: Med
             </div>
           ) : null}
 
+          {!loaded ? (
+            <p className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-800">
+              {label(locale, "First run downloads the FFmpeg WASM engine (about 32 MB) from this site once. The browser caches it for later runs; files are not uploaded.", "首次运行会从本站下载 FFmpeg WASM 引擎（约 32 MB），浏览器会缓存供之后复用；文件不会上传。")}
+            </p>
+          ) : null}
           <p className="text-xs leading-5 text-slate-500">
             {label(locale, "Recommended browser-side limit: short clips or files under 500 MB. Large files can exhaust memory on mobile devices.", "浏览器端建议处理短片段或 500 MB 以下文件。移动设备处理大文件可能内存不足。")}
           </p>

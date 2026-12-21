@@ -997,3 +997,15 @@ test("数据与 Web 工具说明及格式元数据与实际本地工作区能力
     }
   }
 });
+
+test("媒体工具首次运行前预告 FFmpeg 引擎约 32 MB 下载", async () => {
+  for (const locale of LOCALES) {
+    for (const route of ["/tools/audio-convert/", "/tools/video-compress/", "/convert/video-to-gif/", "/tools/video-subtitles/"]) {
+      const pathname = localizedPath(locale, route);
+      const html = await readPage(pathname);
+      const visible = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "").replace(/<!--[\s\S]*?-->/g, "");
+      const phrase = locale === "zh" ? "首次运行会从本站下载 FFmpeg WASM 引擎（约 32 MB）" : "First run downloads the FFmpeg WASM engine (about 32 MB)";
+      assert.ok(visible.includes(phrase), `${pathname} missing first-run FFmpeg engine notice`);
+    }
+  }
+});
