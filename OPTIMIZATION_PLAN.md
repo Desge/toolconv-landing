@@ -607,3 +607,4 @@ Round 9：O38 → O18（五个超限模块逐项拆分并分别提交）→ O40�
 
 - Round 9 分支：`fix/toolconv-root-optimize-round9`（候选分支，基于第 8 轮候选分支 tip `935c175`，代码提交 `b5dec67`（O38）、`1e109ce`、`163af30`、`eb151ad`、`b297f5d`、`ebb6b5d`（O18 五个模块拆分）、`887c978`、`81004a3`（O40）及文档/Preview 记录提交；未合并 main、未发布生产，未改 DNS/域名/生产配置；当前生产仍为第 6 轮 `dpl_4N4eqqTxD1x6HwDQGvse5WezTwuL` @ `3f5c79f`）。
 - Round 9 已完成项：O38（P2，数据工具侧栏缩进控件按能力显隐、`json-to-yaml` 支持 2/4 空格并同步统计与中英说明）、O18（P2，五个超 1000 行模块全部完成纯重构拆分并逐字/行为等价回归）；新登记待后续项：O39（P1，计算器/单位/Excel/图片/PDF 内容能力对齐）；评估后待后续：O31、O37；O16（`[Blocked]`）。
+- Round 9 Preview 候选：`dpl_oUdj7GFAwKY5hWXrD3Mx2eqnHn5n`（`https://toolconv-landing-25igu9t91-desges-projects.vercel.app`，`vercel deploy --environment preview --yes --archive=tgz`，READY / target=preview / environment=preview / `vercel_authentication`；源码对应本地提交 `34d5c2e`，代码最新 `81004a3`）；本会话到 `*.vercel.app` 直连与 `vercel curl --deployment` 返回 HTTP 000（SSL/代理受限），Preview 线上复核待外部网络或下一轮完成；本地生产构建已完成全部验收。

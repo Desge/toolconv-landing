@@ -98,7 +98,8 @@
 
 ## Preview 候选与验收
 
-- 待本会话完成非生产 Preview 尝试后补充。
+- Preview 候选：`dpl_oUdj7GFAwKY5hWXrD3Mx2eqnHn5n`（`https://toolconv-landing-25igu9t91-desges-projects.vercel.app`），通过 `vercel deploy --environment preview --yes --archive=tgz`（Vercel CLI 69.5.0，`--environment preview` 等价于 `--target=preview`；工作区先复制 `../toolconv-root-opt8/.vercel/project.json` 连接既有项目 `prj_QD1PJJH7YFsgtHloy5GKI5Z5teag`，未新建项目）生成；`inspect` 显示 `readyState=READY`、`target=preview`、`environment=preview`、`productionUrl=null`、`deploymentProtection=vercel_authentication`，构建耗时约 63 秒，源码对应本地提交 `34d5c2e`（代码最新提交 `81004a3`，其后仅文档与记录提交）。未执行 `vercel --prod`，未修改生产 alias/域名/部署配置；当前生产仍为 `dpl_4N4eqqTxD1x6HwDQGvse5WezTwuL` @ `3f5c79f`。
+- 本会话到 `*.vercel.app` 的 HTTPS 直连与 `vercel curl --deployment dpl_oUdj7GFAwKY5hWXrD3Mx2eqnHn5n`（对 `/`、`/zh/`、`/convert/json-to-yaml/`、`/compare/heic-vs-jpg/`、`/tools/sql-formatter/`、中英未知路径与 `/en/about/`）均返回 `HTTP 000`（SSL/代理网络受限），未能在本会话完成 Preview 线上页面复核；本地生产构建（`127.0.0.1:3200`）已完成全部验收，Preview 待外部网络或下一轮 `vercel curl --deployment` 复核。
 
 ## 下一轮建议与未完成项
 
