@@ -79,12 +79,12 @@ File tools process files in the browser. Remote website diagnostics send the pub
 ### Audio Tools
 
 - [Audio Converter](https://toolconv.com/tools/audio-convert/): Convert one or more audio files in your browser and download each output separately. Choose MP3, WAV, OGG, FLAC, AAC, M4A, Opus, or WebM audio.
-- [Audio Trimmer](https://toolconv.com/tools/audio-trim/): Cut and trim audio files to exact ranges. Free online tool — no upload, no sign-up, runs entirely in your browser.
-- [Audio Merger](https://toolconv.com/tools/audio-merge/): Combine multiple audio files into one. Free online tool — no upload, no sign-up, runs entirely in your browser.
-- [Audio Compressor](https://toolconv.com/tools/audio-compress/): Reduce audio file size while maintaining quality. Free online tool — no upload, no sign-up, runs entirely in your browser.
-- [Audio Volume Adjuster](https://toolconv.com/tools/audio-volume/): Increase or decrease audio volume. Free online tool — no upload, no sign-up, runs entirely in your browser.
-- [Audio Speed Changer](https://toolconv.com/tools/audio-speed/): Change the playback speed of audio files. Free online tool — no upload, no sign-up, runs entirely in your browser.
-- [Audio Extractor](https://toolconv.com/tools/audio-extract/): Extract and isolate audio tracks from video or audio files. Free online tool — no upload, no sign-up, runs entirely in your browser.
+- [Audio Trimmer](https://toolconv.com/tools/audio-trim/): Trim one audio file to a start and end time with FFmpeg in your browser, then export MP3, WAV, OGG, FLAC, AAC, M4A, Opus, or WebM.
+- [Audio Merger](https://toolconv.com/tools/audio-merge/): Join two or more audio files into one track in your browser with FFmpeg. Files are concatenated in list order and exported as MP3, WAV, OGG, FLAC, or M4A.
+- [Audio Compressor](https://toolconv.com/tools/audio-compress/): Re-encode one audio file to MP3 at 320, 192, 128, 96, or 64 kbps in your browser to reduce its size.
+- [Audio Volume Adjuster](https://toolconv.com/tools/audio-volume/): Multiply the volume of one audio file by 0x to 3x with FFmpeg in your browser and download the result as MP3.
+- [Audio Speed Changer](https://toolconv.com/tools/audio-speed/): Change the playback speed of one audio file from 0.5x to 2x in your browser while keeping the original pitch, and download the result as MP3.
+- [Audio Extractor](https://toolconv.com/tools/audio-extract/): Extract the audio track from one video file in your browser with FFmpeg and save it as MP3, WAV, OGG, or FLAC.
 
 ### Calculators
 
@@ -161,20 +161,20 @@ File tools process files in the browser. Remote website diagnostics send the pub
 
 ### Video Tools
 
-- [Video Converter](https://toolconv.com/tools/video-convert/): Convert video files between formats. Free online tool — no upload, no sign-up, runs entirely in your browser.
-- [Video to GIF](https://toolconv.com/convert/video-to-gif/): Convert video clips to animated GIFs. Free online tool — no upload, no sign-up, runs entirely in your browser.
-- [GIF to Video](https://toolconv.com/convert/gif-to-video/): Convert animated GIFs to video files. Free online tool — no upload, no sign-up, runs entirely in your browser.
-- [Video to Audio Converter](https://toolconv.com/tools/video-extract-audio/): Convert video files to audio by extracting the soundtrack. Free online tool — no upload, no sign-up, runs entirely in your browser.
-- [Video Trimmer](https://toolconv.com/tools/video-trim/): Cut and trim video clips. Free online tool — no upload, no sign-up, runs entirely in your browser.
+- [Video Converter](https://toolconv.com/tools/video-convert/): Convert one or more videos between MP4, WebM, MKV, MOV, and AVI in your browser with FFmpeg. Every output is re-encoded and downloaded separately.
+- [Video to GIF](https://toolconv.com/convert/video-to-gif/): Convert one video into an animated GIF in your browser with FFmpeg. Set the frame rate and GIF width, then download the result.
+- [GIF to Video](https://toolconv.com/convert/gif-to-video/): Convert one animated GIF to an MP4 video in your browser with FFmpeg. The output is a silent H.264 MP4.
+- [Video to Audio Converter](https://toolconv.com/tools/video-extract-audio/): Extract the audio from one video file as MP3, WAV, OGG, or FLAC in your browser with FFmpeg. The whole soundtrack is converted.
+- [Video Trimmer](https://toolconv.com/tools/video-trim/): Trim one video to a start and end time in your browser with FFmpeg stream copy and download the result as MP4.
 - [Video Compressor](https://toolconv.com/tools/video-compress/): Re-encode one video as an H.264 MP4. Adjust quality and optionally cap the output width at 720 pixels.
-- [Video Resizer](https://toolconv.com/tools/video-resize/): Resize videos to different dimensions. Free online tool — no upload, no sign-up, runs entirely in your browser.
-- [Video Rotator](https://toolconv.com/tools/video-rotate/): Rotate video by 90°, 180°, or 270°. Free online tool — no upload, no sign-up, runs entirely in your browser.
-- [Video Speed Changer](https://toolconv.com/tools/video-speed/): Change the playback speed of videos. Free online tool — no upload, no sign-up, runs entirely in your browser.
-- [Reverse Video](https://toolconv.com/tools/video-reverse/): Play video in reverse. Free online tool — no upload, no sign-up, runs entirely in your browser.
-- [Mute Video](https://toolconv.com/tools/video-mute/): Remove audio from video files. Free online tool — no upload, no sign-up, runs entirely in your browser.
-- [Video Volume Adjuster](https://toolconv.com/tools/video-volume/): Adjust video volume level. Free online tool — no upload, no sign-up, runs entirely in your browser.
-- [Video Watermark](https://toolconv.com/tools/video-watermark/): Add text or image watermarks to videos. Free online tool — no upload, no sign-up, runs entirely in your browser.
-- [Video Subtitles](https://toolconv.com/tools/video-subtitles/): Add subtitles to video files. Free online tool — no upload, no sign-up, runs entirely in your browser.
+- [Video Resizer](https://toolconv.com/tools/video-resize/): Resize one video to an exact pixel width and height in your browser with FFmpeg and download the result as MP4.
+- [Video Rotator](https://toolconv.com/tools/video-rotate/): Rotate one video by 90, 180, or 270 degrees or flip it horizontally or vertically in your browser with FFmpeg, then download an MP4.
+- [Video Speed Changer](https://toolconv.com/tools/video-speed/): Speed up or slow down one video from 0.5x to 2x in your browser with FFmpeg. Video timing is retimed and audio pitch stays unchanged.
+- [Reverse Video](https://toolconv.com/tools/video-reverse/): Reverse one video and its audio in your browser with FFmpeg and download the result as MP4.
+- [Mute Video](https://toolconv.com/tools/video-mute/): Remove the audio track from one video in your browser with FFmpeg stream copy and download a silent MP4.
+- [Video Volume Adjuster](https://toolconv.com/tools/video-volume/): Multiply the audio volume of one video by 0x to 3x in your browser with FFmpeg while copying the video stream, then download an MP4.
+- [Video Watermark](https://toolconv.com/tools/video-watermark/): Add a text watermark to the upper-left corner of one video in your browser with FFmpeg and download the result as MP4.
+- [Video Subtitles](https://toolconv.com/tools/video-subtitles/): Burn an SRT subtitle file into one video in your browser with FFmpeg and download the subtitled MP4.
 
 ### Web Tools
 
