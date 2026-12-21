@@ -2,6 +2,7 @@ import Link from "@/components/common/AppLink";
 import type { Locale } from "@/lib/locale";
 import { absoluteLocalizedUrl, localizedPath } from "@/lib/locale";
 import { JsonLd, aboutPageSchema, breadcrumbSchema, contactPageSchema, organizationSchema } from "@/components/seo/JsonLd";
+import { clampMetaDescription } from "@/lib/meta-description";
 
 type StaticPageKey = "about" | "privacy" | "terms" | "contact";
 
@@ -222,7 +223,7 @@ export function getStaticPageTitle(page: StaticPageKey, locale: Locale) {
 }
 
 export function getStaticPageDescription(page: StaticPageKey, locale: Locale) {
-  return PAGE_COPY[page].intro[locale];
+  return clampMetaDescription(PAGE_COPY[page].intro[locale]);
 }
 
 export default function StaticPageContent({ page, locale }: { page: StaticPageKey; locale: Locale }) {

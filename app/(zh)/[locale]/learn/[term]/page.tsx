@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import GlossaryPageContent from "@/components/pages/GlossaryPageContent";
 import { GLOSSARY, getGlossaryEntry } from "@/data/glossary";
+import { clampMetaDescription } from "@/lib/meta-description";
 import {
   DEFAULT_LOCALE,
   PREFIXED_LOCALES,
@@ -35,7 +36,7 @@ export async function generateMetadata({
 
   return {
     title,
-    description: entry.definition[locale],
+    description: clampMetaDescription(entry.definition[locale]),
     alternates: {
       canonical: absoluteLocalizedUrl(locale, pagePath),
       languages: localizedAlternates(pagePath),

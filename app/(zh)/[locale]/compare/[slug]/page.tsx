@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ComparePageContent from "@/components/pages/ComparePageContent";
 import { COMPARE_PAIRS, getComparePair } from "@/data/compare-pairs";
+import { clampMetaDescription } from "@/lib/meta-description";
 import {
   DEFAULT_LOCALE,
   PREFIXED_LOCALES,
@@ -38,7 +39,7 @@ export async function generateMetadata({
 
   return {
     title,
-    description: pair.intro[locale].slice(0, 160),
+    description: clampMetaDescription(pair.intro[locale]),
     alternates: {
       canonical: absoluteLocalizedUrl(locale, comparePath),
       languages: localizedAlternates(comparePath),

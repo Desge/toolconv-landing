@@ -1,6 +1,7 @@
 import Link from "@/components/common/AppLink";
 import { JsonLd, breadcrumbSchema, faqSchema } from "@/components/seo/JsonLd";
 import { getCompareToolLinks, type ComparePair } from "@/data/compare-pairs";
+import { clampMetaDescription } from "@/lib/meta-description";
 import {
   absoluteLocalizedUrl,
   localizedPath,
@@ -39,7 +40,7 @@ export default function ComparePageContent({
     "@context": "https://schema.org",
     "@type": "Article",
     headline: h1,
-    description: pair.intro[locale].slice(0, 160),
+    description: clampMetaDescription(pair.intro[locale]),
     url: canonicalUrl,
     author: { "@type": "Organization", name: "toolconv" },
     publisher: {

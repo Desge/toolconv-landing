@@ -4,6 +4,7 @@ import SiteFrame from "@/components/layout/SiteFrame";
 import GlossaryPageContent from "@/components/pages/GlossaryPageContent";
 import { GLOSSARY, getGlossaryEntry } from "@/data/glossary";
 import { DEFAULT_LOCALE, absoluteLocalizedUrl, localizedAlternates } from "@/lib/locale";
+import { clampMetaDescription } from "@/lib/meta-description";
 
 // en 根级：为每个术语生成静态页（无 locale 前缀）
 export const dynamicParams = false;
@@ -25,7 +26,7 @@ export async function generateMetadata({
 
   return {
     title: `What is ${entry.term.en}? | toolconv`,
-    description: entry.definition.en,
+    description: clampMetaDescription(entry.definition.en),
     alternates: {
       canonical: absoluteLocalizedUrl(DEFAULT_LOCALE, pagePath),
       languages: localizedAlternates(pagePath),
