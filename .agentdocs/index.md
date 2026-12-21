@@ -13,10 +13,11 @@
 - `workflow/261217-zh-html-lang.md` 记录中文路由 `<html lang>` 的服务端声明修正、测试与待验收范围。接续验收或发布时读取。
 - `workflow/261217-catalog-payload.md` 记录首页与工具目录初始 HTML / RSC 载荷缩减方案、回归校验与候选验收范围。
 - `workflow/261218-favicon.md` 记录根站 favicon 资产、中英页面头部图标声明、测试与 Preview 候选验收范围。
-- `workflow/261221-root-optimize-round8.md` 记录第 8 轮巡检、claude-seo 审计、O34/O35/O36 改动、O31/O37 评估、O38 新发现、回归验证、Preview 候选与未完成项。
+- `workflow/261221-root-optimize-round9.md` 记录第 9 轮巡检、claude-seo 审计、O38/O18/O40 改动、O39 新发现、O31/O37 评估、回归验证、预览候选与未完成项。
 
 ## 已归档任务文档
 
+- `workflow/done/261221-root-optimize-round8.md` 记录第 8 轮巡检、claude-seo 审计、O34/O35/O36 改动、O31/O37 评估、O38 新发现、回归验证、Preview 候选与未完成项。
 - `workflow/done/261221-root-optimize-round7.md` 记录第 7 轮巡检、claude-seo 审计、O28/O29/O30/O32/O33 改动、回归验证、Preview 候选与未完成项。
 - `workflow/done/261220-root-optimize-round6.md` 记录第 6 轮巡检、claude-seo 审计、O23–O27 改动、回归验证、Preview 候选验收、生产发布验收结果与回退目标。
 - `workflow/done/261218-root-optimize-round3.md` 记录第 3 轮累积候选生产发布、双入口线上验收结果与回退目标。
