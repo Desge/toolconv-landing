@@ -984,6 +984,30 @@ test("数据与 Web 工具说明及格式元数据与实际本地工作区能力
       forbid: { en: ["Intl.DateTimeFormat", "IANA timezone identifiers", "America/New_York", "in 3 days", "day-of-week", "chosen target timezone", "dropdown lists common zones"], zh: ["Intl.DateTimeFormat", "IANA 时区", "America/New_York", "3 天后", "星期几", "目标时区", "下拉框列出常用时区"] },
       require: { en: ["Convert timestamps", "timestamps.csv", "unix_seconds", "UTC ISO 8601"], zh: ["转换时间", "timestamps.csv", "unix_seconds", "UTC ISO 8601"] },
     },
+    {
+      route: "/convert/json-to-xml/",
+      formats: "json → xml",
+      forbid: { en: ["Sanitizes invalid XML tag names and uses CDATA", "Custom root element name and pretty/compact output", "Optional array container wrapping", "wrap arrays in a container element", "CDATA sections are used for values", "drop in a .json file", "invalid leading characters are escaped", "promote them", "depending on the output mode you choose", "well-formed XML with a single root"], zh: ["含尖括号或其他标记的值则用 CDATA 段处理", "自定义根元素名、选择美化或紧凑输出", "数组用容器元素包裹", "拖入 .json 文件", "用属性包裹", "提升为属性", "取决于所选输出模式", "特殊字符转义/CDATA 包裹", "替换为下划线"] },
+      require: { en: ["Convert to XML", "converted.xml", "fixed as root", "item-", "XML-escaped"], zh: ["转换为 XML", "converted.xml", "固定为 root", "item-", "XML 转义"] },
+    },
+    {
+      route: "/convert/xml-to-json/",
+      formats: "xml → json",
+      forbid: { en: ["SAX-style parser", "how attributes are prefixed", "Toggle 'trim whitespace'", "coerce types", "preserve mixed content order", "drop in an .xml file", "expanded to full URIs"], zh: ["SAX 风格解析器", "选择属性前缀（默认：@）", "设置文本内容的键名", "裁剪空白", "保留混合内容顺序", "拖入 .xml 文件", "展开为完整 URI"] },
+      require: { en: ["Convert to JSON", "converted.json", "@attributes", "#text", "single root"], zh: ["转换为 JSON", "converted.json", "@attributes", "#text", "单一根元素"] },
+    },
+    {
+      route: "/convert/json-to-yaml/",
+      formats: "json → yaml",
+      forbid: { en: ["YAML 1.2-compliant output", "Block scalars (| and >) for multi-line strings", "30–50% smaller", "Kubernetes manifests, CI/CD configs", "drop in a .json file", "valid YAML 1.2", "Configurable 2- or 4-space indentation", "Helm or Ansible", "use block scalars for multi-line strings"], zh: ["遵循 YAML 1.2", "对多行字符串使用块标量（| 与 >）", "小 30–50%", "Kubernetes 清单", "拖入 .json 文件", "合法 YAML 1.2", "可配置 2 或 4 空格缩进", "Helm、Ansible", "多行字符串用块标量"] },
+      require: { en: ["Convert to YAML", "converted.yaml", "two-space indentation", "\\n"], zh: ["转换为 YAML", "converted.yaml", "2 空格缩进", "\\n"] },
+    },
+    {
+      route: "/convert/yaml-to-json/",
+      formats: "yaml, yml → json",
+      forbid: { en: ["YAML 1.2 parser compiled to JavaScript", "anchors and aliases, multi-document streams", "Pretty-print or minified JSON output", "Optional type coercion of unquoted scalars", "drop in a .yaml/.yml file", "YAML 1.1 compatibility", "reports the line and column"], zh: ["编译为 JavaScript 的 YAML 1.2 解析器", "解析锚点（&）与别名（*）", "美化或压缩 JSON 输出", "可选对无引号标量做类型转换", "拖入 .yaml/.yml 文件", "YAML 1.1 兼容", "报出错误的行与列"] },
+      require: { en: ["Convert to JSON", "converted.json", "Unsupported YAML line", "flow arrays/objects"], zh: ["转换为 JSON", "converted.json", "Unsupported YAML line", "流式数组/对象"] },
+    },
   ];
 
   for (const locale of LOCALES) {
