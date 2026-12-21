@@ -4,6 +4,7 @@ import { useCallback, useMemo, useState } from "react";
 import type { Locale } from "@/lib/locale";
 import { localizeToolError, localizeToolText } from "@/lib/tool-feedback";
 import {
+  dataToolHasControl,
   getDataToolSample,
   processDataTool,
   type DataProcessOptions,
@@ -85,8 +86,14 @@ export default function DataToolWorkspace({ toolSlug, locale }: { toolSlug: Data
   });
 
   const title = useMemo(() => toolTitle(toolSlug, isZh), [isZh, toolSlug]);
-  const isCsvTool = ["csv-to-json", "json-to-csv", "csv-viewer", "csv-split", "csv-merge", "csv-remove-duplicates"].includes(toolSlug);
-  const isJsonFormatter = toolSlug === "json-formatter-validator";
+  const showIndent = dataToolHasControl(toolSlug, "indent");
+  const showDelimiter = dataToolHasControl(toolSlug, "delimiter");
+  const showHasHeader = dataToolHasControl(toolSlug, "hasHeader");
+  const showInferTypes = dataToolHasControl(toolSlug, "inferTypes");
+  const showSortKeys = dataToolHasControl(toolSlug, "sortKeys");
+  const showMinify = dataToolHasControl(toolSlug, "minify");
+  const showChunkSize = dataToolHasControl(toolSlug, "chunkSize");
+  const showTimestampUnit = dataToolHasControl(toolSlug, "timestampUnit");
 
   const run = useCallback(() => {
     setError("");
@@ -203,58 +210,66 @@ export default function DataToolWorkspace({ toolSlug, locale }: { toolSlug: Data
         </div>
 
         <div className="space-y-4 rounded border border-slate-200 bg-white p-4">
-          <label className="block">
-            <span className="mb-2 block text-sm font-bold text-slate-700">{isZh ? "缩进" : "Indent"}</span>
-            <select
-              value={options.indent}
-              onChange={(event) => updateOption("indent", Number(event.target.value))}
-              className="w-full rounded border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-800 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-100"
-            >
-              <option value={2}>{isZh ? "2 个空格" : "2 spaces"}</option>
-              <option value={4}>{isZh ? "4 个空格" : "4 spaces"}</option>
-            </select>
-          </label>
+          {showIndent && (
+            <label className="block" data-tool-option="indent">
+              <span className="mb-2 block text-sm font-bold text-slate-700">{isZh ? "缩进" : "Indent"}</span>
+              <select
+                value={options.indent}
+                onChange={(event) => updateOption("indent", Number(event.target.value))}
+                className="w-full rounded border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-800 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-100"
+              >
+                <option value={2}>{isZh ? "2 个空格" : "2 spaces"}</option>
+                <option value={4}>{isZh ? "4 个空格" : "4 spaces"}</option>
+              </select>
+            </label>
+          )}
 
-          {isJsonFormatter && (
+          {(showSortKeys || showMinify) && (
             <div className="space-y-3">
-              <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
-                <input type="checkbox" checked={Boolean(options.sortKeys)} onChange={(event) => updateOption("sortKeys", event.target.checked)} className="h-4 w-4 accent-teal-600" />
-                {isZh ? "按键名排序" : "Sort keys"}
-              </label>
-              <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
-                <input type="checkbox" checked={Boolean(options.minify)} onChange={(event) => updateOption("minify", event.target.checked)} className="h-4 w-4 accent-teal-600" />
-                {isZh ? "压缩为单行" : "Minify output"}
-              </label>
+              {showSortKeys && (
+                <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+                  <input type="checkbox" checked={Boolean(options.sortKeys)} onChange={(event) => updateOption("sortKeys", event.target.checked)} className="h-4 w-4 accent-teal-600" />
+                  {isZh ? "按键名排序" : "Sort keys"}
+                </label>
+              )}
+              {showMinify && (
+                <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+                  <input type="checkbox" checked={Boolean(options.minify)} onChange={(event) => updateOption("minify", event.target.checked)} className="h-4 w-4 accent-teal-600" />
+                  {isZh ? "压缩为单行" : "Minify output"}
+                </label>
+              )}
             </div>
           )}
 
-          {isCsvTool && (
+          {(showDelimiter || showHasHeader || showInferTypes || showChunkSize) && (
             <div className="space-y-4">
-              <label className="block">
-                <span className="mb-2 block text-sm font-bold text-slate-700">{isZh ? "分隔符" : "Delimiter"}</span>
-                <select
-                  value={options.delimiter}
-                  onChange={(event) => updateOption("delimiter", event.target.value as "," | ";" | "\t")}
-                  className="w-full rounded border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-800"
-                >
-                  <option value=",">{isZh ? "逗号" : "Comma"} (,)</option>
-                  <option value=";">{isZh ? "分号" : "Semicolon"} (;)</option>
-                  <option value="\t">Tab</option>
-                </select>
-              </label>
-              {toolSlug === "csv-to-json" && (
-                <>
-                  <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
-                    <input type="checkbox" checked={Boolean(options.hasHeader)} onChange={(event) => updateOption("hasHeader", event.target.checked)} className="h-4 w-4 accent-teal-600" />
-                    {isZh ? "首行为表头" : "First row is header"}
-                  </label>
-                  <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
-                    <input type="checkbox" checked={Boolean(options.inferTypes)} onChange={(event) => updateOption("inferTypes", event.target.checked)} className="h-4 w-4 accent-teal-600" />
-                    {isZh ? "推断数字/布尔类型" : "Infer numbers and booleans"}
-                  </label>
-                </>
+              {showDelimiter && (
+                <label className="block">
+                  <span className="mb-2 block text-sm font-bold text-slate-700">{isZh ? "分隔符" : "Delimiter"}</span>
+                  <select
+                    value={options.delimiter}
+                    onChange={(event) => updateOption("delimiter", event.target.value as "," | ";" | "\t")}
+                    className="w-full rounded border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-800"
+                  >
+                    <option value=",">{isZh ? "逗号" : "Comma"} (,)</option>
+                    <option value=";">{isZh ? "分号" : "Semicolon"} (;)</option>
+                    <option value="\t">Tab</option>
+                  </select>
+                </label>
               )}
-              {toolSlug === "csv-split" && (
+              {showHasHeader && (
+                <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+                  <input type="checkbox" checked={Boolean(options.hasHeader)} onChange={(event) => updateOption("hasHeader", event.target.checked)} className="h-4 w-4 accent-teal-600" />
+                  {isZh ? "首行为表头" : "First row is header"}
+                </label>
+              )}
+              {showInferTypes && (
+                <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+                  <input type="checkbox" checked={Boolean(options.inferTypes)} onChange={(event) => updateOption("inferTypes", event.target.checked)} className="h-4 w-4 accent-teal-600" />
+                  {isZh ? "推断数字/布尔类型" : "Infer numbers and booleans"}
+                </label>
+              )}
+              {showChunkSize && (
                 <label className="block">
                   <span className="mb-2 block text-sm font-bold text-slate-700">{isZh ? "每段行数" : "Rows per chunk"}</span>
                   <input
@@ -270,7 +285,7 @@ export default function DataToolWorkspace({ toolSlug, locale }: { toolSlug: Data
             </div>
           )}
 
-          {toolSlug === "unix-timestamp-converter" && (
+          {showTimestampUnit && (
             <label className="block">
               <span className="mb-2 block text-sm font-bold text-slate-700">{isZh ? "数字时间戳单位" : "Numeric timestamp unit"}</span>
               <select

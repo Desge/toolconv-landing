@@ -6,7 +6,7 @@ import { AU_CORE_PAGES, AU_PRODUCT_PAGES } from "../data/au-pages";
 import { US_PAGE_ITEMS } from "../data/us-pages";
 import { ALL_TOOLS, toolRoutePath } from "../data/tools-registry";
 import { LOCALES, absoluteLocalizedUrl, localizedAlternates, localizedPath, type Locale } from "../lib/locale";
-import { MEDIA_ENGINE_NOTICE_ROUTES, WEB_AND_DATA_CAPABILITY_CASES } from "./capability-cases";
+import { DATA_TOOL_INDENT_SLUGS, DATA_TOOL_NO_INDENT_SLUGS, MEDIA_ENGINE_NOTICE_ROUTES, WEB_AND_DATA_CAPABILITY_CASES } from "./capability-cases";
 
 const base = process.env.VERIFY_BASE_URL || "http://127.0.0.1:3197";
 
@@ -880,6 +880,20 @@ test("媒体工具首次运行前预告 FFmpeg 引擎约 32 MB 下载", async ()
       const visible = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "").replace(/<!--[\s\S]*?-->/g, "");
       const phrase = locale === "zh" ? "首次运行会从本站下载 FFmpeg WASM 引擎（约 32 MB）" : "First run downloads the FFmpeg WASM engine (about 32 MB)";
       assert.ok(visible.includes(phrase), `${pathname} missing first-run FFmpeg engine notice`);
+    }
+  }
+});
+
+test("数据工具侧栏仅对实际生效的工具显示缩进控件", async () => {
+  const cases = [
+    ...DATA_TOOL_INDENT_SLUGS.map((slug) => ({ slug, show: true })),
+    ...DATA_TOOL_NO_INDENT_SLUGS.map((slug) => ({ slug, show: false })),
+  ];
+  for (const locale of LOCALES) {
+    for (const { slug, show } of cases) {
+      const pathname = localizedPath(locale, toolRoutePath(slug));
+      const html = await readPage(pathname);
+      assert.equal(html.includes('data-tool-option="indent"'), show, `${pathname} indent control`);
     }
   }
 });

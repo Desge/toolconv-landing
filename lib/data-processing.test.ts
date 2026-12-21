@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { DataProcessingError, isMigratedDataTool, processDataTool } from "./data-processing";
+import { DataProcessingError, dataToolHasControl, isMigratedDataTool, processDataTool } from "./data-processing";
 
 test("formats and sorts JSON", () => {
   const result = processDataTool("json-formatter-validator", "{\"b\":2,\"a\":1}", { sortKeys: true, indent: 2 });
@@ -81,6 +81,29 @@ test("converts JSON to simple YAML", () => {
   assert.match(result.output, /service:/);
   assert.match(result.output, /ports:/);
   assert.match(result.output, /- 3000/);
+});
+
+test("JSON to YAML 遵循缩进选项且摘要与实际缩进一致", () => {
+  const input = "{\"service\":{\"name\":\"toolconv\",\"ports\":[3000,8080]}}";
+  const two = processDataTool("json-to-yaml", input, { indent: 2 });
+  assert.equal(two.output, "service:\n  name: toolconv\n  ports:\n    - 3000\n    - 8080\n");
+  assert.ok(two.stats.includes("2 space indent"));
+  const four = processDataTool("json-to-yaml", input, { indent: 4 });
+  assert.equal(four.output, "service:\n    name: toolconv\n    ports:\n        - 3000\n        - 8080\n");
+  assert.ok(four.stats.includes("4 space indent"));
+});
+
+test("数据工具侧栏选项能力表与各工具实际读取的选项一致", () => {
+  const indentTools = ["json-formatter-validator", "json-to-xml", "xml-to-json", "csv-to-json", "json-to-yaml", "yaml-to-json", "xml-formatter", "yaml-validator"] as const;
+  const nonIndentTools = ["json-diff", "json-to-csv", "csv-viewer", "csv-split", "csv-merge", "csv-remove-duplicates", "sql-formatter", "regex-tester", "unix-timestamp-converter"] as const;
+  for (const slug of indentTools) assert.equal(dataToolHasControl(slug, "indent"), true, slug);
+  for (const slug of nonIndentTools) assert.equal(dataToolHasControl(slug, "indent"), false, slug);
+  assert.equal(dataToolHasControl("csv-to-json", "hasHeader"), true);
+  assert.equal(dataToolHasControl("csv-to-json", "inferTypes"), true);
+  assert.equal(dataToolHasControl("csv-split", "chunkSize"), true);
+  assert.equal(dataToolHasControl("csv-viewer", "hasHeader"), false);
+  assert.equal(dataToolHasControl("json-formatter-validator", "sortKeys"), true);
+  assert.equal(dataToolHasControl("unix-timestamp-converter", "timestampUnit"), true);
 });
 
 test("converts simple YAML to JSON", () => {

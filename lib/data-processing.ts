@@ -240,12 +240,12 @@ function scalarToYaml(value: unknown): string {
   return text;
 }
 
-function toYaml(value: unknown, indent = 0): string {
+function toYaml(value: unknown, indent = 0, step = 2): string {
   const space = " ".repeat(indent);
   if (Array.isArray(value)) {
     if (value.length === 0) return "[]";
     return value.map((item) => {
-      if (item && typeof item === "object") return `${space}-\n${toYaml(item, indent + 2)}`;
+      if (item && typeof item === "object") return `${space}-\n${toYaml(item, indent + step, step)}`;
       return `${space}- ${scalarToYaml(item)}`;
     }).join("\n");
   }
@@ -253,7 +253,7 @@ function toYaml(value: unknown, indent = 0): string {
     const entries = Object.entries(value as Record<string, unknown>);
     if (entries.length === 0) return "{}";
     return entries.map(([key, item]) => {
-      if (item && typeof item === "object") return `${space}${key}:\n${toYaml(item, indent + 2)}`;
+      if (item && typeof item === "object") return `${space}${key}:\n${toYaml(item, indent + step, step)}`;
       return `${space}${key}: ${scalarToYaml(item)}`;
     }).join("\n");
   }
@@ -698,7 +698,7 @@ function unixTimestampConverter(input: string, options: Required<DataProcessOpti
 
 function jsonToYaml(input: string, options: Required<DataProcessOptions>): DataProcessResult {
   const value = parseJson(input);
-  const output = `${toYaml(value, 0)}\n`;
+  const output = `${toYaml(value, 0, options.indent)}\n`;
   return {
     output,
     filename: "converted.yaml",
@@ -730,6 +730,41 @@ function formatJson(input: string, options: Required<DataProcessOptions>): DataP
     warnings: [],
     stats: [`${output.split("\n").length} lines`, `${output.length} characters`],
   };
+}
+
+// 侧栏选项能力表：数据工具工作区只渲染该工具实际读取并生效的控件。
+export type DataToolControl =
+  | "indent"
+  | "delimiter"
+  | "hasHeader"
+  | "inferTypes"
+  | "sortKeys"
+  | "minify"
+  | "chunkSize"
+  | "timestampUnit";
+
+const DATA_TOOL_CONTROLS: Record<DataToolSlug, readonly DataToolControl[]> = {
+  "json-formatter-validator": ["indent", "sortKeys", "minify"],
+  "json-diff": [],
+  "json-to-xml": ["indent"],
+  "xml-to-json": ["indent"],
+  "csv-to-json": ["indent", "delimiter", "hasHeader", "inferTypes"],
+  "json-to-csv": ["delimiter"],
+  "csv-viewer": ["delimiter"],
+  "csv-split": ["delimiter", "chunkSize"],
+  "csv-merge": ["delimiter"],
+  "csv-remove-duplicates": ["delimiter"],
+  "json-to-yaml": ["indent"],
+  "yaml-to-json": ["indent"],
+  "xml-formatter": ["indent"],
+  "yaml-validator": ["indent"],
+  "sql-formatter": [],
+  "regex-tester": [],
+  "unix-timestamp-converter": ["timestampUnit"],
+};
+
+export function dataToolHasControl(slug: DataToolSlug, control: DataToolControl): boolean {
+  return DATA_TOOL_CONTROLS[slug].includes(control);
 }
 
 export function processDataTool(slug: DataToolSlug, input: string, options: DataProcessOptions = {}): DataProcessResult {

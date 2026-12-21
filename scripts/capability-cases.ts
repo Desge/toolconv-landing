@@ -145,8 +145,8 @@ export const WEB_AND_DATA_CAPABILITY_CASES: CapabilityCase[] = [
     {
       route: "/convert/json-to-yaml/",
       formats: "json → yaml",
-      forbid: { en: ["YAML 1.2-compliant output", "Block scalars (| and >) for multi-line strings", "30–50% smaller", "Kubernetes manifests, CI/CD configs", "drop in a .json file", "valid YAML 1.2", "Configurable 2- or 4-space indentation", "Helm or Ansible", "use block scalars for multi-line strings"], zh: ["遵循 YAML 1.2", "对多行字符串使用块标量（| 与 >）", "小 30–50%", "Kubernetes 清单", "拖入 .json 文件", "合法 YAML 1.2", "可配置 2 或 4 空格缩进", "Helm、Ansible", "多行字符串用块标量"] },
-      require: { en: ["Convert to YAML", "converted.yaml", "two-space indentation", "\\n"], zh: ["转换为 YAML", "converted.yaml", "2 空格缩进", "\\n"] },
+      forbid: { en: ["YAML 1.2-compliant output", "Block scalars (| and >) for multi-line strings", "30–50% smaller", "Kubernetes manifests, CI/CD configs", "drop in a .json file", "valid YAML 1.2", "Helm or Ansible", "use block scalars for multi-line strings", "does not change the YAML output", "always uses two-space indentation"], zh: ["遵循 YAML 1.2", "对多行字符串使用块标量（| 与 >）", "小 30–50%", "Kubernetes 清单", "拖入 .json 文件", "合法 YAML 1.2", "Helm、Ansible", "多行字符串用块标量", "不会改变 YAML 输出", "固定使用 2 空格缩进", "不会改变结果"] },
+      require: { en: ["Convert to YAML", "converted.yaml", "two or four spaces", "\\n"], zh: ["转换为 YAML", "converted.yaml", "2 或 4 个空格", "\\n"] },
     },
     {
       route: "/convert/yaml-to-json/",
@@ -158,3 +158,27 @@ export const WEB_AND_DATA_CAPABILITY_CASES: CapabilityCase[] = [
 
 // 第 8 轮 O36：媒体工具首屏 FFmpeg 引擎下载预告覆盖的代表路由。
 export const MEDIA_ENGINE_NOTICE_ROUTES = ["/tools/audio-convert/", "/tools/video-compress/", "/convert/video-to-gif/", "/tools/video-subtitles/"];
+
+// 第 9 轮 O38：数据工具侧栏缩进控件的真实能力分组（工作区是否读取 options.indent）。
+export const DATA_TOOL_INDENT_SLUGS = [
+  "json-formatter-validator",
+  "json-to-xml",
+  "xml-to-json",
+  "csv-to-json",
+  "json-to-yaml",
+  "yaml-to-json",
+  "xml-formatter",
+  "yaml-validator",
+] as const;
+
+export const DATA_TOOL_NO_INDENT_SLUGS = [
+  "json-diff",
+  "json-to-csv",
+  "csv-viewer",
+  "csv-split",
+  "csv-merge",
+  "csv-remove-duplicates",
+  "sql-formatter",
+  "regex-tester",
+  "unix-timestamp-converter",
+] as const;
