@@ -637,12 +637,12 @@ export const O39_CAPABILITY_CASES: CapabilityCase[] = [
       route: "/tools/favicon-generator/",
       formats: "JPG, PNG, WebP, GIF, SVG → PNG",
       forbid: {
-        en: ["full PWA set","rounded-corner and circular masks","ZIP of all icons"],
-        zh: ["完整 PWA 图标集","圆角与圆形遮罩"],
+        en: ["full PWA set","rounded-corner and circular masks","site.webmanifest"],
+        zh: ["完整 PWA 图标集","圆角与圆形遮罩","site.webmanifest"],
       },
       require: {
-        en: ["ten sizes","16, 24, 32, 48, 64, 128, 180, 192, 256, and 512","/site.webmanifest"],
-        zh: ["十种尺寸","16、24、32、48、64、128、180、192、256、512","/site.webmanifest"],
+        en: ["ten sizes","16, 24, 32, 48, 64, 128, 180, 192, 256, and 512","three PNG icon link tags"],
+        zh: ["十种尺寸","16、24、32、48、64、128、180、192、256、512","三个 PNG 图标链接标签"],
       },
     },
     {

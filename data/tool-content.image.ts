@@ -181,8 +181,8 @@ export const IMAGE_CONTENT: Record<string, ToolContent> = {
     maxFileSize: "50MB",
     relatedSlugs: ["image-resize", "image-crop", "image-compress", "svg-editor", "image-base64"],
     intro: {
-      en: "The favicon generator center-crops one image to a square and creates PNG icons at ten sizes: 16, 24, 32, 48, 64, 128, 180, 192, 256, and 512 pixels. Each icon can be downloaded individually by clicking its size.\n\nThe workspace does not create a multi-resolution .ico file, ZIP archive, SVG output, rounded mask, background fill, safe-area guide, or maskable icon padding. Copy head code copies a short HTML snippet with 32×32, 16×16, and 180×180 PNG links plus a manifest link to /site.webmanifest; you must supply that manifest and the matching files yourself.",
-      zh: "Favicon 生成器把一张图片居中裁成正方形，并生成 16、24、32、48、64、128、180、192、256、512 像素共十种尺寸的 PNG 图标。点击任意尺寸即可单独下载对应图标。\n\n工作区不生成多分辨率 .ico、ZIP 打包、SVG 输出、圆角遮罩、背景填充、安全区参考线或 maskable 内边距。点击「复制 head 代码」会复制包含 32×32、16×16、180×180 PNG 链接以及 /site.webmanifest 清单链接的 HTML 片段；清单和对应文件需要你自行提供。",
+      en: "The favicon generator center-crops one image to a square and creates PNG icons at ten sizes: 16, 24, 32, 48, 64, 128, 180, 192, 256, and 512 pixels. Each icon can be downloaded individually by clicking its size.\n\nThe workspace does not create a multi-resolution .ico file, ZIP archive, SVG output, rounded mask, background fill, safe-area guide, or maskable icon padding. Copy head code copies a short HTML snippet with 32×32, 16×16, and 180×180 PNG links.",
+      zh: "Favicon 生成器把一张图片居中裁成正方形，并生成 16、24、32、48、64、128、180、192、256、512 像素共十种尺寸的 PNG 图标。点击任意尺寸即可单独下载对应图标。\n\n工作区不生成多分辨率 .ico、ZIP 打包、SVG 输出、圆角遮罩、背景填充、安全区参考线或 maskable 内边距。点击「复制 head 代码」会复制包含 32×32、16×16、180×180 PNG 链接的 HTML 片段。",
     },
     howToSteps: [
       { en: "Choose one image; a square source works best because the center is cropped to a square.", zh: "选择一张图片；由于会居中裁成正方形，方形源图效果最好。" },
@@ -202,7 +202,7 @@ export const IMAGE_CONTENT: Record<string, ToolContent> = {
     faq: [
       { q: { en: "Does it generate a favicon.ico file or a ZIP?", zh: "会生成 favicon.ico 或 ZIP 吗？" }, a: { en: "No. It produces separate PNG files only; download the sizes you need one by one.", zh: "不会。工具只生成独立的 PNG 文件，需要哪些尺寸请逐个下载。" } },
       { q: { en: "Does it add padding or rounded corners?", zh: "会添加内边距或圆角吗？" }, a: { en: "No. The source is center-cropped to a square and scaled directly to each PNG size with no mask or padding.", zh: "不会。源图会居中裁成正方形后直接缩放到各 PNG 尺寸，不加遮罩或内边距。" } },
-      { q: { en: "Is the manifest file included?", zh: "会附带 manifest 文件吗？" }, a: { en: "No. The copied HTML snippet includes a link to /site.webmanifest, but the tool does not create the manifest file.", zh: "不会。复制的 HTML 片段包含指向 /site.webmanifest 的链接，但工具不会生成该清单文件。" } },
+      { q: { en: "Does the snippet include a manifest link?", zh: "片段会包含 manifest 链接吗？" }, a: { en: "No. The copied snippet contains three PNG icon link tags only; the tool does not create a web app manifest.", zh: "不会。复制的片段只包含三个 PNG 图标链接标签，工具不生成 Web 应用清单文件。" } },
     ],
   },
   "screenshot-beautify": {

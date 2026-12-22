@@ -68,6 +68,13 @@ export const IMAGE_FORMATS: Array<{ value: ImageOutputFormat; label: string; ext
 
 export const FAVICON_SIZES = [16, 24, 32, 48, 64, 128, 180, 192, 256, 512] as const;
 
+// Favicon 工具生成的 head 片段：只包含实际生成且名为 favicon-*.png 的三个常用尺寸，不引用未提供的 site.webmanifest。
+export const FAVICON_HEAD_SNIPPET = [
+  '<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">',
+  '<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">',
+  '<link rel="apple-touch-icon" sizes="180x180" href="/favicon-180x180.png">',
+].join("\n");
+
 export function getImageExtension(format: ImageOutputFormat): string {
   return IMAGE_FORMATS.find((item) => item.value === format)?.extension || ".png";
 }
