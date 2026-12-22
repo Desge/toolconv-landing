@@ -1,4 +1,4 @@
-# toolconv.com 根站优化清单（Round 1–Round 9）
+# toolconv.com 根站优化清单（Round 1–Round 10）
 
 审计基线：`f90726b`（Round 1 分支 `fix/toolconv-root-optimize-round1`）→ `72e3b6a`（Round 2 基线，分支 `fix/toolconv-root-optimize-round2`，2026-12-18 本地生产预览 `127.0.0.1:3197`）。
 执行规则：按 P0 → P1 → P2 顺序，每轮最多执行 5 项；其余项保留在清单中等待后续轮次。
@@ -110,6 +110,22 @@
 - 浏览器巡检（Chrome，桌面 1280px + 移动 390px，149 条代表路由 + 5 条 404 共 308 次加载）：无 console 警告、无 page error、无预期外网络失败、无横向溢出、`<h1>` 均为 1、`lang` 与路径一致、无缺失 alt/未命名链接按钮/未标注表单控件；仅 404 路由产生预期 404 console 记录。
 - 遗留项复测：O16 仍存在（最终构建日志：请求 `/tools/unknown-tool/` +1、`/does-not-exist/` +1、正常工具页 +0，用户侧仍为正确 404 完整全局文档，维持 `[Blocked]`）；O18 仍存在（五个模块行数同上），本轮全部拆分完成；O31 复测 `title<30` 344、`title>60` 4、`desc<70` 200、`desc>160` 0，不批量盲改；O34/O35/O36 已完成项回归保持有效；O37 评估暂不启用；O38 确认并执行。
 - 本轮执行：O38 → O18（五个模块逐项提交）→ O40（新发现小修）；O39 新登记 P1 待下一轮；O31/O37 评估后保留待后续；O16 维持 `[Blocked]`。
+
+## Round 10 复测与增量巡检结果（2026-12-22，基线 `92c4ecb`，分支 `fix/toolconv-root-optimize-round10`）
+
+- 基线重置：`git fetch origin && git reset --hard 92c4ecb`（第 9 轮生产部署 `dpl_JE4tdKrGwF3MuK93cpM7V989M4SC` 源码 tip，O28–O40 已进入生产），新建候选分支 `fix/toolconv-root-optimize-round10`。工作区通过 `cp -al ../toolconv-root-opt9/node_modules ./node_modules` 复用同锁文件依赖（未执行 `npm ci`）；Node.js `v24.23.0`；本地生产预览 `127.0.0.1:3200`（3197–3199 被其他工作区占用）。审计产物在 `/tmp/toolconv-r10/`，未入库；未执行 `vercel --prod`，未修改生产 alias/域名/部署配置。
+- 仓库校验基线（改动前）：`npm run lint`、`tsc --noEmit --noUnusedLocals --noUnusedParameters` 通过；单元测试 154 项通过；`scripts/public-content.integration.ts` 25 项、`html-lang` 7 项、`catalog-payload` 3 项、`root-host` 4 项通过；`verify:seo`（20 英文 / 5 中文工具页与分类抽样）、`verify:links`（442 条 sitemap 路由、337 条抽样内链）、`verify:internal-links`、`verify:deployment`（318 条内容路由、442 条 sitemap 路由）通过；`npm run build` 通过、无构建告警（`.next` 约 207 MB）；`smoke-test.js`（Chrome）26 项通过 / 0 失败；`git diff --check` 通过。
+- claude-seo 审计（`doctor --json`：`ready=true`、`mode=manual`、`browser_ready=false`；按 seo-audit / seo-technical / seo-content / seo-schema / seo-sitemap / seo-images / seo-hreflang / seo-geo / seo-page / seo-drift 流程执行；仅免费/本地脚本）：
+  - 全量路由扫描（自写脚本 `full-scan.mjs`，442 条 sitemap 路由）：442 条全部 200；`lang` 与路径一致；canonical 均为 `https://toolconv.com<path>`；hreflang en/zh/x-default 自引用、互返且在 sitemap；title/description 无重复无缺失；`<h1>` 均为 1；JSON-LD 全部可解析；无 noindex、无 `__next_error__`；`title<30` 344、`title>60` 4、`desc<70` 200、`desc>160` 0、非句尾 0；结构数据计数与第 9 轮一致。
+  - `page_checks.py`（23 条代表路由，`--file` + 精确页面 `--base-url`）：仅 `title-too-short`（Medium，自动短标题）与 `/contact/` `thin-content`（Medium，联系页正常），无 Critical/High；`/tools/json-to-yaml/` 为 308 到 `/convert/json-to-yaml/` 的别称，改以最终路由复核。
+  - 结构化数据、sitemap、robots 与图片：根页 `parse_html.py` 无 `<img>`（内联 SVG 图标体系），`WebSite` + `Organization`；`sitemap.xml` 7 个子地图 442 条 URL 全部 200；robots 显式放行 `Claude-SearchBot`/`Claude-User`，训练类 `ClaudeBot` 仍 `Disallow: /`；`llms.txt`、`llms-full.txt` 正常；`/og-image.png` 57,770 B、`/favicon.ico` 3,079 B；代表页 `content_quality.py` 根页 91，改写工具页 77–92，无 flags。
+  - 安全与传输：本地响应 4 个基础安全头齐全、无 `X-Powered-By`；HTML `Cache-Control: s-maxage=31536000`；`transport_check.py https://toolconv.com/`：TLS `verified=true`、签发 `WE6`（HTTP 头检查因环境代理返回 `headers-not-checked` Info）；`agentic_check.py` 设置 `NO_PROXY=*` 后对生产 P0 3/3 通过、P1 3 pass + 2 info（`Content-Signal`、Markdown 对等交付）、P2 仅 `webmcp` info/NA；本地 URL 仍被脚本拒绝（target must be public），改用本地 `robots.txt`/`llms.txt` 复核。
+  - SEO Drift：最终全量扫描与基线逐条对比 442 条状态/`lang`/title/description/canonical/`h1`/JSON-LD 0 差异，0 issues。
+  - 内容能力审计：确认 O39 仍存在且范围比第 9 轮抽检更广——除 `calc` 23 条、`unit` 9 条、Excel 4 条、`image` 11 条、`pdf` 10 条外，`convert.ts` 中 10 条 PDF/Office 转换（`pdf-to-jpg`、`jpg-to-pdf`、`pdf-to-png`、`pdf-to-image`、`pdf-to-text`、`word-to-pdf`、`excel-to-pdf`、`pdf-to-ppt`、`pdf-to-excel`、`heic-to-pdf`）也声明了未实现的 DPI/页码范围/多模式/libheif/jsPDF/表格识别/样式保留等能力，本轮一并纳入 O39。
+  - 新发现（P2）：O41 `favicon-generator` 复制的 head 片段引用不存在的 `/site.webmanifest`；O42 `image-crop` 比例按钮在横向/纵向不匹配画幅下破坏目标比例。
+- 五维度巡检：核心路由/搜索/上传/计算器/Excel/PDF/图片交互通过；桌面 1280px 与移动 390px 149 条代表路由 + 5 条 404（308 次加载）无 console 警告、page error、预期外网络失败、横向溢出、未命名控件问题，`<h1>` 均为 1、`lang` 正确；构建无告警、工作区按类型动态加载；`tsc --noEmit --noUnusedLocals --noUnusedParameters` 通过，所有源码文件 <1000 行（最大 `scripts/capability-cases.ts` 960 行、`public-content.integration.ts` 912 行）；442 路由/robots/安全头/404 缓存策略正常。
+- 遗留项复测：O16 仍存在（最终构建日志 `NoFallbackError` 计数 56→57→58→58：请求 `/tools/unknown-tool/` +1、`/does-not-exist/` +1、正常工具页 +0，用户侧仍为完整 404 文档，维持 `[Blocked]`）；O31 复测 `title<30` 344、`title>60` 4、`desc<70` 200、`desc>160` 0，无重复缺失，无真实流量/CTR 数据，维持不批量盲改；O37 见上，维持暂不启用可选信号；O34/O35/O36/O38/O18/O40 等已完成项回归保持有效。
+- 本轮执行：O39（P1，67 个工具页内容能力对齐与断言，提交 `fd07dea`）→ O41（P2，favicon head 片段修复，提交 `68f037b`）→ O42（P2，图片裁剪比例按钮修复，提交 `3412117`）。新增登记项 O41、O42 已同轮完成；O16 维持 `[Blocked]`；O31、O37 评估后保留待后续。
 
 ## 审计基线结果
 
@@ -248,6 +264,7 @@
 - Round 6 复测（2026-12-20）：仍存在。最终构建日志计数：请求 `/tools/unknown-tool/` +1、`/does-not-exist/` +1、`/tools/percentage-calculator/` +0；用户侧仍为 404 完整全局文档。维持 `[Blocked]`。
 - Round 8 复测（2026-12-21）：仍存在。最终构建日志计数：请求 `/tools/unknown-tool/` +1、`/does-not-exist/` +1、`/tools/percentage-calculator/` +0；用户侧仍为 404 完整全局文档。维持 `[Blocked]`。
 - Round 9 复测（2026-12-21）：仍存在。最终构建日志计数：请求 `/tools/unknown-tool/` +1、`/does-not-exist/` +1、`/tools/percentage-calculator/` +0；用户侧仍为 404 完整全局文档。维持 `[Blocked]`。
+- Round 10 复测（2026-12-22）：仍存在。最终构建日志计数 56→57→58→58：请求 `/tools/unknown-tool/` +1、`/does-not-exist/` +1、正常工具页 +0；用户侧仍为 404 完整全局文档。维持 `[Blocked]`。
 - 状态：[Blocked] 待后续（2026-12-19：根因已定位到 Next.js response-cache/waitUntil 内部日志；需要上游修复、Next 版本升级或另写路由拦截方案后再验收）
 
 ### O17（P2，Round 4 执行）基础安全响应头缺失与 `X-Powered-By` 暴露
@@ -364,6 +381,7 @@
 - 优化方案与验收标准：仅对确有流量或展示需要的高价值工具/分类页补充更具体的描述性 title（保持 ≤60 字符且不与现有 title 重复）；中文短描述按字符宽度评估，不因启发式阈值批量改写；如需执行先以真实点击率数据筛选，验收用 `page_checks.py` 与全量重复检查确认无回归。
 - Round 8 评估（2026-12-21）：全量 442 路由复测 `title<30` 344、`title>60` 4（4 个 AU 产品指南页）、`desc<70` 200、`desc>160` 0，title/description 无重复无缺失；`page_checks.py` 代表路由仅 `title-too-short` 与联系页 `thin-content`。现有自动标题与短描述语义准确且唯一，缺少真实 SERP/CTR 数据支撑，按「不批量盲改」原则本轮不改动；后续应以流量与点击数据筛选少量高价值页再执行。
 - Round 9 评估（2026-12-21）：全量 442 路由复测 `title<30` 344、`title>60` 4、`desc<70` 200、`desc>160` 0，title/description 无重复无缺失；无新增流量/CTR 数据，维持不批量盲改。
+- Round 10 评估（2026-12-22）：全量 442 路由复测 `title<30` 344、`title>60` 4（4 个 AU 产品指南页）、`desc<70` 200、`desc>160` 0，title/description 无重复无缺失；代表路由 `page_checks.py` 仅 `title-too-short` 与联系页 `thin-content`；无新增流量/CTR 数据，维持不批量盲改。
 - 状态：[ ] 待后续
 
 ### O32（P2，Round 7 执行）robots.txt 显式列出 Claude-SearchBot / Claude-User 放行
@@ -409,6 +427,7 @@
 - 复测与状态：Round 7 新发现（seo-agentic info，非缺陷；无消费者确认请求 Markdown 或 WebMCP，暂不改造）。
 - Round 8 评估（2026-12-21）：`agentic_check.py` 本会话仍受 URL 安全策略/代理限制无法直连（与第 7 轮相同）；结合第 7 轮输出与本地 `robots.txt`、`llms.txt`、`llms-full.txt` 复核，P0 项全通过，P1 仅 info。评估结论：暂不添加 `Content-Signal`（社区草案，无已确认的消费方，Google 不据此执行）；暂不提供 Markdown 对等交付（无消费者确认请求，且需为全部静态/工具页建立内容等价、`Vary: Accept` 与 canonical 约定，并与现有 SEO/缓存/安全测试保持一致后方可启用）；WebMCP 与 well-known 资源对本站无对应 API/表单事务场景，不盲目添加。保持现有 SSR、`llms.txt`/`llms-full.txt` 与 robots 显式 AI 分组。
 - Round 9 评估（2026-12-21）：`agentic_check.py` 生产与本地仍受代理/URL 安全策略限制；本地 `robots.txt`、`llms.txt`、`llms-full.txt` 复核与第 8 轮一致（P0 通过，P1 仅 info）。维持暂不启用 `Content-Signal`、Markdown 对等交付与 WebMCP。
+- Round 10 评估（2026-12-22）：`agentic_check.py` 设置 `NO_PROXY=*` 后对生产执行成功：P0 3/3 通过，P1 仅 `Content-Signal` 与 Markdown 两项 info，P2 仅 `webmcp` info/NA；本地 URL 仍被脚本拒绝，本地 `robots.txt`/`llms.txt` 复核一致。仍无消费方确认请求 Markdown/WebMCP，Google 不据此执行 `Content-Signal`，维持暂不启用可选信号。
 - 状态：[ ] 待后续
 
 ### O38（P2，Round 9 执行）数据工具工作区统一显示「缩进」选项但多数工具不生效
@@ -423,12 +442,13 @@
   - 测试：`lib/data-processing.test.ts` 新增 2 项（4 空格 YAML 输出与统计一致、能力表与实际读取选项一致）；`scripts/public-content.integration.ts` 新增「数据工具侧栏仅对实际生效的工具显示缩进控件」（17 个工具 × 中英 34 次请求），文件 899 行仍在 1000 行内。验收：集成 25 项、单元 154 项通过；浏览器验证 4 空格输出与统计一致（中英）、不生效工具隐藏缩进控件、原有效工具保留控件，无 console 错误。
 - 状态：[x] 已完成（2026-12-21，提交 `b5dec67`）
 
-### O39（P1，待后续）计算器、单位换算、Excel、图片与 PDF 工具说明仍存在与工作区能力不符的声明
+### O39（P1，Round 10 执行）计算器、单位换算、Excel、图片与 PDF 工具说明仍存在与工作区能力不符的声明
 
 - 现状与根因：第 9 轮对尚未做同类能力核对的类别抽检（详见 Round 9 审计），发现 `data/tool-content.calc.ts` 9 条、`data/tool-content.unit.ts` 多条、`data/tool-content.convert.ts` 中 Excel 4 条、`data/tool-content.image.ts` 多条与 `data/tool-content.pdf.ts` 多条声明了工作区未实现的控件、算法、导出或选项（如摊还表/额外还款、日期差开关、12/24 小时切换、折扣叠加、比赛预设、点击复制/小数精度、亩/坪/英制液量、bit/byte 切换、kgf/cm²、多工作表/`.xls`/ZIP/BOM、裁剪手柄/批量水印/任意角度旋转/k-means/CSS 导出/多分辨率 ico、PDF 缩略图拖拽/多选/涂黑等）。根因与 O28/O34 相同：说明内容沿用子域或设想功能，未随根站工作区实现核对。
 - 优化方案与验收标准：沿用 O28/O34 方法，逐条核对 `data/tool-content.{calc,unit,convert,image,pdf}.ts` 与 `components/tools/calc/CalcToolWorkspace.tsx`、`lib/calc-processing.ts`、`components/tools/unit-converter/UnitConverterTool.tsx`、`lib/unit-conversions.ts`、`components/tools/data/ExcelDataToolWorkspace.tsx`、`lib/excel-processing.ts`、`lib/image-processing.ts` 及 PDF 工具实现，按真实控件、处理逻辑、输出文件名与限制重写中英 `intro`/`howToSteps`/`useCases`/`features`/`faq`，并同步修正 `inputFormats`/`outputFormats`/`privacyMode`/`maxFileSize`；在 `scripts/capability-cases.ts` 增补能力关键词断言（保持 `scripts/public-content.integration.ts` <1000 行）。验收：中英说明只描述真实能力，集成断言与浏览器回归通过。
 - 复测与状态：Round 9 新发现（P1，需较大范围双语内容重写，按单项闭环不拆半成品，下一轮首位执行）。
-- 状态：[ ] 待后续
+- Round 10 实现与验收（2026-12-22，提交 `fd07dea`）：按实际工作区与处理模块逐项重写 `data/tool-content.calc.ts` 23 条（`age`、`date-difference`、`add-subtract-days`、`business-days`、`hours`、`loan`、`mortgage`、`compound-interest`、`simple-interest`、`savings`、`investment-return`、`time-card`、`discount`、`monthly-payment`、`amortization`、`bmi`、`bmr`、`tdee`、`calorie`、`body-fat`、`running-pace`、`concrete`、`paint`；保留已准确的 `tile-calculator`/`flooring-calculator`）、`data/tool-content.unit.ts` 9 条（保留 `length-converter`）、`data/tool-content.convert.ts` 中 Excel 4 条与 PDF/Office 转换 10 条（`pdf-to-jpg`、`jpg-to-pdf`、`pdf-to-png`、`pdf-to-image`、`pdf-to-text`、`word-to-pdf`、`excel-to-pdf`、`pdf-to-ppt`、`pdf-to-excel`、`heic-to-pdf`；保留已准确的 `pdf-to-word`/`html-to-pdf`/`markdown-to-pdf` 等）、`data/tool-content.image.ts` 11 条（保留 `image-compress`/`image-resize`）、`data/tool-content.pdf.ts` 10 条（保留 `compress-pdf`/`merge-pdf`/`ocr-pdf`）；同步修正 `inputFormats`/`outputFormats`/`maxFileSize`（Excel 仅 `.xlsx`、文本输入 Excel 与 SVG 编辑器移除虚假上传限制、PDF 工具统一 100 MB 建议、图片与格式元数据对齐真实输出）。`scripts/capability-cases.ts` 新增 `O39_CAPABILITY_CASES` 覆盖 67 个工具页 × 中英 134 次请求的关键词与格式断言；`scripts/public-content.integration.ts` 新增同名测试（912 行，`capability-cases.ts` 960 行，均 <1000 行）。验收：集成 26 项、单元 156 项通过；全量 442 路由 0 issues、SEO Drift 0；改写代表页 `content_quality.py` 77–92 无 flags；浏览器 smoke 26/0、308 次代表路由加载 0 issues、定向交互（`age-calculator`、`csv-to-excel`）通过。
+- 状态：[x] 已完成（2026-12-22，提交 `fd07dea`）
 
 ### O40（P2，Round 9 执行）HEIC 对比页英文描述以词边界截断并带省略号，转义后超过 160 字符
 
@@ -436,6 +456,20 @@
 - 优化方案与验收标准：缩短该页英文 intro 首句，使按句界截断后以完整句收尾且 HTML 转义后 ≤160 字符；在 `scripts/public-content.integration.ts`「长描述页面输出最多 160 字符且在句界完整收尾」路由列表加入 `/compare/heic-vs-jpg/`。验收：全量扫描 `desc>160` 0、非句尾 0，集成测试通过。
 - 本轮实现与验收（2026-12-21，提交 `887c978`、`81004a3`）：英文 intro 首句改为 `HEIC (High Efficiency Image Container) is Apple's modern default for photos, storing images at roughly half the size of JPG at the same quality.`（原始 144 字符、转义后 149 字符）；集成断言路由加入 `/compare/heic-vs-jpg/`。验收：集成 25 项通过；全量 442 路由 `desc>160` 0、非句尾 0，仅该页 description 相对基线变化（SEO Drift 预期内）。
 - 状态：[x] 已完成（2026-12-21，提交 `887c978`、`81004a3`）
+
+### O41（P2，Round 10 执行）Favicon 生成器复制的 head 片段引用不存在的 `site.webmanifest`
+
+- 现状与根因：`components/tools/image/ImageToolWorkspace.tsx` 的 `faviconHtmlSnippet` 包含 `<link rel="manifest" href="/site.webmanifest">`，但工作区只生成 10 个 PNG 尺寸，既未生成清单文件，站点与 `public/` 也不存在 `/site.webmanifest`；用户复制 head 片段后会引入指向 404 的 manifest 链接。
+- 优化方案与验收标准：head 片段只保留实际生成且命名匹配的 16/32/180 PNG 图标链接；抽离可测试的 `FAVICON_HEAD_SNIPPET` 常量并从组件引用；同步更新 `data/tool-content.image.ts` 中英说明与 FAQ、`scripts/capability-cases.ts` 断言并补单元测试。验收：片段不含 `/site.webmanifest`，包含三条正确 PNG 链接；生成 10 个 PNG 的浏览器交互与测试通过。
+- 本轮实现与验收（2026-12-22，提交 `68f037b`）：`lib/image-processing.ts` 新增 `FAVICON_HEAD_SNIPPET`（32×32、16×16、180×180 三条 `<link>`，移除 manifest 引用），组件 `faviconHtmlSnippet` 改为引用该常量；新增 `lib/image-processing.test.ts` 单元测试；`data/tool-content.image.ts` 的 favicon 说明和 FAQ 不再声称附带 manifest；`scripts/capability-cases.ts` 更新 favicon 关键词断言。验收：定向浏览器实测生成 10 个 PNG、head 片段仅含三条 PNG 链接且无 `site.webmanifest`、无 console 错误；最终单元 156 项、集成 26 项通过。
+- 状态：[x] 已完成（2026-12-22，提交 `68f037b`）
+
+### O42（P2，Round 10 执行）图片裁剪比例按钮在画幅不匹配时破坏目标比例
+
+- 现状与根因：`components/tools/image/ImageToolWorkspace.tsx` 的 `1:1`、`4:3`、`16:9`、`9:16` 快捷按钮以源图完整宽度为起点并仅把高度截到图片高度；例如 2000×1000 横向图点击 `9:16` 实际得到 2000×1000（2:1），按钮标签与裁剪框比例不符，且左上角起点未居中取景。
+- 优化方案与验收标准：在 `lib/image-processing.ts` 新增 `ratioCropBox`，在图片范围内计算居中、精确保持目标比例的最大整数像素裁剪框（宽度或高度受边界约束时按比例回缩另一维）；组件复用；补单元测试；同步更新中英说明与断言。验收：200×100 横向图点 `9:16` 得居中 `56×100`（9:16），`1:1` 在 800×600 图得 `600×600` 居中，不越界；浏览器交互无 console 错误。
+- 本轮实现与验收（2026-12-22，提交 `3412117`）：`lib/image-processing.ts` 新增 `ratioCropBox` 并在 `ImageToolWorkspace.tsx` 四个比例按钮中复用；`lib/image-processing.test.ts` 增加裁剪比例断言（共 2 项）；`data/tool-content.image.ts` 更新 `image-crop` 中英 intro/steps/features/FAQ 描述居中精确比例；`scripts/capability-cases.ts` 增加比例断言。验收：定向浏览器实测 200×100 点 `9:16` 得 `x=72,y=0,w=56,h=100`（0.5625），无 console 错误；最终单元 156 项、集成 26 项通过。
+- 状态：[x] 已完成（2026-12-22，提交 `3412117`）
 
 ## 本轮执行顺序与边界
 
@@ -448,6 +482,7 @@ Round 6：O23 → O24 → O25 → O26 → O27（逐项独立提交与验证）�
 Round 7：O28 → O29 → O30 → O32 → O33（按项独立提交与验证）；O34–O37 待后续，O16 维持 `[Blocked]`，O18、O31 保留待后续。
 Round 8：O35 → O34 → O36（先移除重复 `json-to-csv` 作为重写前提，再对齐数据与 Web 工具说明/格式元数据并建立 26 页能力断言；O34 含 `convert.ts` 补充提交）；O31、O37 评估后保留待后续，O16 维持 `[Blocked]`，O18 保留待后续，新登记 O38。
 Round 9：O38 → O18（五个超限模块逐项拆分并分别提交）→ O40（HEIC 对比页描述）；新登记 O39（P1，计算器/单位/Excel/图片/PDF 内容能力对齐，下一轮首位）；O31、O37 评估后保留待后续，O16 维持 `[Blocked]`。
+Round 10：O39（计算器/单位/Excel/图片/PDF 及 convert.ts PDF/Office 内容能力对齐 + 67 页断言）→ O41（favicon head 片段移除未提供的 manifest 引用）→ O42（图片裁剪比例按钮保持精确比例）；O31、O37 评估后保留待后续，O16 维持 `[Blocked]`。
 每项完成后更新本清单状态为 `[x]`；如两次修复仍失败则回滚该项并标记 `[Blocked]`。
 不发布生产，不修改 `.env`、生产配置、域名与部署脚本。
 
@@ -568,7 +603,7 @@ Round 9：O38 → O18（五个超限模块逐项拆分并分别提交）→ O40�
 - 浏览器（Chrome）：`smoke-test.js` 26 项通过 / 0 失败；149 条代表路由 + 5 条 404 × 桌面 1280px / 移动 390px 共 308 次加载，0 issues（无 console 警告/page error/预期外网络失败/横向溢出，`<h1>`=1、`lang` 正确、无缺失 alt 与未命名控件）；39 项交互回归全部通过（O38 数据工具链路 + O18 拆分后的 QR/GS1/条码、合并/旋转/文本提取/水印/签名/HTML 转 PDF、图片压缩/调尺寸/水印/拼贴）。
 - O16 日志实测（最终构建）：请求 `/tools/unknown-tool/` +1、`/does-not-exist/` +1、`/tools/percentage-calculator/` +0，维持 `[Blocked]`。
 
-## 累计待验收摘要（Round 1–Round 9）
+## 累计待验收摘要（Round 1–Round 10）
 
 - 分支：`fix/toolconv-root-optimize-round1`（首轮，提交基线 `f90726b`，首轮候选 `72e3b6a`）；Round 2 分支 `fix/toolconv-root-optimize-round2`（待验收，基于 `72e3b6a`，提交范围 `72e3b6a..fix/toolconv-root-optimize-round2`）；Round 3 分支 `fix/toolconv-root-optimize-round3`（已验收并发布生产，基于 `3f6ac53`，提交范围 `3f6ac53..fix/toolconv-root-optimize-round3`，代码提交 `4941acd`、`485626c`、`f7c7a76`、`50ecf5f`）。
 - 已完成项：Round 1 = O1–O5；Round 2 = O6、O7、O8、O15、O9；Round 3 = O10、O11、O12、O13。
@@ -605,6 +640,10 @@ Round 9：O38 → O18（五个超限模块逐项拆分并分别提交）→ O40�
 - Round 7 已完成项：O28（P1，媒体与 QR 内容能力对齐）、O29（P2，description 长度）、O30（P2，隐私/条款 BreadcrumbList + WebPage）、O32（P2，robots 显式 Claude 搜索类爬虫）、O33（P2，对比页描述按句界截断）；待后续项：O16（`[Blocked]`）、O18、O31、O34、O35、O36、O37。
 - Round 7 Preview 候选：`dpl_GsJA7VtEPHEeDSRfTFp44S4zYfrS`（`https://toolconv-landing-5oaf5jc5z-desges-projects.vercel.app`），`vercel deploy --target=preview --yes --archive=tgz` 生成（Vercel CLI 69.5.0），状态 READY、environment preview，源码对应本地代码提交 `c4552d8`（其后仅文档与记录提交）；本轮环境到 `*.vercel.app` 的 HTTPS 直连失败（`SSL_ERROR_SYSCALL`），Preview 线上复核待通过外部网络或下一轮补充；本地 `127.0.0.1:3199` 生产构建全部验收通过，未执行 `vercel --prod`、未修改生产 alias/域名/部署配置。
 
-- Round 9 分支：`fix/toolconv-root-optimize-round9`（候选分支，基于第 8 轮候选分支 tip `935c175`，代码提交 `b5dec67`（O38）、`1e109ce`、`163af30`、`eb151ad`、`b297f5d`、`ebb6b5d`（O18 五个模块拆分）、`887c978`、`81004a3`（O40）及文档/Preview 记录提交；未合并 main、未发布生产，未改 DNS/域名/生产配置；当前生产仍为第 6 轮 `dpl_4N4eqqTxD1x6HwDQGvse5WezTwuL` @ `3f5c79f`）。
+- Round 9 分支：`fix/toolconv-root-optimize-round9`（已验收并发布生产，基于第 8 轮候选分支 tip `935c175`，代码提交 `b5dec67`（O38）、`1e109ce`、`163af30`、`eb151ad`、`b297f5d`、`ebb6b5d`（O18 五个模块拆分）、`887c978`、`81004a3`（O40）及文档/Preview/发布记录提交；未合并 main、未改 DNS/域名/生产配置；新生产部署 `dpl_JE4tdKrGwF3MuK93cpM7V989M4SC` @ `92c4ecb`）。
+- 生产发布（Round 9，2026-12-21）：`dpl_JE4tdKrGwF3MuK93cpM7V989M4SC`（`https://toolconv-landing-auffvidyu-desges-projects.vercel.app`，READY，target production，createdAt `2026-12-21T13:59:17.853Z`），aliases `toolconv.com`、`www.toolconv.com`、`toolconv-landing.vercel.app`、`toolconv-landing-desges-projects.vercel.app`，源码提交 `92c4ecb8075a79f184efbdc4494087dde61e552a`（分支 `fix/toolconv-root-optimize-round9` tip，累积第 7–9 轮 O18/O28–O38/O40）；回退目标 `dpl_4N4eqqTxD1x6HwDQGvse5WezTwuL`（第 6 轮，`3f5c79f`），回退命令 `npx vercel rollback dpl_4N4eqqTxD1x6HwDQGvse5WezTwuL --yes`；发布前门禁（lint、单元 154 项、集成 25/7/3/4 项、`verify:seo`/`verify:links`/`verify:internal-links`/`verify:deployment`、`build`、`git diff --check`）全部通过；公网入口自动验收 1231 项断言通过 / 0 失败、有头 Chrome 交互 37/39 通过（唯一失败项 `/convert/pdf-to-text/` 为 Cloudflare 对 `/pdf.worker.min.mjs` 的人机挑战，文件与第 6 轮生产逐字节一致、本地同提交交互 39/39 通过，判定非发布回归）；Vercel 来源本环境 HTTP 000 不可达，以只读 API + 公网入口替代；未触发回退，详情见 `workflow/done/261221-root-optimize-round9.md`。
 - Round 9 已完成项：O38（P2，数据工具侧栏缩进控件按能力显隐、`json-to-yaml` 支持 2/4 空格并同步统计与中英说明）、O18（P2，五个超 1000 行模块全部完成纯重构拆分并逐字/行为等价回归）；新登记待后续项：O39（P1，计算器/单位/Excel/图片/PDF 内容能力对齐）；评估后待后续：O31、O37；O16（`[Blocked]`）。
 - Round 9 Preview 候选：`dpl_oUdj7GFAwKY5hWXrD3Mx2eqnHn5n`（`https://toolconv-landing-25igu9t91-desges-projects.vercel.app`，`vercel deploy --environment preview --yes --archive=tgz`，READY / target=preview / environment=preview / `vercel_authentication`；源码对应本地提交 `34d5c2e`，代码最新 `81004a3`）；本会话到 `*.vercel.app` 直连与 `vercel curl --deployment` 返回 HTTP 000（SSL/代理受限），Preview 线上复核待外部网络或下一轮完成；本地生产构建已完成全部验收。
+- Round 10 分支：`fix/toolconv-root-optimize-round10`（候选分支，基于第 9 轮生产基线 `92c4ecb`，代码提交 `fd07dea`（O39）、`68f037b`（O41）、`3412117`（O42）及文档/Preview 记录提交；未合并 main、未发布生产，未改 DNS/域名/生产配置；当前生产仍为第 9 轮 `dpl_JE4tdKrGwF3MuK93cpM7V989M4SC` @ `92c4ecb`）。
+- Round 10 已完成项：O39（P1，计算器 23 条 / 单位换算 9 条 / Excel 4 条 / 图片 11 条 / PDF 10 条 / convert.ts PDF 与 Office 转换 10 条说明按真实能力重写，67 个工具页中英能力断言）、O41（P2，favicon head 片段移除未提供的 `site.webmanifest` 引用并补单测）、O42（P2，图片裁剪比例按钮在任意画幅下保持精确比例并补单测）；新登记项 O41/O42 已同轮完成；O31、O37 评估后保留待后续；O16（`[Blocked]`）。
+- Round 10 Preview 候选：`dpl_BW4UQJsdmDaADC5inGgUEUqU12gx`（`https://toolconv-landing-dfd3xr4h3-desges-projects.vercel.app`，`npx vercel deploy --environment preview --yes --archive=tgz`，target=preview / readyState=READY，源码对应本地代码提交 `3412117`）；本会话直连与 `vercel curl` 仍返回 `SSL_ERROR_SYSCALL`（HTTP 000），未能完成 Preview 线上复核；本地生产构建已完成全部验收。
