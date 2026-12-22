@@ -6,7 +6,7 @@ import { AU_CORE_PAGES, AU_PRODUCT_PAGES } from "../data/au-pages";
 import { US_PAGE_ITEMS } from "../data/us-pages";
 import { ALL_TOOLS, toolRoutePath } from "../data/tools-registry";
 import { LOCALES, absoluteLocalizedUrl, localizedAlternates, localizedPath, type Locale } from "../lib/locale";
-import { DATA_TOOL_INDENT_SLUGS, DATA_TOOL_NO_INDENT_SLUGS, MEDIA_ENGINE_NOTICE_ROUTES, WEB_AND_DATA_CAPABILITY_CASES } from "./capability-cases";
+import { DATA_TOOL_INDENT_SLUGS, DATA_TOOL_NO_INDENT_SLUGS, MEDIA_ENGINE_NOTICE_ROUTES, O39_CAPABILITY_CASES, WEB_AND_DATA_CAPABILITY_CASES } from "./capability-cases";
 
 const base = process.env.VERIFY_BASE_URL || "http://127.0.0.1:3197";
 
@@ -894,6 +894,19 @@ test("数据工具侧栏仅对实际生效的工具显示缩进控件", async ()
       const pathname = localizedPath(locale, toolRoutePath(slug));
       const html = await readPage(pathname);
       assert.equal(html.includes('data-tool-option="indent"'), show, `${pathname} indent control`);
+    }
+  }
+});
+
+test("计算器、单位换算、Excel、图片与 PDF 工具说明与实际工作区能力一致", async () => {
+  for (const locale of LOCALES) {
+    for (const item of O39_CAPABILITY_CASES) {
+      const pathname = localizedPath(locale, item.route);
+      const html = await readPage(pathname);
+      const visible = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "").replace(/<!--[\s\S]*?-->/g, "");
+      if (item.formats) assert.ok(visible.includes(item.formats), `${pathname} formats should be ${item.formats}`);
+      for (const phrase of item.forbid?.[locale] ?? []) assert.ok(!visible.includes(phrase), `${pathname} stale capability copy: ${phrase}`);
+      for (const phrase of item.require?.[locale] ?? []) assert.ok(visible.includes(phrase), `${pathname} missing required copy: ${phrase}`);
     }
   }
 });

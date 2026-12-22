@@ -182,3 +182,779 @@ export const DATA_TOOL_NO_INDENT_SLUGS = [
   "regex-tester",
   "unix-timestamp-converter",
 ] as const;
+
+// 第 10 轮 O39：计算器、单位换算、Excel、图片与 PDF 工具能力对齐断言用例（67 个重写工具页，中英双语各校验一次）。
+export const O39_CAPABILITY_CASES: CapabilityCase[] = [
+    {
+      route: "/tools/age-calculator/",
+      forbid: {
+        en: ["defaults to today","weeks, and days","Copy whichever form"],
+        zh: ["默认为今天","按月、周、天计","复制对应形式"],
+      },
+      require: {
+        en: ["completed years, months, and days","total elapsed months and days"],
+        zh: ["完整年、月、日","相隔总月数和总天数"],
+      },
+    },
+    {
+      route: "/tools/date-difference-calculator/",
+      forbid: {
+        en: ["include end date","year/month/day breakdown"],
+        zh: ["包含结束日期","工作日与周末天数","按年、月、日的分解"],
+      },
+      require: {
+        en: ["weeks plus remaining days","inclusive count"],
+        zh: ["周加剩余天数","含首尾天数"],
+      },
+    },
+    {
+      route: "/tools/add-subtract-days-calculator/",
+      forbid: {
+        en: ["days, weeks, months, or years","business-day mode","negative offset"],
+        zh: ["工作日模式","负数天"],
+      },
+      require: {
+        en: ["Add days or Subtract days","non-negative day count"],
+        zh: ["增加天数","非负整数天数"],
+      },
+    },
+    {
+      route: "/tools/business-days-calculator/",
+      forbid: {
+        en: ["custom holiday list","add N business days"],
+        zh: ["添加 N 个工作日","自定义节假日列表","周六也算"],
+      },
+      require: {
+        en: ["including both dates when they fall on weekdays","Public holidays are not built in"],
+        zh: ["包含首尾日期","未内置法定节假日"],
+      },
+    },
+    {
+      route: "/tools/hours-calculator/",
+      forbid: {
+        en: ["12-hour or 24-hour","AM/PM input","Toggle 12-hour"],
+        zh: ["12 小时或 24 小时","切换 12 小时","AM/PM 输入"],
+      },
+      require: {
+        en: ["decimal clock hours","crossing midnight"],
+        zh: ["十进制小时","跨午夜"],
+      },
+    },
+    {
+      route: "/tools/loan-calculator/",
+      forbid: {
+        en: ["amortization preview","extra $50/month","term in years or months"],
+        zh: ["摊还预览","提前还款"],
+      },
+      require: {
+        en: ["does not build a full amortization schedule","term in years"],
+        zh: ["不生成完整摊还表","贷款本金、总利息与总还款"],
+      },
+    },
+    {
+      route: "/tools/mortgage-calculator/",
+      forbid: {
+        en: ["PITI","annual property tax","home insurance optional"],
+        zh: ["PITI"],
+      },
+      require: {
+        en: ["principal and interest only","Down payment must be less than the home price"],
+        zh: ["只包含本金和利息","首付必须小于房价"],
+      },
+    },
+    {
+      route: "/tools/compound-interest-calculator/",
+      forbid: {
+        en: ["optional recurring contributions","PMT","daily, monthly, quarterly, and annual"],
+        zh: ["可选定期追加投入","每日、每月、每季度"],
+      },
+      require: {
+        en: ["no recurring contribution field","Compounds per year is a numeric field"],
+        zh: ["没有定期追加投入字段","每年复利次数"],
+      },
+    },
+    {
+      route: "/tools/simple-interest-calculator/",
+      forbid: {
+        en: ["Accept time in years or months","months, which are converted"],
+        zh: ["时间可按年或月输入","按年或月"],
+      },
+      require: {
+        en: ["The time field is in years only","rate is annual"],
+        zh: ["仅以年为单位","年利率"],
+      },
+    },
+    {
+      route: "/tools/savings-calculator/",
+      forbid: {
+        en: ["side by side","target ending balance","start of the month"],
+        zh: ["并排比较","年初存入"],
+      },
+      require: {
+        en: ["compounded monthly","At the end of each month"],
+        zh: ["按月复利","月末存入"],
+      },
+    },
+    {
+      route: "/tools/investment-return-calculator/",
+      forbid: {
+        en: ["holding period in years (or months","Total return % = (FV/PV"],
+        zh: ["总回报率"],
+      },
+      require: {
+        en: ["does not ask for a holding period","Net gain or loss"],
+        zh: ["不要求持有期限","投入金额"],
+      },
+    },
+    {
+      route: "/tools/time-card-calculator/",
+      forbid: {
+        en: ["clock-in and clock-out","lunch-break length","1.5×"],
+        zh: ["1.5×","午餐休息时长"],
+      },
+      require: {
+        en: ["five day fields","overtime-after threshold"],
+        zh: ["五个每日小时字段","加班阈值"],
+      },
+    },
+    {
+      route: "/tools/discount-calculator/",
+      forbid: {
+        en: ["stacked discounts","effective discount","sales-tax toggle"],
+        zh: ["有效折扣"],
+      },
+      require: {
+        en: ["Only one discount rate is supported","price before tax"],
+        zh: ["只支持一个折扣率","税前价格"],
+      },
+    },
+    {
+      route: "/tools/monthly-payment-calculator/",
+      forbid: {
+        en: ["per-payment breakdown","months or years"],
+        zh: ["逐笔拆分","按月或按年"],
+      },
+      require: {
+        en: ["The term field is in years only","first-month split"],
+        zh: ["期限字段只接受年数","首月利息和本金拆分"],
+      },
+    },
+    {
+      route: "/tools/amortization-calculator/",
+      forbid: {
+        en: ["export the schedule","yearly interest totals"],
+        zh: ["导出摊还表","年度利息汇总","额外还款场景"],
+      },
+      require: {
+        en: ["first-month summary","no extra-payment"],
+        zh: ["只展示首月摘要","不生成逐月完整摊还表"],
+      },
+    },
+    {
+      route: "/tools/bmi-calculator/",
+      forbid: {
+        en: ["ft/in","703"],
+        zh: ["703"],
+      },
+      require: {
+        en: ["metric only","screening estimate, not a diagnosis"],
+        zh: ["只使用公制","筛查估算而非医学诊断"],
+      },
+    },
+    {
+      route: "/tools/bmr-calculator/",
+      forbid: {
+        en: ["Harris-Benedict","Katch-McArdle","imperial input support"],
+        zh: ["Harris-Benedict","Katch-McArdle"],
+      },
+      require: {
+        en: ["Mifflin-St Jeor","reference row 300 kcal below"],
+        zh: ["Mifflin-St Jeor","±300 kcal"],
+      },
+    },
+    {
+      route: "/tools/tdee-calculator/",
+      forbid: {
+        en: ["extra active","Which activity level should I pick?"],
+        zh: ["极高"],
+      },
+      require: {
+        en: ["Athlete (1.9)","Mild fat loss (maintenance − 300 kcal)"],
+        zh: ["运动员级（1.9）","温和减脂"],
+      },
+    },
+    {
+      route: "/tools/calorie-calculator/",
+      forbid: {
+        en: ["Choose a goal: lose, maintain, or gain","mild, standard, aggressive","macro suggestions"],
+        zh: ["选择目标：减脂","宏量营养素建议"],
+      },
+      require: {
+        en: ["same inputs as the TDEE tool","There is no goal selector"],
+        zh: ["相同的输入","没有目标选择"],
+      },
+    },
+    {
+      route: "/tools/body-fat-calculator/",
+      forbid: {
+        en: ["essential, athletic, fitness, average","category labels"],
+        zh: ["分类标签","必需、运动、健身"],
+      },
+      require: {
+        en: ["U.S. Navy circumference method","male formula ignores it"],
+        zh: ["美军围度法","男性公式不会使用它"],
+      },
+    },
+    {
+      route: "/tools/running-pace-calculator/",
+      forbid: {
+        en: ["unit switching","Riegel"],
+        zh: ["单位切换","Riegel"],
+      },
+      require: {
+        en: ["distance in kilometers","pace per mile"],
+        zh: ["距离字段只按公里输入","每英里配速"],
+      },
+    },
+    {
+      route: "/tools/concrete-calculator/",
+      forbid: {
+        en: ["40kg, 60kg, 80kg","bag counts"],
+        zh: ["40kg"],
+      },
+      require: {
+        en: ["rectangular pour","cubic yards"],
+        zh: ["矩形浇筑","立方码"],
+      },
+    },
+    {
+      route: "/tools/paint-calculator/",
+      forbid: {
+        en: ["Room-mode","room length × width × height"],
+        zh: ["房间模式"],
+      },
+      require: {
+        en: ["total wall area","US gallons"],
+        zh: ["总墙面面积","美制加仑"],
+      },
+    },
+    {
+      route: "/tools/weight-converter/",
+      forbid: {
+        en: ["Live multi-target conversion with copy-on-click","Adjust decimal precision","decimal precision"],
+        zh: ["点击即可复制","小数位数"],
+      },
+      require: {
+        en: ["seven mass units","exactly 0.45359237 kg"],
+        zh: ["七种质量单位","0.45359237"],
+      },
+    },
+    {
+      route: "/tools/temperature-converter/",
+      forbid: {
+        en: ["one click","Copy the converted value"],
+        zh: ["一键复制"],
+      },
+      require: {
+        en: ["affine formulas","all four scales"],
+        zh: ["仿射公式","四种温标"],
+      },
+    },
+    {
+      route: "/tools/speed-converter/",
+      forbid: {
+        en: ["speed-of-sound","fps, or Mach"],
+        zh: ["声速"],
+      },
+      require: {
+        en: ["m/s, km/h, mph, ft/s, and knots","five speed units"],
+        zh: ["米/秒、公里/小时、英里/小时、英尺/秒和节","五个单位"],
+      },
+    },
+    {
+      route: "/tools/area-converter/",
+      forbid: {
+        en: ["East Asian","cadastral"],
+        zh: ["东亚","地籍"],
+      },
+      require: {
+        en: ["squared length factors","square yards"],
+        zh: ["长度因子的平方","平方码"],
+      },
+    },
+    {
+      route: "/tools/volume-converter/",
+      forbid: {
+        en: ["imperial UK liquid units","tablespoon or teaspoon","US/UK flag"],
+        zh: ["英制（UK）液量"],
+      },
+      require: {
+        en: ["US customary liquid measures","US quart"],
+        zh: ["美制液量单位","美制夸脱"],
+      },
+    },
+    {
+      route: "/tools/time-converter/",
+      forbid: {
+        en: ["9,192,631,770","leap second","nanoseconds and microseconds"],
+        zh: ["闰秒","铯-133"],
+      },
+      require: {
+        en: ["fixed average factors","2,629,746 seconds"],
+        zh: ["固定平均因子","2,629,746"],
+      },
+    },
+    {
+      route: "/tools/data-storage-converter/",
+      forbid: {
+        en: ["network throughput","Toggle between byte and bit","8 × 10⁹ bits"],
+        zh: ["网络吞吐","精确字节数"],
+      },
+      require: {
+        en: ["decimal byte units","binary units"],
+        zh: ["十进制字节单位","二进制单位"],
+      },
+    },
+    {
+      route: "/tools/pressure-converter/",
+      forbid: {
+        en: ["blood pressure","gauge vs absolute","torr definition"],
+        zh: ["血压","表压与绝压"],
+      },
+      require: {
+        en: ["pascal, kilopascal, megapascal, bar, psi, atmosphere, and millimeter of mercury","does not include kgf/cm²"],
+        zh: ["帕斯卡、千帕、兆帕、巴、psi、大气压和毫米汞柱","不包含 kgf/cm²"],
+      },
+    },
+    {
+      route: "/tools/energy-converter/",
+      forbid: {
+        en: ["24 orders of magnitude","click any result"],
+        zh: ["24 个数量级","点击任意结果"],
+      },
+      require: {
+        en: ["joules, kilojoules, calories, kilocalories, watt-hours, kilowatt-hours, BTU, and electronvolts","food-label kilocalories"],
+        zh: ["焦耳、千焦、卡、千卡、瓦时、千瓦时、英热单位和电子伏特","食品标签千卡"],
+      },
+    },
+    {
+      route: "/convert/excel-to-csv/",
+      formats: "xlsx → csv",
+      forbid: {
+        en: ["each worksheet as a CSV","semicolon","zipped together"],
+        zh: ["每个工作表导出","分号","打包为 ZIP"],
+      },
+      require: {
+        en: ["first worksheet","converted.csv","cached formula results"],
+        zh: ["第一张工作表","converted.csv","缓存的公式结果"],
+      },
+    },
+    {
+      route: "/convert/excel-to-json/",
+      formats: "xlsx → json",
+      forbid: {
+        en: ["grouped object output shape","ISO 8601","output shape"],
+        zh: ["分组对象输出","ISO 8601","输出形态：对象"],
+      },
+      require: {
+        en: ["JSON array of objects","column_1","converted.json"],
+        zh: ["JSON 对象数组","column_1","converted.json"],
+      },
+    },
+    {
+      route: "/convert/csv-to-excel/",
+      formats: "csv → xlsx",
+      forbid: {
+        en: ["auto-detected","styled header row","multiple CSVs"],
+        zh: ["带样式的表头"],
+      },
+      require: {
+        en: ["pasted into the input box","Sheet1","converted.xlsx"],
+        zh: ["粘贴在输入框中","Sheet1","converted.xlsx"],
+      },
+    },
+    {
+      route: "/convert/json-to-excel/",
+      formats: "json → xlsx",
+      forbid: {
+        en: ["three array-handling modes","repeat rows","auto-estimated column widths"],
+        zh: ["三种数组处理模式","重复行","列宽自动"],
+      },
+      require: {
+        en: ["array of objects","dot-notation","JSON strings"],
+        zh: ["对象数组","点号键名","JSON 字符串"],
+      },
+    },
+    {
+      route: "/tools/image-crop/",
+      formats: "JPG, PNG, WebP → JPG, PNG, WebP",
+      forbid: {
+        en: ["drag the crop handles","aspect-ratio presets","rule-of-thirds"],
+        zh: ["拖拽裁剪手柄","裁剪手柄","三分法"],
+      },
+      require: {
+        en: ["numeric X, Y, width, and height fields","1:1, 4:3, 16:9, 9:16"],
+        zh: ["数值 X、Y、宽度和高度字段","1:1、4:3、16:9、9:16"],
+      },
+    },
+    {
+      route: "/tools/image-rotate/",
+      formats: "JPG, PNG, WebP → JPG, PNG, WebP",
+      forbid: {
+        en: ["0.1°","batch-rotate","Crop to visible"],
+        zh: ["0.1°","批量旋转"],
+      },
+      require: {
+        en: ["90°, 180°, or 270°","horizontal and vertical flip"],
+        zh: ["90°、180°、270°","水平、垂直翻转"],
+      },
+    },
+    {
+      route: "/tools/image-watermark/",
+      formats: "JPG, PNG, WebP → JPG, PNG, WebP",
+      forbid: {
+        en: ["transparent PNG logo","Nine position","Real-time canvas preview"],
+        zh: ["透明 PNG Logo","九种位置"],
+      },
+      require: {
+        en: ["text watermark","six preset colors","tile mode"],
+        zh: ["文字水印","六种预设颜色","铺满模式"],
+      },
+    },
+    {
+      route: "/tools/image-color-palette/",
+      formats: "JPG, PNG, WebP → PNG",
+      forbid: {
+        en: ["WCAG","lock a swatch"],
+        zh: ["WCAG","锁定色块"],
+      },
+      require: {
+        en: ["24-step RGB buckets","4 to 12","PNG strip"],
+        zh: ["24 级 RGB 分桶","4 到 12","色块条"],
+      },
+    },
+    {
+      route: "/tools/favicon-generator/",
+      formats: "JPG, PNG, WebP, GIF, SVG → PNG",
+      forbid: {
+        en: ["full PWA set","rounded-corner and circular masks","ZIP of all icons"],
+        zh: ["完整 PWA 图标集","圆角与圆形遮罩"],
+      },
+      require: {
+        en: ["ten sizes","16, 24, 32, 48, 64, 128, 180, 192, 256, and 512","/site.webmanifest"],
+        zh: ["十种尺寸","16、24、32、48、64、128、180、192、256、512","/site.webmanifest"],
+      },
+    },
+    {
+      route: "/tools/screenshot-beautify/",
+      formats: "JPG, PNG, WebP → PNG",
+      forbid: {
+        en: ["browser chrome","solid color, gradient, or transparent"],
+        zh: ["纯色、渐变或透明"],
+      },
+      require: {
+        en: ["six preset gradient backgrounds","always a PNG","padding, rounded corners, and a drop shadow"],
+        zh: ["六种预设渐变背景","始终为 PNG","留白、圆角和阴影"],
+      },
+    },
+    {
+      route: "/tools/image-base64/",
+      formats: "JPG, PNG, WebP, GIF, SVG → Data URI, HTML, CSS",
+      forbid: {
+        en: ["raw base64, data URI","GIF and SVG inputs"],
+        zh: ["原始 base64","四种输出模式"],
+      },
+      require: {
+        en: ["Data URI","image-base64.txt","read-only text box"],
+        zh: ["只读文本框","image-base64.txt","Data URI"],
+      },
+    },
+    {
+      route: "/tools/image-collage/",
+      formats: "JPG, PNG, WebP → JPG, PNG, WebP",
+      forbid: {
+        en: ["masonry","polaroid","4096"],
+        zh: ["4096","拍立得"],
+      },
+      require: {
+        en: ["Five fixed grid layouts","1600","center-cropped"],
+        zh: ["五种固定网格布局","1600","居中裁切"],
+      },
+    },
+    {
+      route: "/tools/instagram-grid/",
+      formats: "JPG, PNG, WebP → JPG",
+      forbid: {
+        en: ["reverse order","seamless panorama","numbered ZIP"],
+        zh: ["相反顺序","无缝全景","编号 ZIP"],
+      },
+      require: {
+        en: ["3×3, 3×2, 3×1, 2×2, or 2×1","instagram-tile-01.jpg"],
+        zh: ["3×3、3×2、3×1、2×2 或 2×1","instagram-tile-01.jpg"],
+      },
+    },
+    {
+      route: "/tools/remove-exif/",
+      formats: "JPG, PNG, WebP → JPG, PNG, WebP",
+      forbid: {
+        en: ["batch mode","Preserve orientation","before/after metadata"],
+        zh: ["批量模式","保留方向标签"],
+      },
+      require: {
+        en: ["re-encodes one JPG, PNG, or WebP image","metadata are not carried over"],
+        zh: ["重新导出","不会携带相机型号"],
+      },
+    },
+    {
+      route: "/tools/svg-editor/",
+      formats: "SVG → SVG, PNG",
+      forbid: {
+        en: ["Figma","visual panel","30–60%"],
+        zh: ["Figma","可视化面板","30–60%"],
+      },
+      require: {
+        en: ["sanitized live preview","edited.svg","64 to 4096"],
+        zh: ["安全清理","edited.svg","64 到 4096"],
+      },
+    },
+    {
+      route: "/tools/split-pdf/",
+      formats: "pdf → pdf",
+      forbid: {
+        en: ["thumbnail strip","split plan","re-anchored"],
+        zh: ["缩略图条","重新锚定"],
+      },
+      require: {
+        en: ["Every page","comma-separated ranges","Extract"],
+        zh: ["每页拆分","页码范围","提取页面"],
+      },
+    },
+    {
+      route: "/tools/organize-pdf/",
+      formats: "pdf → pdf",
+      forbid: {
+        en: ["drag pages","multi-select","Shift+click"],
+        zh: ["拖动页面","多选","拖拽缩略图"],
+      },
+      require: {
+        en: ["page-order text field","Original, Reverse, Odd, or Even","Each page can appear only once"],
+        zh: ["页面顺序文本框","奇数页","每个页面只能出现一次"],
+      },
+    },
+    {
+      route: "/tools/edit-pdf/",
+      formats: "pdf → pdf",
+      forbid: {
+        en: ["true redaction","flattened","FreeText"],
+        zh: ["永久删除","FreeText"],
+      },
+      require: {
+        en: ["one line of text","X position (0–100%","All pages"],
+        zh: ["添加一行文字","全部页面","距底部 Y"],
+      },
+    },
+    {
+      route: "/tools/watermark-pdf/",
+      formats: "pdf → pdf",
+      forbid: {
+        en: ["recipient email","logo tiled","behind content"],
+        zh: ["接收者的邮箱","Logo 平铺"],
+      },
+      require: {
+        en: ["every page","Sans serif, Serif, or Mono","tile mode"],
+        zh: ["每一页","无衬线、衬线或等宽字体","铺满模式"],
+      },
+    },
+    {
+      route: "/tools/rotate-pdf/",
+      formats: "pdf → pdf",
+      forbid: {
+        en: ["range of pages","single page, a range"],
+        zh: ["单页或范围","奇数页"],
+      },
+      require: {
+        en: ["every page","90°, 180°, or 270°","lossless"],
+        zh: ["全部页面","90°、180° 或 270°","保持无损"],
+      },
+    },
+    {
+      route: "/tools/page-numbers/",
+      formats: "pdf → pdf",
+      forbid: {
+        en: ["Page X of Y","literal text like"],
+        zh: ["罗马数字"],
+      },
+      require: {
+        en: ["four formats","nine positions","Helvetica"],
+        zh: ["四种格式","九个位置","Helvetica"],
+      },
+    },
+    {
+      route: "/tools/crop-pdf/",
+      formats: "pdf → pdf",
+      forbid: {
+        en: ["MediaBox","visual crop frame","per-page crop"],
+        zh: ["MediaBox","拖动裁剪框"],
+      },
+      require: {
+        en: ["PDF points","CropBox","72 points"],
+        zh: ["PDF points","CropBox","72 points"],
+      },
+    },
+    {
+      route: "/tools/sign-pdf/",
+      formats: "pdf → pdf",
+      forbid: {
+        en: ["PKCS#7","Web Crypto","drag-and-drop placement"],
+        zh: ["PKCS#7","Web Crypto","数字签名模式"],
+      },
+      require: {
+        en: ["Typed signature","Image signature","certificate-based digital signature"],
+        zh: ["文字签名","图片签名","不生成基于证书的数字签名"],
+      },
+    },
+    {
+      route: "/tools/protect-pdf/",
+      formats: "pdf → pdf",
+      forbid: {
+        en: ["256-bit AES","form filling","Web Crypto"],
+        zh: ["256 位 AES","填写表单","Web Crypto"],
+      },
+      require: {
+        en: ["AES-256 or RC4","password and confirm-password","printing, copying, and editing"],
+        zh: ["AES-256 或 RC4","密码和确认密码","打印、复制和编辑"],
+      },
+    },
+    {
+      route: "/tools/unlock-pdf/",
+      formats: "pdf → pdf",
+      forbid: {
+        en: ["byte-identical","128-bit RC4","Web Crypto"],
+        zh: ["字节级一致","128 位 RC4","Web Crypto"],
+      },
+      require: {
+        en: ["correct password","does not crack","_unlocked.pdf"],
+        zh: ["正确密码","不破解","_unlocked.pdf"],
+      },
+    },
+    {
+      route: "/convert/pdf-to-jpg/",
+      formats: "pdf → jpg",
+      forbid: {
+        en: ["72 for screen","page range like 1-5"],
+        zh: ["页面范围"],
+      },
+      require: {
+        en: ["1x, 1.5x, 2x HD, or 3x","JPG quality from 30% to 100%"],
+        zh: ["1x、1.5x、2x HD 或 3x","30%–100% 的 JPG 质量"],
+      },
+    },
+    {
+      route: "/convert/jpg-to-pdf/",
+      formats: "jpg, jpeg, png → pdf",
+      forbid: {
+        en: ["drag-to-reorder","Legal","auto-downscaling"],
+        zh: ["拖拽","自动缩小","Legal"],
+      },
+      require: {
+        en: ["page size A4, Letter, or Original image dimensions","margin None, Small, Medium, or Large"],
+        zh: ["A4、Letter 或原图尺寸","无、小、中或大边距"],
+      },
+    },
+    {
+      route: "/convert/pdf-to-png/",
+      formats: "pdf → png",
+      forbid: {
+        en: ["DPI","page range"],
+        zh: ["DPI","页面范围"],
+      },
+      require: {
+        en: ["lossless PNG","1x, 1.5x, 2x HD, or 3x"],
+        zh: ["无损 PNG","1x、1.5x、2x HD 或 3x"],
+      },
+    },
+    {
+      route: "/convert/pdf-to-image/",
+      formats: "pdf → jpg, png",
+      forbid: {
+        en: ["three output formats","per-format quality"],
+        zh: ["三种输出格式","混合输出"],
+      },
+      require: {
+        en: ["JPG or PNG","WebP is not available"],
+        zh: ["JPG 或 PNG","不支持 WebP"],
+      },
+    },
+    {
+      route: "/convert/pdf-to-text/",
+      formats: "pdf → txt",
+      forbid: {
+        en: ["split per page","one file per page","output mode"],
+        zh: ["每页文件","输出模式"],
+      },
+      require: {
+        en: ["page-break marker","Download TXT"],
+        zh: ["分页标记","下载 TXT"],
+      },
+    },
+    {
+      route: "/convert/word-to-pdf/",
+      formats: "docx, doc → pdf",
+      forbid: {
+        en: ["client-side document engine","tracked changes","embedded images"],
+        zh: ["内嵌图片","修订"],
+      },
+      require: {
+        en: ["text-based PDF","headings, columns, tables, images"],
+        zh: ["文本型 PDF","标题样式、分栏、表格、图片"],
+      },
+    },
+    {
+      route: "/convert/excel-to-pdf/",
+      formats: "xlsx → pdf",
+      forbid: {
+        en: ["repeated header rows","charts","50MB"],
+        zh: ["页面方向","50MB"],
+      },
+      require: {
+        en: ["first worksheet","vertical bars","A4 or Letter"],
+        zh: ["第一张工作表","竖线分隔","A4 或 Letter"],
+      },
+    },
+    {
+      route: "/convert/pdf-to-ppt/",
+      formats: "pdf → pptx",
+      forbid: {
+        en: ["16:9 widescreen or 4:3","embedded images","embedded fonts"],
+        zh: ["16:9 宽屏","内嵌图片"],
+      },
+      require: {
+        en: ["slide title prefix","one slide per PDF page"],
+        zh: ["幻灯片标题前缀","每个 PDF 页面对应一张幻灯片"],
+      },
+    },
+    {
+      route: "/convert/pdf-to-excel/",
+      formats: "pdf → xlsx",
+      forbid: {
+        en: ["ruling lines","Output as .xlsx or .csv","merge multi-page tables"],
+        zh: ["框线识别","多页表格合并"],
+      },
+      require: {
+        en: ["PDF Text","Page, Line, and Text","single-sheet"],
+        zh: ["PDF Text","Page、Line、Text","单表"],
+      },
+    },
+    {
+      route: "/convert/heic-to-pdf/",
+      formats: "heic, heif → pdf",
+      forbid: {
+        en: ["libheif","jsPDF","drag-to-reorder"],
+        zh: ["libheif","jsPDF","拖拽排序"],
+      },
+      require: {
+        en: ["HEIC and HEIF photos","heic-images.pdf","Original image size"],
+        zh: ["HEIC/HEIF 照片","heic-images.pdf","原图尺寸"],
+      },
+    },
+];
