@@ -81,9 +81,53 @@
 ## Preview 候选与验收
 
 - Preview 候选：`dpl_BW4UQJsdmDaADC5inGgUEUqU12gx`（`https://toolconv-landing-dfd3xr4h3-desges-projects.vercel.app`），通过 `npx vercel deploy --environment preview --yes --archive=tgz`（Vercel CLI 69.7.0；复用 `../toolconv-root-release9/.vercel/project.json` 指向既有项目 `prj_QD1PJJH7YFsgtHloy5GKI5Z5teag`，未新建项目）生成；`vercel inspect --json` 显示 `target=preview`、`readyState=READY`、`url=toolconv-landing-dfd3xr4h3-desges-projects.vercel.app`，创建时间 2026-12-22 19:10 (+08)，构建约 1m52s；部署时本地 HEAD 为代码提交 `3412117`（其后仅文档/记录提交）。
-- 本会话直接 `curl` 与 `vercel curl --deployment dpl_BW4UQJsdmDaADC5inGgUEUqU12gx` 均返回 `curl: (35) LibreSSL SSL_connect: SSL_ERROR_SYSCALL`（HTTP 000），未能在本会话完成 Preview 线上页面复核；本地生产构建 `127.0.0.1:3200` 已完成全部验收。未执行 `vercel --prod`，未修改生产 alias/域名/部署配置；当前生产仍为第 9 轮 `dpl_JE4tdKrGwF3MuK93cpM7V989M4SC` @ `92c4ecb`。
+- 本会话直接 `curl` 与 `vercel curl --deployment dpl_BW4UQJsdmDaADC5inGgUEUqU12gx` 均返回 `curl: (35) LibreSSL SSL_connect: SSL_ERROR_SYSCALL`（HTTP 000），未能在本会话完成 Preview 线上页面复核；本地生产构建 `127.0.0.1:3200` 已完成全部验收。未执行 `vercel --prod`，未修改生产 alias/域名/部署配置；当前生产仍为第 9 轮 `dpl_JE4tdKrGwF3MuK93cpM7V989M4SC` @ `92c4ecb`。（该候选随后经所有者授权发布生产，见下节「生产发布与线上验收」。）
+
+## 生产发布与线上验收（2026-12-22）
+
+### 发布基线与部署
+
+- 授权：事项 180（事件 e1661）所有者已选择「验收 Preview 后发布生产」，授权将第 10 轮候选发布生产并线上验收；未改 DNS、域名绑定、环境变量、生产配置、`.env`、Cloudflare 设置或其它项目。
+- 发布源码：`git fetch origin fix/toolconv-root-optimize-round10 && git reset --hard FETCH_HEAD`，确认分支 tip `d1a8b3b3b300aec4d27ccfe477b460743ee649c4`（`d1a8b3b`，代码最新 `3412117`，含 O39/O41/O42），工作区干净。
+- 生产项目：`toolconv-landing`（`prj_QD1PJJH7YFsgtHloy5GKI5Z5teag`，团队 `team_sVOlUtVuZ8YxP3gE8MpweyYi`）。
+- 发布前生产：`dpl_JE4tdKrGwF3MuK93cpM7V989M4SC`（第 9 轮，`92c4ecb`，READY，target production，aliases `toolconv.com`、`www.toolconv.com`、`toolconv-landing.vercel.app`、`toolconv-landing-desges-projects.vercel.app`），只读 API 确认；记为回退目标，发布前未改动。
+- 新生产部署：`dpl_BEyHSPF4RS2GwVdzTmAyjdjCVnGm`
+  - 状态：READY，target production，createdAt `2026-12-22T11:41:07.227Z`（`1797939667227`），ready `2026-12-22T11:42:08.942Z`（`1797939728942`）。
+  - URL：`https://toolconv-landing-iqfq6b7nu-desges-projects.vercel.app`；生产入口 `https://toolconv.com`。
+  - aliases：`toolconv.com`、`www.toolconv.com`、`toolconv-landing.vercel.app`、`toolconv-landing-desges-projects.vercel.app`；发布后通过 Vercel 只读 API（`/v13/deployments/:id` 与 `/v4/aliases/:alias`）确认 4 个别名全部指向 `dpl_BEyHSPF4RS2GwVdzTmAyjdjCVnGm`，前一生产部署为 `dpl_JE4tdKrGwF3MuK93cpM7V989M4SC`。
+  - 部署方式：复制 `../toolconv-root-release9/.vercel/project.json`（忽略文件）连接既有项目；`cp -al ../toolconv-root-opt10/node_modules ./node_modules` 硬链接复用同锁文件依赖（未执行 `npm ci`）；Vercel CLI `69.7.0` 执行 `npx vercel --prod --yes --archive=tgz`。Vercel API 未返回 `gitCommitSha`（本地 CLI 部署）；发布时本地 HEAD 为 `d1a8b3b`，上线后内容与客户端交互核对确认第 10 轮改动。未 push main、未合并分支、未改 `.env`/密钥或其它项目。
+
+### 发布前门禁（2026-12-22，Node.js `v24.23.0`）
+
+- `npm run lint`（`tsc --noEmit`）：通过。
+- 单元测试 `npx tsx --test lib/*.test.ts packages/converters/src/__tests__/*.test.ts`：156 项通过（0 失败）。
+- 集成测试（本地生产构建 `127.0.0.1:3300`，`VERIFY_BASE_URL` 指定）：`scripts/public-content.integration.ts` 26 项、`scripts/html-lang.integration.ts` 7 项、`scripts/catalog-payload.integration.ts` 3 项、`scripts/root-host.integration.ts` 4 项（共 40 项）全部通过。
+- `npm run verify:seo`（20 英文 / 5 中文工具页与分类抽样）、`npm run verify:links`（442 条 sitemap 路由、337 条抽样内链）、`npm run verify:internal-links`（148 工具、平均入链 8.0 / 最少 3 / 最多 31，无孤儿页）、`npm run verify:deployment`（318 条内容路由、442 条 sitemap 路由）全部通过；另以 `DEPLOY_READINESS_LIVE=1 DEPLOY_READINESS_BASE_URL=http://127.0.0.1:3300` 运行 `verify:deployment` 本地在线检查（含 5 条历史重定向）通过。
+- `npm run build`：通过；`git diff --check`：通过。
+
+### 公网入口验收
+
+- 环境限制：本会话默认 `curl` 浏览器 UA 与原始请求到 `https://toolconv.com/` 返回 Cloudflare `403`（`cf-mitigated: challenge`）；`*.vercel.app` 直连与 `npx vercel curl --deployment dpl_BEyHSPF4RS2GwVdzTmAyjdjCVnGm` 返回 `SSL_ERROR_SYSCALL`（HTTP 000）。公网验收改用本机 Playwright 1.61.1 + Chrome 158（headless，`channel: 'chrome'`，浏览器型 UA）真实导航完成，未修改 Cloudflare 配置。验收产物在 `/tmp/tc-r10-release/acceptance.json`、`probe2.json`（未入库）。
+- 26 条代表页全部 200（`/`、`/zh/`、`/tools/`、`/zh/tools/`、`/au/`、`/zh/au/`、`/us/`、`/zh/us/`、`/tools/age-calculator/`、`/tools/percentage-calculator/`、`/tools/image-crop/`、`/tools/favicon-generator/`、`/tools/image-base64/`、`/convert/csv-to-excel/`、`/convert/excel-to-csv/`、`/convert/pdf-to-text/`、`/convert/pdf-to-excel/` 及各自 `/zh/` 页）：`<html lang>` 与路径一致（en/zh），canonical 为 `https://toolconv.com<path>`，`<h1>`=1，含 `<nav>`/`<footer>`，4 个基础安全头齐全（`x-content-type-options: nosniff`、`referrer-policy: strict-origin-when-cross-origin`、`x-frame-options: DENY`、`permissions-policy: camera=(), microphone=(), geolocation=()`）且无 `X-Powered-By`。
+- 2 条未知路径（`/no-such-page/`、`/zh/no-such-page/`）返回 404 完整全局文档（`<nav>`/`<footer>`、正确 `lang`、English「Page Not Found」/中文「页面未找到」），无 `__next_error__`，`Cache-Control: private, no-cache, no-store, max-age=0, must-revalidate`；公网 404 响应头无 `x-robots-tag` 为已知 Cloudflare 边缘差异（同第 4–9 轮）。
+- 6 条 308 重定向单跳后 200：`/tools` → `/tools/`、`/en/about` → `/about/`、`/tools/percentage-calculator` → `/tools/percentage-calculator/`、`/zh` → `/zh/`、`/convert/pdf-to-word` → `/convert/pdf-to-word/`、`/zh/tools/pdf-to-word` → `/zh/convert/pdf-to-word/`；`/tools/csv-to-excel/` 与 `/zh/tools/csv-to-excel/` 分别 308 到 `/convert/csv-to-excel/`、`/zh/convert/csv-to-excel/` 后 200。`https://www.toolconv.com/tools/percentage-calculator/` 308 到 `https://toolconv.com/tools/percentage-calculator/` 并 200。
+- 任务清单中 `/ru/` 在本站无对应路由，公网返回 404（实际专区路由为 `/us/`、`/au/` 及中文 `/zh/us/`、`/zh/au/`，均 200）。
+- 资源可达：`/sitemap.xml`（200，`application/xml`，缓存 `public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400`）、`/robots.txt`（200）、`/llms.txt`（200）、`/og-image.png`（200，`image/png`）均带 4 个基础安全头且无 `X-Powered-By`；`/favicon.ico` 返回 200（浏览器导航响应头未见安全头与 `content-type`，记为观察项）。
+- 第 10 轮改动上线核对（15/15 通过，其中 1 项初测因断言文案笔误后以 `probe2.mjs` 复核）：
+  - Excel：`/convert/csv-to-excel/` 含新说明 “There is no file upload, delimiter selector or auto-detection … converted.xlsx”，中文页含「工具没有文件上传、分隔符选择或自动检测」「解析器只使用逗号分隔符」「converted.xlsx」；`/convert/excel-to-csv/` 中英均为仅第一张 `.xlsx` 工作表、无工作表选择器、不支持 `.xls`。
+  - PDF：`/convert/pdf-to-text/` 与中文页为新文案（唯一选项为分页标记复选框、无 OCR/不按页导出、只合并一个 `.txt`）；`/convert/pdf-to-excel/` 与中文页为单表 `.xlsx`、Page/Line/Text 列、不识别表格结构。
+  - 计算器：`/tools/age-calculator/` 中英含目标日期默认 `2026-06-30`、按 UTC 日历天比较等新文案。
+  - 图片：`/tools/favicon-generator/` 与 `/zh/tools/favicon-generator/` 页面正文与 HTML 均无 `site.webmanifest`，含三条 PNG 链接 head 片段说明并支持 SVG 输入；`/tools/image-base64/` 含 SVG 输入与 `No hard 10 MB check is enforced in the workspace`、无 4 KB 警告新文案；`/tools/image-crop/` 中英含四个比例按钮居中保持精确比例等新文案。
+  - 客户端交互（同一浏览器会话上传合成的 200×100 PNG）：`/tools/image-crop/` 点击 `9:16` 后裁剪数值由 `0,0,200,100` 变为 `72,0,56,100`（居中 56×100，比例 9:16），无 console 错误；`/tools/favicon-generator/` 点击生成后 head 片段含 `/favicon-32x32.png`、`/favicon-16x16.png`、`/favicon-180x180.png` 且无 `site.webmanifest`，扫描页面加载的 13 个 JS 脚本均无 `site.webmanifest` 且含 `favicon-180x180.png`（新 JS 已部署），无 console 错误。
+- 已知差异：默认 `curl` 与原始请求受 Cloudflare 人机挑战（403 `cf-mitigated: challenge`），`*.vercel.app` 直连与 `vercel curl --deployment` 返回 HTTP 000（`SSL_ERROR_SYSCALL`），未直接读取 Vercel 来源响应，改以只读 API 与公网 Playwright Chrome 验收；公网 404 无 `x-robots-tag`（Cloudflare 边缘，同前轮）；`/favicon.ico` 浏览器导航响应头未见安全头；未修改 Cloudflare 配置、未清缓存。
+
+### 回退目标与步骤
+
+- 回退目标：`dpl_JE4tdKrGwF3MuK93cpM7V989M4SC`（第 9 轮生产部署，READY，target production，aliases 含 `toolconv.com`、`www.toolconv.com`、`toolconv-landing.vercel.app`、`toolconv-landing-desges-projects.vercel.app`）。
+- 本次验收未触发回退。
+- 如需回退：在本 worktree（已含忽略的 `.vercel/project.json`，指向 `toolconv-landing`）执行 `npx vercel rollback dpl_JE4tdKrGwF3MuK93cpM7V989M4SC --yes`，仅通过 Vercel rollback/alias 机制切换生产 alias；回退后通过只读 API 或 `vercel inspect` 确认 `toolconv.com`、`www.toolconv.com` 重新指向该部署。不改 DNS、域名绑定与生产配置。
 
 ## 下一轮建议与未完成项
 
 - 未完成项：O16（`[Blocked]`，Next 上游/平台日志核对）、O31（待真实点击率/SERP 数据再决定）、O37（评估项，可选信号暂不启用）。
-- 下一轮建议：继续按类别抽检 `data/tool-content.audio.ts`、`video.ts`、`qr.ts` 及其他已迁移工作区（O28 只覆盖媒体/QR 部分条目），沿用 `scripts/capability-cases.ts` 集中维护中英能力断言；Preview 线上复核可在外部网络或 `vercel curl --deployment` 可用时补做；O31 仅在获得真实流量与点击数据后精选高价值页执行。
+- 下一轮建议：继续按类别抽检 `data/tool-content.audio.ts`、`video.ts`、`qr.ts` 及其他已迁移工作区（O28 只覆盖媒体/QR 部分条目），沿用 `scripts/capability-cases.ts` 集中维护中英能力断言；生产已发布（`dpl_BEyHSPF4RS2GwVdzTmAyjdjCVnGm` @ `d1a8b3b`），后续可在外部网络复核 `*.vercel.app`/Vercel 来源直连、`vercel curl --deployment` 与 `/favicon.ico` 响应头，并留意 `/ru/` 非本站路由（实际专区为 `/us/`、`/au/`）；O31 仅在获得真实流量与点击数据后精选高价值页执行。
