@@ -15,6 +15,7 @@ import {
   formatFileSize,
   generateFavicons,
   loadImageFromFile,
+  ratioCropBox,
   resizeImageFile,
   rotateImageFile,
   splitImageIntoGrid,
@@ -489,16 +490,7 @@ function RasterImageTool({ locale, toolSlug }: { locale: Locale; toolSlug: strin
                       <button
                         key={ratio.label}
                         type="button"
-                        onClick={() => {
-                          const maxWidth = source.width;
-                          const maxHeight = Math.round(maxWidth * ratio.height / ratio.width);
-                          setCrop({
-                            x: 0,
-                            y: 0,
-                            width: maxWidth,
-                            height: Math.min(source.height, maxHeight),
-                          });
-                        }}
+                        onClick={() => setCrop(ratioCropBox(source, ratio.width, ratio.height))}
                         className="rounded border border-slate-300 px-2.5 py-1 text-xs font-bold text-slate-700 hover:border-teal-300 hover:text-teal-700"
                       >
                         {ratio.label}

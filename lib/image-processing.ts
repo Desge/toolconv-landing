@@ -79,6 +79,28 @@ export function getImageExtension(format: ImageOutputFormat): string {
   return IMAGE_FORMATS.find((item) => item.value === format)?.extension || ".png";
 }
 
+// 按目标比例在源图内居中生成能容纳的最大整数像素裁剪框，避免宽高被图片边界截断后破坏比例。
+export function ratioCropBox(
+  source: { width: number; height: number },
+  ratioWidth: number,
+  ratioHeight: number,
+): { x: number; y: number; width: number; height: number } {
+  const safeRatioWidth = Math.max(1, ratioWidth);
+  const safeRatioHeight = Math.max(1, ratioHeight);
+  let width = Math.max(1, Math.floor(source.width));
+  let height = Math.max(1, Math.round((width * safeRatioHeight) / safeRatioWidth));
+  if (height > source.height) {
+    height = Math.max(1, Math.floor(source.height));
+    width = Math.max(1, Math.min(source.width, Math.round((height * safeRatioWidth) / safeRatioHeight)));
+  }
+  return {
+    x: Math.max(0, Math.round((source.width - width) / 2)),
+    y: Math.max(0, Math.round((source.height - height) / 2)),
+    width,
+    height,
+  };
+}
+
 export function formatFileSize(bytes: number): string {
   if (bytes === 0) return "0 B";
   const units = ["B", "KB", "MB", "GB"];

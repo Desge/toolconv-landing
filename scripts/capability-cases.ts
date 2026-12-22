@@ -593,8 +593,8 @@ export const O39_CAPABILITY_CASES: CapabilityCase[] = [
         zh: ["拖拽裁剪手柄","裁剪手柄","三分法"],
       },
       require: {
-        en: ["numeric X, Y, width, and height fields","1:1, 4:3, 16:9, 9:16"],
-        zh: ["数值 X、Y、宽度和高度字段","1:1、4:3、16:9、9:16"],
+        en: ["numeric X, Y, width, and height fields","1:1, 4:3, 16:9, 9:16","center a crop box"],
+        zh: ["数值 X、Y、宽度和高度字段","1:1、4:3、16:9、9:16","居中生成"],
       },
     },
     {

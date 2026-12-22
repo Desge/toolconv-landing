@@ -57,12 +57,12 @@ export const IMAGE_CONTENT: Record<string, ToolContent> = {
     maxFileSize: "50MB",
     relatedSlugs: ["image-resize", "image-compress", "image-rotate", "instagram-grid", "favicon-generator"],
     intro: {
-      en: "The image cropper cuts a rectangular region from one JPG, PNG, or WebP image using numeric X, Y, width, and height fields. It also provides four quick buttons (1:1, 4:3, 16:9, 9:16) that fill a starting rectangle from the top-left corner of the image.\n\nThe crop uses pixel coordinates, clamps values to the source bounds, and lets you choose the output format and quality before downloading. There is no drag handle, live overlay, custom ratio input, keyboard nudging, or batch crop mode.",
-      zh: "图片裁剪工具用一个 JPG、PNG 或 WebP 文件，通过数值 X、Y、宽度和高度字段裁出矩形区域。界面还提供 1:1、4:3、16:9、9:16 四个快捷按钮，从图片左上角填入一个起始裁剪框。\n\n裁剪按像素坐标执行，会把数值限制在源图范围内，并可在下载前选择输出格式和质量。工具没有拖拽手柄、实时选框叠加、自定义比例输入、键盘微调或批量裁剪。",
+      en: "The image cropper cuts a rectangular region from one JPG, PNG, or WebP image using numeric X, Y, width, and height fields. It also provides four quick buttons (1:1, 4:3, 16:9, 9:16) that center a crop box within the image while keeping the selected ratio.\n\nThe crop uses pixel coordinates, clamps values to the source bounds, and lets you choose the output format and quality before downloading. There is no drag handle, live overlay, custom ratio input, keyboard nudging, or batch crop mode.",
+      zh: "图片裁剪工具用一个 JPG、PNG 或 WebP 文件，通过数值 X、Y、宽度和高度字段裁出矩形区域。界面还提供 1:1、4:3、16:9、9:16 四个快捷按钮，在图片内居中生成保持所选比例的裁剪框。\n\n裁剪按像素坐标执行，会把数值限制在源图范围内，并可在下载前选择输出格式和质量。工具没有拖拽手柄、实时选框叠加、自定义比例输入、键盘微调或批量裁剪。",
     },
     howToSteps: [
       { en: "Choose one JPG, PNG, or WebP image.", zh: "选择一个 JPG、PNG 或 WebP 图片。" },
-      { en: "Enter X, Y, Width, and Height, or click a ratio button to fill a starting box.", zh: "输入起点 X、Y、宽度和高度，或点击比例按钮填入起始裁剪框。" },
+      { en: "Enter X, Y, Width, and Height, or click a ratio button to center a box with that ratio.", zh: "输入起点 X、Y、宽度和高度，或点击比例按钮居中生成对应比例的选框。" },
       { en: "Choose the output format and quality, select Crop image, and download the result.", zh: "选择输出格式和质量，点击「裁剪图片」，然后下载结果。" },
     ],
     useCases: [
@@ -72,12 +72,12 @@ export const IMAGE_CONTENT: Record<string, ToolContent> = {
     ],
     features: [
       { en: "Numeric pixel inputs for X, Y, width, and height with bounds clamping.", zh: "以像素数值输入 X、Y、宽度和高度，并自动限制在图片范围内。" },
-      { en: "Four quick ratio buttons that fill a starting top-left crop box.", zh: "四个比例快捷按钮，从左上角填入起始裁剪框。" },
+      { en: "Four quick ratio buttons that center a crop box with the exact selected ratio.", zh: "四个比例快捷按钮，居中生成保持精确比例的裁剪框。" },
       { en: "Choose JPG, PNG, or WebP output and a quality value before exporting.", zh: "导出前可选择 JPG、PNG 或 WebP 以及质量。" },
     ],
     faq: [
       { q: { en: "Can I drag the crop box on the preview?", zh: "可以在预览图上拖动裁剪框吗？" }, a: { en: "No. The crop is defined by the X, Y, Width, and Height number fields and the four ratio buttons; the preview is not interactive.", zh: "不可以。裁剪区域由 X、Y、宽度、高度数值框和四个比例按钮确定，预览图没有交互手柄。" } },
-      { q: { en: "Do the ratio buttons always keep the exact ratio?", zh: "比例按钮一定能保持精确比例吗？" }, a: { en: "They start from the full image width and cap the height at the image height. If the source is too short for the chosen ratio, adjust the width or height yourself.", zh: "按钮以图片完整宽度为起点，并把高度限制在图片高度内。若源图高度不足以容纳所选比例，请自行调整宽度或高度。" } },
+      { q: { en: "Do the ratio buttons always keep the exact ratio?", zh: "比例按钮一定能保持精确比例吗？" }, a: { en: "Each button centers the largest box of that ratio that fits inside the image, rounded to whole pixels; you can still edit X, Y, Width, and Height afterward.", zh: "每个按钮都会在图片内居中生成能容纳的最大比例框，并取整到整数像素；生成后仍可继续修改 X、Y、宽度和高度。" } },
       { q: { en: "Can I crop several images at once?", zh: "可以批量裁剪多张图片吗？" }, a: { en: "No. The workspace handles one image at a time.", zh: "不可以，工作区一次只处理一张图片。" } },
     ],
   },
