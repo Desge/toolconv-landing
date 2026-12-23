@@ -82,7 +82,7 @@ export default function ComparePageContent({
 
       {/* 可视面包屑 */}
       <nav className="mb-5 text-sm text-slate-500" aria-label="Breadcrumb">
-        <Link href="/" className="hover:text-teal-700">
+        <Link prefetch={false} href="/" className="hover:text-teal-700">
           {isZh ? "首页" : "Home"}
         </Link>
         <span className="mx-2">/</span>
@@ -169,7 +169,7 @@ export default function ComparePageContent({
               {ctaTools.map((tool) => {
                 const toolPath = toolRoutePath(tool.slug);
                 return (
-                  <Link
+                  <Link prefetch={false}
                     key={tool.slug}
                     href={toolPath}
                     className="inline-flex items-center rounded-md bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800"
@@ -190,7 +190,7 @@ export default function ComparePageContent({
             </h2>
             <div className="grid gap-3 sm:grid-cols-2">
               {relatedGuides.map((guide) => (
-                <Link
+                <Link prefetch={false}
                   key={guide.slug}
                   href={`/guides/${guide.slug}/`}
                   className="group rounded border border-slate-200 p-4 hover:border-teal-300 hover:bg-teal-50/40"

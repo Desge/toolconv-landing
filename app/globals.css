@@ -5,9 +5,30 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
   }
   body {
     @apply bg-slate-50 text-slate-900;
+  }
+  /* 移动端常规操作按钮统一保证至少 44px 高度，避免相邻按钮过窄难以点按；
+     带显式尺寸的色块等紧凑控件除外。 */
+  main button[class*=" py-"],
+  main button[class^="py-"],
+  main [role="button"][class*=" py-"],
+  main [role="button"][class^="py-"] {
+    min-height: 2.75rem;
+  }
+  main button,
+  main a,
+  main input,
+  main select,
+  main textarea {
+    touch-action: manipulation;
+  }
+  main input[type="checkbox"],
+  main input[type="radio"] {
+    min-height: 1.25rem;
+    min-width: 1.25rem;
   }
 }
 

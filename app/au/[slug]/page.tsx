@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import SiteFrame from "@/components/layout/SiteFrame";
+import LocalizedSiteFrame from "@/components/layout/LocalizedSiteFrame";
 import EOFYSavingsContent from "@/components/au/EOFYSavingsContent";
 import WFHDeductionContent from "@/components/au/WFHDeductionContent";
 import ChecklistContent from "@/components/au/ChecklistContent";
@@ -117,7 +117,7 @@ export default async function AUToolPage({ params }: { params: Promise<{ slug: s
   if (!page) notFound();
 
   return (
-    <SiteFrame locale={DEFAULT_LOCALE}>
+    <LocalizedSiteFrame locale={DEFAULT_LOCALE}>
       <div className="mx-auto max-w-4xl px-4 py-8">
         <JsonLd data={breadcrumbSchema([
           { name: "Home", url: absoluteLocalizedUrl(DEFAULT_LOCALE) },
@@ -151,6 +151,6 @@ export default async function AUToolPage({ params }: { params: Promise<{ slug: s
           This page is for general educational purposes only and is not tax advice. Always check ATO guidance or speak with a registered tax agent.
         </p>
       </div>
-    </SiteFrame>
+    </LocalizedSiteFrame>
   );
 }

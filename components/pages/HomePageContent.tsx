@@ -9,6 +9,7 @@ import { getCategoryByKey } from "@/data/categories";
 import { toolRoutePath } from "@/data/tools-registry";
 import { WHITELISTED_TOOLS, getWhitelistedToolsByCategory } from "@/data/whitelist-tools";
 import { DEFAULT_LOCALE } from "@/lib/locale";
+import { toSearchTools } from "@/lib/tool-search";
 
 const QUICK_TOOL_SLUGS = [
   "compress-pdf",
@@ -27,6 +28,7 @@ export default function HomePageContent() {
   const quickTools = QUICK_TOOL_SLUGS.map((slug) => WHITELISTED_TOOLS.find((tool) => tool.slug === slug)).filter(
     (tool): tool is NonNullable<typeof tool> => Boolean(tool),
   );
+  const searchTools = toSearchTools(WHITELISTED_TOOLS, DEFAULT_LOCALE);
   const compares = COMPARE_PAIRS.filter((pair) => isWhitelistedPath(`/compare/${pair.slug}/`));
   const toolGroups = CATEGORY_ORDER.map((key) => ({
     category: getCategoryByKey(key),
@@ -54,23 +56,23 @@ export default function HomePageContent() {
             </p>
           </div>
           <div className="lg:pb-1">
-            <ToolSearch tools={WHITELISTED_TOOLS} locale={DEFAULT_LOCALE} />
+            <ToolSearch tools={searchTools} locale={DEFAULT_LOCALE} />
           </div>
         </div>
 
-        <div className="mt-5 flex flex-wrap gap-2">
+        <div className="mt-5 flex flex-wrap gap-2.5">
           {quickTools.map((tool) => (
-            <Link
+            <Link prefetch={false}
               key={tool.slug}
               href={toolRoutePath(tool.slug)}
-              className="rounded border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:border-teal-300 hover:bg-teal-50 hover:text-teal-700"
+              className="inline-flex min-h-11 items-center rounded border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:border-teal-300 hover:bg-teal-50 hover:text-teal-700"
             >
               {tool.title.en}
             </Link>
           ))}
-          <Link
+          <Link prefetch={false}
             href="/guides/how-to-compress-pdf/"
-            className="rounded border border-teal-700 bg-teal-700 px-3 py-2 text-sm font-semibold text-white hover:bg-teal-800"
+            className="inline-flex min-h-11 items-center rounded border border-teal-700 bg-teal-700 px-3 py-2 text-sm font-semibold text-white hover:bg-teal-800"
           >
             Read the PDF compression guide
           </Link>
@@ -109,7 +111,7 @@ export default function HomePageContent() {
           </p>
         </div>
         <div className="mb-4">
-          <Link
+          <Link prefetch={false}
             href="/guides/"
             className="text-sm font-bold text-teal-700 underline decoration-teal-300 underline-offset-2 hover:text-teal-800"
           >
@@ -118,7 +120,7 @@ export default function HomePageContent() {
         </div>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {GUIDES.map((guide) => (
-            <Link
+            <Link prefetch={false}
               key={guide.slug}
               href={`/guides/${guide.slug}/`}
               className="group rounded border border-slate-200 bg-white p-5 hover:border-teal-300 hover:bg-teal-50/40"
@@ -174,7 +176,7 @@ export default function HomePageContent() {
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {compares.map((pair) => (
-            <Link
+            <Link prefetch={false}
               key={pair.slug}
               href={`/compare/${pair.slug}/`}
               className="rounded border border-slate-200 bg-white p-4 hover:border-teal-300 hover:bg-teal-50/40"
@@ -198,21 +200,21 @@ export default function HomePageContent() {
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <Link
+            <Link prefetch={false}
               href="/about/"
-              className="rounded border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:border-teal-300 hover:bg-teal-50 hover:text-teal-700"
+              className="inline-flex min-h-11 items-center rounded border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:border-teal-300 hover:bg-teal-50 hover:text-teal-700"
             >
               About
             </Link>
-            <Link
+            <Link prefetch={false}
               href="/privacy/"
-              className="rounded border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:border-teal-300 hover:bg-teal-50 hover:text-teal-700"
+              className="inline-flex min-h-11 items-center rounded border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:border-teal-300 hover:bg-teal-50 hover:text-teal-700"
             >
               Privacy Policy
             </Link>
-            <Link
+            <Link prefetch={false}
               href="/contact/"
-              className="rounded border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:border-teal-300 hover:bg-teal-50 hover:text-teal-700"
+              className="inline-flex min-h-11 items-center rounded border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:border-teal-300 hover:bg-teal-50 hover:text-teal-700"
             >
               Contact
             </Link>

@@ -11,7 +11,7 @@ function ToolLink({ pathname }: { pathname: string }) {
   const tool = TOOL_LINKS_BY_PATH.get(pathname);
   if (!tool || !isWhitelistedPath(pathname)) return null;
   return (
-    <Link href={pathname} className="block py-1 text-sm text-slate-600 hover:text-teal-700">
+    <Link href={pathname} prefetch={false} className="flex min-h-10 items-center text-sm text-slate-600 hover:text-teal-700">
       {tool.title.en}
     </Link>
   );
@@ -78,7 +78,8 @@ export default function Footer() {
             <p className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-500">Guides</p>
             <Link
               href="/guides/"
-              className="block py-1 text-sm font-bold text-teal-700 hover:text-teal-800"
+              prefetch={false}
+              className="flex min-h-10 items-center text-sm font-bold text-teal-700 hover:text-teal-800"
             >
               All guides ({GUIDES.length})
             </Link>
@@ -86,7 +87,8 @@ export default function Footer() {
               <Link
                 key={guide.slug}
                 href={`/guides/${guide.slug}/`}
-                className="block py-1 text-sm text-slate-600 hover:text-teal-700"
+                prefetch={false}
+                className="flex min-h-10 items-center text-sm text-slate-600 hover:text-teal-700"
               >
                 {guide.navLabel}
               </Link>
@@ -96,7 +98,8 @@ export default function Footer() {
               <Link
                 key={pair.slug}
                 href={`/compare/${pair.slug}/`}
-                className="block py-1 text-sm text-slate-600 hover:text-teal-700"
+                prefetch={false}
+                className="flex min-h-10 items-center text-sm text-slate-600 hover:text-teal-700"
               >
                 {pair.a.name.en} vs {pair.b.name.en}
               </Link>
@@ -106,7 +109,7 @@ export default function Footer() {
           <div>
             <p className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-500">Company</p>
             {COMPANY_LINKS.map((item) => (
-              <Link key={item.href} href={item.href} className="block py-1 text-sm text-slate-600 hover:text-teal-700">
+              <Link key={item.href} href={item.href} prefetch={false} className="flex min-h-10 items-center text-sm text-slate-600 hover:text-teal-700">
                 {item.label}
               </Link>
             ))}

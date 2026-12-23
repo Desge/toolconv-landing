@@ -36,7 +36,7 @@ export default function GuidesIndexContent() {
       />
 
       <nav className="mb-5 text-sm text-slate-500" aria-label="Breadcrumb">
-        <Link href="/" className="hover:text-teal-700">
+        <Link prefetch={false} href="/" className="hover:text-teal-700">
           Home
         </Link>
         <span className="mx-2">/</span>
@@ -75,7 +75,7 @@ export default function GuidesIndexContent() {
               </div>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {clusterGuides.map((guide) => (
-                  <Link
+                  <Link prefetch={false}
                     key={guide.slug}
                     href={`/guides/${guide.slug}/`}
                     className="group flex flex-col rounded border border-slate-200 bg-white p-5 hover:border-teal-300 hover:bg-teal-50/40"

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import SiteFrame from "@/components/layout/SiteFrame";
+import LocalizedSiteFrame from "@/components/layout/LocalizedSiteFrame";
 import { DEFAULT_LOCALE, absoluteLocalizedUrl, localizedAlternates, localizedPath } from "@/lib/locale";
 
 export const metadata: Metadata = {
@@ -16,7 +16,7 @@ export default async function AUPage() {
   const locale = DEFAULT_LOCALE;
 
   return (
-    <SiteFrame locale={locale}>
+    <LocalizedSiteFrame locale={locale}>
       <div className="mx-auto max-w-5xl px-4 py-8">
         <nav className="mb-6 text-sm text-slate-500">
           <Link href={localizedPath(locale)} className="hover:text-teal-700">Home</Link>
@@ -58,6 +58,6 @@ export default async function AUPage() {
         </div>
         <p className="mt-6 text-xs text-slate-500">Educational estimates only. Not tax advice.</p>
       </div>
-    </SiteFrame>
+    </LocalizedSiteFrame>
   );
 }

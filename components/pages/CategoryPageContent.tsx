@@ -6,6 +6,7 @@ import type { ToolIndexMeta } from "@/data/tools-registry";
 import { CATEGORIES } from "@/data/categories";
 import ToolCard from "@/components/tools/ToolCard";
 import ToolSearch from "@/components/tools/ToolSearch";
+import { toSearchTools } from "@/lib/tool-search";
 import { ALL_TOOLS, toolRoutePath } from "@/data/tools-registry";
 import { JsonLd, breadcrumbSchema, collectionPageSchema, itemListSchema } from "@/components/seo/JsonLd";
 
@@ -99,9 +100,9 @@ export default function CategoryPageContent({
       <JsonLd data={itemListSchema(`${category.name[locale]} tools`, itemList)} />
 
       <nav className="mb-5 text-sm text-slate-500">
-        <Link href={localizedPath(locale)} className="hover:text-teal-700">{isZh ? "首页" : "Home"}</Link>
+        <Link prefetch={false} href={localizedPath(locale)} className="hover:text-teal-700">{isZh ? "首页" : "Home"}</Link>
         <span className="mx-2">/</span>
-        <Link href={localizedPath(locale, "/tools/")} className="hover:text-teal-700">{isZh ? "工具" : "Tools"}</Link>
+        <Link prefetch={false} href={localizedPath(locale, "/tools/")} className="hover:text-teal-700">{isZh ? "工具" : "Tools"}</Link>
         <span className="mx-2">/</span>
         <span className="font-medium text-slate-700">{category.name[locale]}</span>
       </nav>
@@ -118,7 +119,7 @@ export default function CategoryPageContent({
             {tools.length} {isZh ? "个工具" : "tools"}
           </p>
         </div>
-        <ToolSearch tools={ALL_TOOLS} locale={locale} />
+        <ToolSearch tools={toSearchTools(ALL_TOOLS, locale)} locale={locale} />
       </div>
 
       {seo && (
@@ -134,7 +135,7 @@ export default function CategoryPageContent({
 
       <div className="mt-6 flex flex-wrap gap-2">
         {CATEGORIES.map((cat) => (
-          <Link
+          <Link prefetch={false}
             key={cat.key}
             href={localizedPath(locale, `/categories/${cat.key}/`)}
             className={`rounded border px-3 py-2 text-sm font-semibold ${

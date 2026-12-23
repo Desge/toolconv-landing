@@ -26,7 +26,7 @@ function renderInline(text: string, allowedLinks: Set<string>, keyPrefix: string
         throw new Error(`Guide internal link "${href}" must be a whitelisted target tool.`);
       }
       nodes.push(
-        <Link
+        <Link prefetch={false}
           key={`${keyPrefix}-link-${index}`}
           href={href}
           className="font-semibold text-teal-700 underline decoration-teal-300 underline-offset-2 hover:text-teal-800"
@@ -173,11 +173,11 @@ export default function GuidePageContent({ guide }: { guide: Guide }) {
       />
 
       <nav className="mb-5 text-sm text-slate-500" aria-label="Breadcrumb">
-        <Link href="/" className="hover:text-teal-700">
+        <Link prefetch={false} href="/" className="hover:text-teal-700">
           Home
         </Link>
         <span className="mx-2">/</span>
-        <Link href="/guides/" className="hover:text-teal-700">
+        <Link prefetch={false} href="/guides/" className="hover:text-teal-700">
           Guides
         </Link>
         <span className="mx-2">/</span>
@@ -218,9 +218,9 @@ export default function GuidePageContent({ guide }: { guide: Guide }) {
           <p className="mt-1 text-sm leading-6 text-slate-600">
             Browse the full library of step-by-step walkthroughs for PDF, image, media, and developer tasks.
           </p>
-          <Link
+          <Link prefetch={false}
             href="/guides/"
-            className="mt-3 inline-flex items-center rounded bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800"
+            className="mt-3 inline-flex min-h-11 items-center rounded bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800"
           >
             All toolconv guides
           </Link>

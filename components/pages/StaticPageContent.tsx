@@ -14,7 +14,7 @@ export default function StaticPageContent({ page, locale }: { page: StaticPageKe
   return (
     <div className="mx-auto max-w-4xl px-4 py-8">
       <nav className="mb-6 text-sm text-slate-500" aria-label="Breadcrumb">
-        <Link href="/" className="hover:text-teal-700">{isZh ? "首页" : "Home"}</Link>
+        <Link prefetch={false} href="/" className="hover:text-teal-700">{isZh ? "首页" : "Home"}</Link>
         <span className="mx-2">/</span>
         <span className="font-medium text-slate-700">{copy.title[locale]}</span>
       </nav>

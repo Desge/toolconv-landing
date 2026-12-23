@@ -7,6 +7,7 @@ export default function ToolCard({ tool, locale }: { tool: ToolIndexMeta; locale
   return (
     <Link
       href={toolRoutePath(tool.slug)}
+      prefetch={false}
       className="group block rounded border border-slate-200 bg-white p-4 transition hover:border-teal-300 hover:bg-teal-50/50"
     >
       <div className="flex items-start gap-3">

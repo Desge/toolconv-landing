@@ -32,7 +32,7 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
         throw new Error(`Content link "${href}" must target a whitelisted path.`);
       }
       nodes.push(
-        <Link
+        <Link prefetch={false}
           key={`${keyPrefix}-link-${index}`}
           href={href}
           className="font-semibold text-teal-700 underline decoration-teal-300 underline-offset-2 hover:text-teal-900"

@@ -24,13 +24,13 @@ function buildToolFaq(tool: ToolIndexMeta, locale: Locale) {
     return [
       { q: `${title} 会上传我的数据吗？`, a: "大多数主站工具在浏览器本地处理输入；需要远程检查公开 URL 的网页诊断工具会在界面中明确说明请求范围。" },
       { q: `${title} 可以在手机上使用吗？`, a: "工具页采用响应式布局，常见输入、复制和下载流程可在手机、平板和桌面端使用。大型文件处理受设备内存影响。" },
-      { q: `${title} 的结果可以下载或复制吗？`, a: "已迁入主站的工具会在结果区提供复制、下载或直接查看结果的能力，具体取决于工具类型。" },
+      { q: `${title} 的结果可以下载或复制吗？`, a: "工具会在结果区提供复制、下载或直接查看结果的能力，具体取决于工具类型。" },
     ];
   }
   return [
     { q: `Does ${title} upload my data?`, a: "Most main-site tools process input locally in the browser. Website diagnostic tools that request public URLs explain the remote request scope in the tool UI." },
     { q: `Can I use ${title} on mobile?`, a: "Tool pages use responsive layouts for phone, tablet, and desktop. Large file processing still depends on device memory and browser limits." },
-    { q: `Can I download or copy the ${title} result?`, a: "Migrated tools provide copy, download, or direct result views in the output area depending on the tool type." },
+    { q: `Can I download or copy the ${title} result?`, a: "The tool provides copy, download, or direct result views in the output area depending on the tool type." },
   ];
 }
 
@@ -72,7 +72,7 @@ export default function ToolDetailPageContent({ tool, locale }: { tool: ToolInde
       )}
 
       <nav className="mb-5 text-sm text-slate-500" aria-label="Breadcrumb">
-        <Link href="/" className="hover:text-teal-700">{isZh ? "首页" : "Home"}</Link>
+        <Link prefetch={false} href="/" className="hover:text-teal-700">{isZh ? "首页" : "Home"}</Link>
         <span className="mx-2">/</span>
         <span className="font-medium text-slate-700">{tool.title[locale]}</span>
       </nav>
@@ -203,7 +203,7 @@ export default function ToolDetailPageContent({ tool, locale }: { tool: ToolInde
               </p>
               <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {relatedGuides.map((guide) => (
-                  <Link
+                  <Link prefetch={false}
                     key={guide.slug}
                     href={`/guides/${guide.slug}/`}
                     className="group rounded border border-slate-200 p-4 hover:border-teal-300 hover:bg-teal-50/40"

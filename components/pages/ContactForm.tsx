@@ -39,7 +39,7 @@ export default function ContactForm() {
   }
 
   const inputClass =
-    "mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100";
+    "mt-1 min-h-11 w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100";
 
   return (
     <section className="mt-8 rounded-lg border border-slate-200 bg-slate-50 p-5" aria-labelledby="contact-form-title">
