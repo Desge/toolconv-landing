@@ -1,9 +1,10 @@
 import Link from "next/link";
 import type { Locale } from "@/lib/locale";
-import { absoluteLocalizedUrl, localizedPath } from "@/lib/locale";
+import { DEFAULT_LOCALE, absoluteLocalizedUrl } from "@/lib/locale";
 import { getCategoryByKey } from "@/data/categories";
 import type { ToolIndexMeta } from "@/data/tools-registry";
-import { getRelatedTools, toolRoutePath } from "@/data/tools-registry";
+import { toolRoutePath } from "@/data/tools-registry";
+import { getWhitelistedRelatedTools } from "@/data/whitelist-tools";
 import { isFeaturedTool } from "@/data/featured-tools";
 import ToolCard from "@/components/tools/ToolCard";
 import ToolErrorBoundary from "@/components/tools/ToolErrorBoundary";
@@ -34,19 +35,14 @@ function buildToolFaq(tool: ToolIndexMeta, locale: Locale) {
 export default function ToolDetailPageContent({ tool, locale }: { tool: ToolIndexMeta; locale: Locale }) {
   const isZh = locale === "zh";
   const category = getCategoryByKey(tool.category);
-  const relatedTools = getRelatedTools(tool, 8);
+  const relatedTools = getWhitelistedRelatedTools(tool, 8);
   const faqItems = buildToolFaq(tool, locale);
-  const toolUrl = absoluteLocalizedUrl(locale, toolRoutePath(tool.slug));
+  const toolUrl = absoluteLocalizedUrl(DEFAULT_LOCALE, toolRoutePath(tool.slug));
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 md:py-8">
       <JsonLd data={breadcrumbSchema([
-        { name: isZh ? "首页" : "Home", url: absoluteLocalizedUrl(locale) },
-        { name: isZh ? "工具" : "Tools", url: absoluteLocalizedUrl(locale, "/tools/") },
-        {
-          name: category?.name[locale] || tool.category,
-          url: absoluteLocalizedUrl(locale, `/categories/${tool.category}/`),
-        },
+        { name: isZh ? "首页" : "Home", url: absoluteLocalizedUrl(DEFAULT_LOCALE) },
         { name: tool.title[locale], url: toolUrl },
       ])} />
       <JsonLd data={softwareAppSchema(
@@ -72,19 +68,9 @@ export default function ToolDetailPageContent({ tool, locale }: { tool: ToolInde
         )} />
       )}
 
-      <nav className="mb-5 text-sm text-slate-500">
-        <Link href={localizedPath(locale)} className="hover:text-teal-700">{isZh ? "首页" : "Home"}</Link>
+      <nav className="mb-5 text-sm text-slate-500" aria-label="Breadcrumb">
+        <Link href="/" className="hover:text-teal-700">{isZh ? "首页" : "Home"}</Link>
         <span className="mx-2">/</span>
-        <Link href={localizedPath(locale, "/tools/")} className="hover:text-teal-700">{isZh ? "工具" : "Tools"}</Link>
-        <span className="mx-2">/</span>
-        {category && (
-          <>
-            <Link href={localizedPath(locale, `/categories/${category.key}/`)} className="hover:text-teal-700">
-              {category.name[locale]}
-            </Link>
-            <span className="mx-2">/</span>
-          </>
-        )}
         <span className="font-medium text-slate-700">{tool.title[locale]}</span>
       </nav>
 
@@ -188,16 +174,18 @@ export default function ToolDetailPageContent({ tool, locale }: { tool: ToolInde
             </section>
           )}
 
-          <section className="mt-8">
-            <h2 className="text-xl font-black text-slate-950">
-              {isZh ? "相关工具" : "Related tools"}
-            </h2>
-            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {relatedTools.map((relatedTool) => (
-                <ToolCard key={relatedTool.slug} tool={relatedTool} locale={locale} />
-              ))}
-            </div>
-          </section>
+          {relatedTools.length > 0 && (
+            <section className="mt-8">
+              <h2 className="text-xl font-black text-slate-950">
+                {isZh ? "相关工具" : "Related tools"}
+              </h2>
+              <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {relatedTools.map((relatedTool) => (
+                  <ToolCard key={relatedTool.slug} tool={relatedTool} locale={locale} />
+                ))}
+              </div>
+            </section>
+          )}
 
           <section className="mt-8 rounded border border-slate-200 bg-white p-5">
             <h2 className="text-xl font-black text-slate-950">{isZh ? "常见问题" : "FAQ"}</h2>
@@ -222,7 +210,7 @@ export default function ToolDetailPageContent({ tool, locale }: { tool: ToolInde
               </div>
               <div>
                 <dt className="font-semibold text-slate-500">{isZh ? "主站路径" : "Main URL"}</dt>
-                <dd className="mt-1 break-all text-slate-800">{localizedPath(locale, toolRoutePath(tool.slug))}</dd>
+                <dd className="mt-1 break-all text-slate-800">{toolRoutePath(tool.slug)}</dd>
               </div>
               {/* 隐私模式（本地处理 vs 服务器），是重要的信任信号 */}
               {tool.privacyMode && (

@@ -30,9 +30,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   };
 }
 
-export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
-  const { locale: rawLocale } = await params;
-  const locale: Locale = isValidLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
-
-  return <HomePageContent locale={locale} />;
+export default function HomePage() {
+  return <HomePageContent />;
 }

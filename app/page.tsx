@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default async function Page() {
   return (
     <SiteFrame locale={DEFAULT_LOCALE}>
-      <HomePageContent locale={DEFAULT_LOCALE} />
+      <HomePageContent />
     </SiteFrame>
   );
 }

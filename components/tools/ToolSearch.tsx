@@ -4,7 +4,6 @@ import { useId, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Locale } from "@/lib/locale";
-import { localizedPath } from "@/lib/locale";
 import type { ToolIndexMeta } from "@/data/tools-registry";
 import { toolRoutePath } from "@/data/tools-registry";
 
@@ -37,7 +36,7 @@ export default function ToolSearch({ tools, locale }: { tools: ToolIndexMeta[]; 
   function openActiveTool() {
     if (!activeTool) return;
     setQuery("");
-    router.push(localizedPath(locale, toolRoutePath(activeTool.slug)));
+    router.push(toolRoutePath(activeTool.slug));
   }
 
   return (
@@ -86,7 +85,7 @@ export default function ToolSearch({ tools, locale }: { tools: ToolIndexMeta[]; 
               id={`${listId}-${tool.slug}`}
               role="option"
               aria-selected={index === activeIndex}
-              href={localizedPath(locale, toolRoutePath(tool.slug))}
+              href={toolRoutePath(tool.slug)}
               onClick={() => setQuery("")}
               onMouseEnter={() => setActiveIndex(index)}
               className={`flex items-center gap-3 rounded px-3 py-2 text-sm text-slate-700 hover:bg-teal-50 ${index === activeIndex ? "bg-teal-50" : ""}`}

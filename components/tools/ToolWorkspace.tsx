@@ -1,8 +1,6 @@
 import Link from "next/link";
 import type { Locale } from "@/lib/locale";
-import { localizedPath } from "@/lib/locale";
 import type { ToolIndexMeta } from "@/data/tools-registry";
-import { getLegacyToolUrl } from "@/data/tools-registry";
 import { isMigratedCalcTool } from "@/lib/calc-processing";
 import { isMigratedDataTool } from "@/lib/data-processing";
 import { isMigratedExcelDataTool } from "@/lib/excel-processing";
@@ -91,19 +89,11 @@ export default function ToolWorkspace({ tool, locale }: { tool: ToolIndexMeta; l
           : "This area is reserved for the real tool component migrated from the former subdomain. The URL, navigation entry, and SEO structure now live on the main site; upcoming iterations will wire the actual tools in category batches."}
       </p>
       <div className="mt-4 flex flex-wrap gap-3">
-        <a
-          href={getLegacyToolUrl(tool, locale)}
-          target="_blank"
-          rel="noopener noreferrer"
+        <Link
+          href="/"
           className="rounded bg-teal-700 px-4 py-2 text-sm font-bold text-white hover:bg-teal-800"
         >
-          {isZh ? "打开旧版工具" : "Open legacy tool"}
-        </a>
-        <Link
-          href={localizedPath(locale, `/categories/${tool.category}/`)}
-          className="rounded border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:border-teal-300 hover:bg-teal-50 hover:text-teal-700"
-        >
-          {isZh ? "查看同类工具" : "View related category"}
+          {isZh ? "返回首页" : "Back to home"}
         </Link>
       </div>
     </div>

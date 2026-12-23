@@ -2,11 +2,20 @@ import Link from "next/link";
 import { JsonLd, breadcrumbSchema, faqSchema } from "@/components/seo/JsonLd";
 import type { ComparePair } from "@/data/compare-pairs";
 import { toolRoutePath } from "@/data/tools-registry";
+import { getWhitelistedToolByPath } from "@/data/whitelist-tools";
 import {
+  DEFAULT_LOCALE,
   absoluteLocalizedUrl,
-  localizedPath,
   type Locale,
 } from "@/lib/locale";
+
+// 每个白名单对比页只链接到语义正确且在白名单内的工具/转换页。
+const COMPARE_TOOL_PATHS: Record<string, string[]> = {
+  "heic-vs-jpg": ["/tools/image-compress/"],
+  "json-vs-yaml": ["/tools/json-formatter-validator/"],
+  "pdf-vs-word": ["/convert/pdf-to-word/"],
+  "png-vs-webp": ["/tools/image-compress/"],
+};
 
 // 对比页内容组件 — GEO 动作 G3：语义化 <table> 供 LLM 解析
 export default function ComparePageContent({
@@ -18,17 +27,16 @@ export default function ComparePageContent({
 }) {
   const isZh = locale === "zh";
   const comparePath = `/compare/${pair.slug}/`;
-  const canonicalUrl = absoluteLocalizedUrl(locale, comparePath);
+  const canonicalUrl = absoluteLocalizedUrl(DEFAULT_LOCALE, comparePath);
   const aName = pair.a.name[locale];
   const bName = pair.b.name[locale];
   const h1 = isZh
     ? `${aName} vs ${bName} — 该选哪个？`
     : `${aName} vs ${bName} — Which Should You Use?`;
 
-  // 可视面包屑 + BreadcrumbList schema
+  // 可视面包屑 + BreadcrumbList schema：/compare/ 索引不在白名单，故只保留首页与当前页。
   const crumbs = [
-    { name: isZh ? "首页" : "Home", url: absoluteLocalizedUrl(locale) },
-    { name: isZh ? "对比" : "Compare", url: absoluteLocalizedUrl(locale, "/compare/") },
+    { name: isZh ? "首页" : "Home", url: absoluteLocalizedUrl(DEFAULT_LOCALE) },
     { name: `${aName} vs ${bName}`, url: canonicalUrl },
   ];
 
@@ -54,13 +62,9 @@ export default function ComparePageContent({
     ],
   };
 
-  // 拼转换页内链路径（若有 convertSlug 则走 /convert/，否则回退 /tools/）
-  const aHref = pair.a.convertSlug
-    ? toolRoutePath(pair.a.convertSlug)
-    : null;
-  const bHref = pair.b.convertSlug
-    ? toolRoutePath(pair.b.convertSlug)
-    : null;
+  const ctaTools = (COMPARE_TOOL_PATHS[pair.slug] ?? [])
+    .map(getWhitelistedToolByPath)
+    .filter((tool): tool is NonNullable<typeof tool> => Boolean(tool));
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-6 md:py-8">
@@ -71,12 +75,8 @@ export default function ComparePageContent({
 
       {/* 可视面包屑 */}
       <nav className="mb-5 text-sm text-slate-500" aria-label="Breadcrumb">
-        <Link href={localizedPath(locale)} className="hover:text-teal-700">
+        <Link href="/" className="hover:text-teal-700">
           {isZh ? "首页" : "Home"}
-        </Link>
-        <span className="mx-2">/</span>
-        <Link href={localizedPath(locale, "/compare/")} className="hover:text-teal-700">
-          {isZh ? "对比" : "Compare"}
         </Link>
         <span className="mx-2">/</span>
         <span className="font-medium text-slate-700">{aName} vs {bName}</span>
@@ -143,29 +143,25 @@ export default function ComparePageContent({
           </p>
         </section>
 
-        {/* CTA 内链：跳转对应转换页 */}
-        {(aHref || bHref) && (
+        {/* CTA 内链：仅指向白名单内的相关工具页 */}
+        {ctaTools.length > 0 && (
           <section className="mt-8">
             <h2 className="mb-3 text-xl font-bold text-slate-900">
-              {isZh ? "立即转换" : "Convert Now"}
+              {isZh ? "打开相关工具" : "Open a Related Tool"}
             </h2>
             <div className="flex flex-wrap gap-3">
-              {aHref && (
-                <Link
-                  href={localizedPath(locale, aHref)}
-                  className="inline-flex items-center rounded-md bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800"
-                >
-                  {isZh ? `转换 ${aName}` : `Convert ${aName}`}
-                </Link>
-              )}
-              {bHref && (
-                <Link
-                  href={localizedPath(locale, bHref)}
-                  className="inline-flex items-center rounded-md bg-slate-800 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-900"
-                >
-                  {isZh ? `转换 ${bName}` : `Convert ${bName}`}
-                </Link>
-              )}
+              {ctaTools.map((tool) => {
+                const toolPath = toolRoutePath(tool.slug);
+                return (
+                  <Link
+                    key={tool.slug}
+                    href={toolPath}
+                    className="inline-flex items-center rounded-md bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800"
+                  >
+                    {tool.title[locale]}
+                  </Link>
+                );
+              })}
             </div>
           </section>
         )}

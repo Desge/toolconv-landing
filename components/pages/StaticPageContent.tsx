@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { Locale } from "@/lib/locale";
-import { localizedPath } from "@/lib/locale";
 
 type StaticPageKey = "about" | "privacy" | "terms" | "contact";
 
@@ -202,7 +201,7 @@ export default function StaticPageContent({ page, locale }: { page: StaticPageKe
   return (
     <div className="mx-auto max-w-4xl px-4 py-8">
       <nav className="mb-6 text-sm text-slate-500">
-        <Link href={localizedPath(locale)} className="hover:text-teal-700">{isZh ? "首页" : "Home"}</Link>
+        <Link href="/" className="hover:text-teal-700">{isZh ? "首页" : "Home"}</Link>
         <span className="mx-2">/</span>
         <span className="font-medium text-slate-700">{copy.title[locale]}</span>
       </nav>

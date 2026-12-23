@@ -1,7 +1,13 @@
 import { I18nProvider } from "@/lib/i18n";
 import type { Locale } from "@/lib/locale";
-import Navbar from "./Navbar";
+import Navbar, { type NavLinkItem, type NavToolGroup } from "./Navbar";
 import Footer from "./Footer";
+import { CATEGORIES } from "@/data/categories";
+import { COMPARE_PAIRS } from "@/data/compare-pairs";
+import { GUIDES } from "@/data/guides";
+import { isWhitelistedPath } from "@/data/routing-whitelist";
+import { toolRoutePath } from "@/data/tools-registry";
+import { WHITELISTED_TOOLS } from "@/data/whitelist-tools";
 
 async function loadMessages(locale: Locale) {
   try {
@@ -10,6 +16,25 @@ async function loadMessages(locale: Locale) {
     return {};
   }
 }
+
+// 导航只注入白名单链接，避免客户端组件打包整份工具注册表。
+const NAV_TOOL_GROUPS: NavToolGroup[] = CATEGORIES.map((category) => ({
+  label: category.name.en,
+  items: WHITELISTED_TOOLS.filter((tool) => tool.category === category.key).map((tool) => ({
+    href: toolRoutePath(tool.slug),
+    label: tool.title.en,
+  })),
+})).filter((group) => group.items.length > 0);
+
+const NAV_GUIDES: NavLinkItem[] = GUIDES.map((guide) => ({
+  href: `/guides/${guide.slug}/`,
+  label: guide.navLabel,
+}));
+
+const NAV_COMPARES: NavLinkItem[] = COMPARE_PAIRS.filter((pair) => isWhitelistedPath(`/compare/${pair.slug}/`)).map((pair) => ({
+  href: `/compare/${pair.slug}/`,
+  label: `${pair.a.name.en} vs ${pair.b.name.en}`,
+}));
 
 export default async function SiteFrame({
   children,
@@ -27,11 +52,11 @@ export default async function SiteFrame({
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded focus:bg-teal-700 focus:px-4 focus:py-3 focus:text-sm focus:font-black focus:text-white"
         >
-          {locale === "zh" ? "跳到主要内容" : "Skip to main content"}
+          Skip to main content
         </a>
-        <Navbar locale={locale} />
+        <Navbar toolGroups={NAV_TOOL_GROUPS} guides={NAV_GUIDES} compares={NAV_COMPARES} />
         <main id="main-content" tabIndex={-1} className="flex-1">{children}</main>
-        <Footer locale={locale} />
+        <Footer />
       </div>
     </I18nProvider>
   );
