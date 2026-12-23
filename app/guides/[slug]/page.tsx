@@ -5,7 +5,7 @@ import GuidePageContent from "@/components/pages/GuidePageContent";
 import { GUIDES, getGuide } from "@/data/guides";
 import { DEFAULT_LOCALE, SITE_URL, absoluteLocalizedUrl, localizedAlternates } from "@/lib/locale";
 
-// 只生成 3 篇种子指南；其它 /guides/... 路径由 Cloudflare Worker 直接返回 410。
+// 生成全部 15 篇 T2.3 指南静态页；其余 /guides/... 路径由 Cloudflare Worker 返回 410。
 export const dynamicParams = false;
 
 export async function generateStaticParams() {
@@ -21,6 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: `${guide.title} | toolconv`,
     description: guide.description,
+    authors: [{ name: guide.author }],
     alternates: {
       canonical: absoluteLocalizedUrl(DEFAULT_LOCALE, guidePath),
       languages: localizedAlternates(guidePath),
@@ -30,6 +31,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       description: guide.description,
       type: "article",
       url: `${SITE_URL}${guidePath}`,
+      publishedTime: guide.published,
+      modifiedTime: guide.updated,
+      authors: [guide.author],
     },
   };
 }

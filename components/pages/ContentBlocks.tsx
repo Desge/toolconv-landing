@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import type { ContentBlock } from "@/data/content-blocks";
 import { isWhitelistedPath } from "@/data/routing-whitelist";
 
-// 正文只支持 [label](/path/) 形式的内链，渲染时强制校验目标必须在 50 条白名单内。
+// 正文只支持 [label](/path/) 形式的内链，渲染时强制校验目标必须在 63 条白名单内。
 function renderInline(text: string, keyPrefix: string): ReactNode[] {
   const nodes: ReactNode[] = [];
   const pattern = /\[([^\]]+)\]\(([^)]+)\)/g;

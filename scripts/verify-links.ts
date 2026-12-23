@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { KEEP_WHITELIST_50, isWhitelistedPath } from "../data/routing-whitelist";
+import { WHITELIST_63, isWhitelistedPath } from "../data/routing-whitelist";
 
 const ROOT = path.resolve(__dirname, "..");
 const BASE_URL = process.env.VERIFY_BASE_URL || "http://localhost:3000";
@@ -29,7 +29,7 @@ function normalizeInternalHref(href: string): string | null {
 function collectSitemapPaths(): string[] {
   const sitemap = readPublicFile("sitemap.xml");
   const locs = Array.from(sitemap.matchAll(/<loc>(https:\/\/toolconv\.com\/[^<]*)<\/loc>/g), (match) => new URL(match[1]).pathname);
-  assert(locs.length === 50, `sitemap.xml must contain exactly 50 <loc> entries, got ${locs.length}.`);
+  assert(locs.length === 63, `sitemap.xml must contain exactly 63 <loc> entries, got ${locs.length}.`);
   const paths = new Set(locs.map((pathname) => (pathname.endsWith("/") ? pathname : `${pathname}/`)));
   for (const pathname of paths) {
     assert(isWhitelistedPath(pathname), `sitemap.xml contains non-whitelisted path: ${pathname}`);
@@ -64,7 +64,7 @@ async function verifySitemapRoutes(paths: string[]) {
 }
 
 async function verifySampleInternalLinks() {
-  const samples = [...KEEP_WHITELIST_50];
+  const samples = [...WHITELIST_63];
   const links = new Set<string>();
 
   for (const pathname of samples) {

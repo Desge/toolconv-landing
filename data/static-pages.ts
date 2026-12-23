@@ -9,7 +9,7 @@ export interface StaticPageDef {
   blocks: ContentBlock[];
 }
 
-// 白名单信任页正文：纯英文 SSR 内容，内链仅允许指向 50 条白名单路径。
+// 白名单信任页正文：纯英文 SSR 内容，内链仅允许指向 63 条白名单路径。
 export const STATIC_PAGES: Record<StaticPageKey, StaticPageDef> = {
   about: {
     title: { en: "About Us", zh: "关于 toolconv" },
@@ -19,7 +19,7 @@ export const STATIC_PAGES: Record<StaticPageKey, StaticPageDef> = {
     blocks: [
       {
         type: "p",
-            text: "toolconv is a deliberately small collection of free browser utilities for PDF, image, data, developer, and QR tasks. There is no account system, newsletter wall, or upload box that secretly sends your file to a server. The public site currently holds 50 maintained pages: 33 browser tools, 5 conversion pages, 3 guides, 4 format comparisons, plus home and trust pages. Every public link resolves, and every tool suits a job completed responsibly in a modern browser.",
+            text: "toolconv is a deliberately small collection of free browser utilities for PDF, image, data, developer, and QR tasks. There is no account system, newsletter wall, or upload box that secretly sends your file to a server. The public site currently holds 63 maintained pages: 33 browser tools, 5 conversion pages, 15 guides plus a /guides/ index, 4 format comparisons, and the home and trust pages. Every public link resolves, and every tool suits a job completed responsibly in a modern browser.",
       },
       {
         type: "h2",

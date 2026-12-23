@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { JsonLd, breadcrumbSchema } from "@/components/seo/JsonLd";
 import ToolCard from "@/components/tools/ToolCard";
 import { getGuideTargetTools } from "@/data/guide-tools";
-import type { Guide, GuideBlock } from "@/data/guides";
+import { CLUSTER_LABELS, type Guide, type GuideBlock } from "@/data/guides";
 import { isWhitelistedPath } from "@/data/routing-whitelist";
 import { DEFAULT_LOCALE, SITE_URL } from "@/lib/locale";
 
@@ -119,6 +119,19 @@ function GuideBlockView({ block, allowedLinks, index }: { block: GuideBlock; all
           {renderInline(block.text, allowedLinks, `callout-${index}`)}
         </aside>
       );
+    case "code":
+      return (
+        <figure className="mt-5 overflow-hidden rounded border border-slate-200 bg-slate-950">
+          {block.caption ? (
+            <figcaption className="border-b border-slate-800 px-4 py-2 text-left text-xs font-semibold text-slate-300">
+              {block.caption}
+            </figcaption>
+          ) : null}
+          <pre className="overflow-x-auto p-4 text-xs leading-6 text-slate-100 md:text-sm">
+            <code className={block.language ? `language-${block.language}` : undefined}>{block.code}</code>
+          </pre>
+        </figure>
+      );
   }
 }
 
@@ -127,6 +140,7 @@ export default function GuidePageContent({ guide }: { guide: Guide }) {
   const canonicalUrl = `${SITE_URL}${path}`;
   const allowedLinks = new Set(guide.targetTools);
   const targetTools = getGuideTargetTools(guide);
+  const clusterLabel = CLUSTER_LABELS[guide.cluster];
 
   const articleSchema = {
     "@context": "https://schema.org",
@@ -135,10 +149,11 @@ export default function GuidePageContent({ guide }: { guide: Guide }) {
     description: guide.description,
     url: canonicalUrl,
     mainEntityOfPage: { "@type": "WebPage", "@id": canonicalUrl },
-    datePublished: guide.updated,
+    articleSection: clusterLabel,
+    datePublished: guide.published,
     dateModified: guide.updated,
     inLanguage: "en",
-    author: { "@type": "Organization", name: "toolconv", url: SITE_URL },
+    author: { "@type": "Organization", name: guide.author, url: SITE_URL },
     publisher: {
       "@type": "Organization",
       name: "toolconv",
@@ -152,6 +167,7 @@ export default function GuidePageContent({ guide }: { guide: Guide }) {
       <JsonLd
         data={breadcrumbSchema([
           { name: "Home", url: `${SITE_URL}/` },
+          { name: "Guides", url: `${SITE_URL}/guides/` },
           { name: guide.title, url: canonicalUrl },
         ])}
       />
@@ -161,17 +177,22 @@ export default function GuidePageContent({ guide }: { guide: Guide }) {
           Home
         </Link>
         <span className="mx-2">/</span>
+        <Link href="/guides/" className="hover:text-teal-700">
+          Guides
+        </Link>
+        <span className="mx-2">/</span>
         <span className="font-medium text-slate-700">{guide.navLabel}</span>
       </nav>
 
       <article>
         <header className="border-b border-slate-200 pb-6">
-          <p className="text-sm font-bold uppercase tracking-wide text-teal-700">PDF Guide</p>
+          <p className="text-sm font-bold uppercase tracking-wide text-teal-700">{clusterLabel}</p>
           <h1 className="mt-2 text-3xl font-black tracking-tight text-slate-950 md:text-4xl">{guide.title}</h1>
           <p className="mt-3 text-base leading-7 text-slate-600">{guide.description}</p>
           <p className="mt-4 text-sm text-slate-500">
-            Updated {guide.updated} · {guide.readingMinutes} min read · All tools run locally in your browser
+            By {guide.author} · Published {guide.published} · Updated {guide.updated} · {guide.readingMinutes} min read
           </p>
+          <p className="mt-1 text-xs text-slate-500">All tools mentioned run locally in your browser.</p>
         </header>
 
         <div className="pb-4">
@@ -191,6 +212,19 @@ export default function GuidePageContent({ guide }: { guide: Guide }) {
             </div>
           </section>
         )}
+
+        <section className="mt-8 rounded border border-slate-200 bg-white p-5">
+          <h2 className="text-lg font-black text-slate-950">Keep exploring</h2>
+          <p className="mt-1 text-sm leading-6 text-slate-600">
+            Browse the full library of step-by-step walkthroughs for PDF, image, media, and developer tasks.
+          </p>
+          <Link
+            href="/guides/"
+            className="mt-3 inline-flex items-center rounded bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800"
+          >
+            All toolconv guides
+          </Link>
+        </section>
       </article>
     </div>
   );

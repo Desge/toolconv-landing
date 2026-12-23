@@ -1,5 +1,7 @@
-// 排毒恢复期主域白名单：与 toolconv-cf-recovery-kit/data/routing-policy.json 的 keep_whitelist_50 保持逐条一致。
-// Cloudflare Worker 只放行这 50 条（尾斜杠）及其静态资源，其余路径返回 HTTP 410。
+// 排毒恢复期主域白名单：
+// - KEEP_WHITELIST_50 与 toolconv-cf-recovery-kit/data/routing-policy.json 的 keep_whitelist_50 逐条一致（Phase 1 / T1.3）。
+// - PHASE2_GUIDE_ROUTES 对应 T2.3 解锁的 13 条指南路由（/guides/ 聚合页 + 12 篇新指南）。
+// 仓库内构建/内链校验统一使用 WHITELIST_63；生产 Cloudflare Worker 白名单由协调者另行更新。
 export const KEEP_WHITELIST_50 = [
   "/",
   "/about/",
@@ -53,7 +55,27 @@ export const KEEP_WHITELIST_50 = [
   "/tools/wifi-qr-code-generator/",
 ] as const;
 
-const WHITELIST_SET = new Set<string>(KEEP_WHITELIST_50);
+// 与 routing-policy.json#phase2_guide_routes_to_unlock 保持一致。
+export const PHASE2_GUIDE_ROUTES = [
+  "/guides/",
+  "/guides/why-pdf-to-word-breaks-formatting/",
+  "/guides/scanned-pdf-vs-searchable-pdf-ocr/",
+  "/guides/browser-pdf-tools-vs-cloud-upload-privacy/",
+  "/guides/how-to-remove-pdf-restrictions-safely/",
+  "/guides/heic-vs-jpg-vs-webp-complete-guide/",
+  "/guides/what-exif-data-reveals-before-sharing-photos/",
+  "/guides/favicon-sizes-and-manifest-checklist-2026/",
+  "/guides/optimize-images-for-core-web-vitals/",
+  "/guides/video-to-gif-fps-and-file-size-tradeoff/",
+  "/guides/fix-common-json-syntax-errors/",
+  "/guides/clean-and-merge-large-csv-without-excel-crash/",
+  "/guides/jwt-structure-and-debugging-checklist/",
+] as const;
+
+// Phase 2 完成后站点严格放行 63 条路径（50 原有 + 13 指南路由）。
+export const WHITELIST_63 = [...KEEP_WHITELIST_50, ...PHASE2_GUIDE_ROUTES] as const;
+
+const WHITELIST_SET = new Set<string>(WHITELIST_63);
 
 // 统一为尾斜杠形式，避免 /tools/x 与 /tools/x/ 两种写法造成误判。
 export function normalizeSitePath(pathname: string): string {

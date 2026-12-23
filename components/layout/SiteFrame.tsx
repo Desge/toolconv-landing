@@ -26,10 +26,13 @@ const NAV_TOOL_GROUPS: NavToolGroup[] = CATEGORIES.map((category) => ({
   })),
 })).filter((group) => group.items.length > 0);
 
-const NAV_GUIDES: NavLinkItem[] = GUIDES.map((guide) => ({
-  href: `/guides/${guide.slug}/`,
-  label: guide.navLabel,
-}));
+const NAV_GUIDES: NavLinkItem[] = [
+  { href: "/guides/", label: `All guides (${GUIDES.length})` },
+  ...GUIDES.map((guide) => ({
+    href: `/guides/${guide.slug}/`,
+    label: guide.navLabel,
+  })),
+];
 
 const NAV_COMPARES: NavLinkItem[] = COMPARE_PAIRS.filter((pair) => isWhitelistedPath(`/compare/${pair.slug}/`)).map((pair) => ({
   href: `/compare/${pair.slug}/`,

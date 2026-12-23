@@ -3,7 +3,7 @@ import { JsonLd, organizationSchema, websiteSchema } from "@/components/seo/Json
 import ToolCard from "@/components/tools/ToolCard";
 import ToolSearch from "@/components/tools/ToolSearch";
 import { COMPARE_PAIRS } from "@/data/compare-pairs";
-import { GUIDES } from "@/data/guides";
+import { CLUSTER_LABELS, GUIDES } from "@/data/guides";
 import { isWhitelistedPath } from "@/data/routing-whitelist";
 import { getCategoryByKey } from "@/data/categories";
 import { toolRoutePath } from "@/data/tools-registry";
@@ -105,8 +105,16 @@ export default function HomePageContent() {
         <div className="mb-4">
           <h2 className="text-2xl font-black tracking-tight text-slate-950">Step-by-step guides</h2>
           <p className="mt-1 text-sm text-slate-600">
-            Practical walkthroughs for the document tasks people search for most often.
+            Practical walkthroughs for PDF, image, media, and developer tasks, with benchmark tables and local tool workflows.
           </p>
+        </div>
+        <div className="mb-4">
+          <Link
+            href="/guides/"
+            className="text-sm font-bold text-teal-700 underline decoration-teal-300 underline-offset-2 hover:text-teal-800"
+          >
+            Browse all {GUIDES.length} guides →
+          </Link>
         </div>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {GUIDES.map((guide) => (
@@ -115,7 +123,7 @@ export default function HomePageContent() {
               href={`/guides/${guide.slug}/`}
               className="group rounded border border-slate-200 bg-white p-5 hover:border-teal-300 hover:bg-teal-50/40"
             >
-              <p className="text-xs font-bold uppercase tracking-wide text-teal-700">PDF Guide</p>
+              <p className="text-xs font-bold uppercase tracking-wide text-teal-700">{CLUSTER_LABELS[guide.cluster]}</p>
               <h3 className="mt-2 text-lg font-black leading-6 text-slate-950 group-hover:text-teal-700">
                 {guide.title}
               </h3>

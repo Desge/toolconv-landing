@@ -5,6 +5,8 @@ import type { ComparePair } from "@/data/compare-pairs";
 import { COMPARE_DETAILS } from "@/data/compare-details";
 import { toolRoutePath } from "@/data/tools-registry";
 import { getWhitelistedToolByPath } from "@/data/whitelist-tools";
+import { getGuidesForPath } from "@/data/guide-tools";
+import { CLUSTER_LABELS } from "@/data/guides";
 import {
   DEFAULT_LOCALE,
   absoluteLocalizedUrl,
@@ -65,6 +67,7 @@ export default function ComparePageContent({
   };
 
   const details = COMPARE_DETAILS[pair.slug] ?? [];
+  const relatedGuides = getGuidesForPath(comparePath);
 
   const ctaTools = (COMPARE_TOOL_PATHS[pair.slug] ?? [])
     .map(getWhitelistedToolByPath)
@@ -175,6 +178,32 @@ export default function ComparePageContent({
                   </Link>
                 );
               })}
+            </div>
+          </section>
+        )}
+
+        {/* 反向指南入口：与指南正文中的对比页内链形成闭环 */}
+        {relatedGuides.length > 0 && (
+          <section className="mt-10 rounded-lg border border-slate-200 bg-white p-5">
+            <h2 className="mb-3 text-xl font-bold text-slate-900">
+              {isZh ? "相关指南" : "Related Guides"}
+            </h2>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {relatedGuides.map((guide) => (
+                <Link
+                  key={guide.slug}
+                  href={`/guides/${guide.slug}/`}
+                  className="group rounded border border-slate-200 p-4 hover:border-teal-300 hover:bg-teal-50/40"
+                >
+                  <p className="text-xs font-bold uppercase tracking-wide text-teal-700">
+                    {CLUSTER_LABELS[guide.cluster]}
+                  </p>
+                  <p className="mt-1 text-sm font-black leading-5 text-slate-950 group-hover:text-teal-700">
+                    {guide.title}
+                  </p>
+                  <p className="mt-2 text-sm font-bold text-teal-700">{isZh ? "阅读指南 →" : "Read guide →"}</p>
+                </Link>
+              ))}
             </div>
           </section>
         )}

@@ -10,6 +10,8 @@ import ToolCard from "@/components/tools/ToolCard";
 import ToolErrorBoundary from "@/components/tools/ToolErrorBoundary";
 import ToolWorkspace from "@/components/tools/ToolWorkspace";
 import { JsonLd, breadcrumbSchema, faqSchema, howToSchema, softwareAppSchema } from "@/components/seo/JsonLd";
+import { getGuidesForPath } from "@/data/guide-tools";
+import { CLUSTER_LABELS } from "@/data/guides";
 
 function buildToolFaq(tool: ToolIndexMeta, locale: Locale) {
   // 优先使用数据表中工具专属的 faq（每工具唯一，治 thin content）
@@ -36,6 +38,7 @@ export default function ToolDetailPageContent({ tool, locale }: { tool: ToolInde
   const isZh = locale === "zh";
   const category = getCategoryByKey(tool.category);
   const relatedTools = getWhitelistedRelatedTools(tool, 8);
+  const relatedGuides = getGuidesForPath(toolRoutePath(tool.slug));
   const faqItems = buildToolFaq(tool, locale);
   const toolUrl = absoluteLocalizedUrl(DEFAULT_LOCALE, toolRoutePath(tool.slug));
 
@@ -182,6 +185,37 @@ export default function ToolDetailPageContent({ tool, locale }: { tool: ToolInde
               <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {relatedTools.map((relatedTool) => (
                   <ToolCard key={relatedTool.slug} tool={relatedTool} locale={locale} />
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* 主题集群反向入口：列出正文中指向本工具的白名单指南 */}
+          {relatedGuides.length > 0 && (
+            <section className="mt-8 rounded border border-slate-200 bg-white p-5 md:p-6">
+              <h2 className="text-xl font-black text-slate-950">
+                {isZh ? "相关指南" : "Related guides"}
+              </h2>
+              <p className="mt-1 text-sm text-slate-600">
+                {isZh
+                  ? "以下深度指南包含本工具的实操步骤与排错对照表。"
+                  : "Step-by-step guides that use this tool with benchmark tables and troubleshooting checks."}
+              </p>
+              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {relatedGuides.map((guide) => (
+                  <Link
+                    key={guide.slug}
+                    href={`/guides/${guide.slug}/`}
+                    className="group rounded border border-slate-200 p-4 hover:border-teal-300 hover:bg-teal-50/40"
+                  >
+                    <p className="text-xs font-bold uppercase tracking-wide text-teal-700">
+                      {CLUSTER_LABELS[guide.cluster]}
+                    </p>
+                    <p className="mt-1 text-sm font-black leading-5 text-slate-950 group-hover:text-teal-700">
+                      {guide.title}
+                    </p>
+                    <p className="mt-2 text-sm font-bold text-teal-700">{isZh ? "阅读指南 →" : "Read guide →"}</p>
+                  </Link>
                 ))}
               </div>
             </section>

@@ -76,6 +76,12 @@ export default function Footer() {
 
           <div>
             <p className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-500">Guides</p>
+            <Link
+              href="/guides/"
+              className="block py-1 text-sm font-bold text-teal-700 hover:text-teal-800"
+            >
+              All guides ({GUIDES.length})
+            </Link>
             {GUIDES.map((guide) => (
               <Link
                 key={guide.slug}

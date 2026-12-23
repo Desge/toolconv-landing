@@ -12,7 +12,7 @@ import { isMigratedQrTool } from "../lib/qr-processing";
 import { isUnitConverterSlug } from "../lib/unit-conversions";
 import { isMigratedWebTool, remoteCheckForToolSlug } from "../lib/web-processing";
 import { LOCALES, absoluteLocalizedUrl, type Locale } from "../lib/locale";
-import { KEEP_WHITELIST_50 } from "../data/routing-whitelist";
+import { WHITELIST_63 } from "../data/routing-whitelist";
 
 const ROOT = path.resolve(__dirname, "..");
 const WORKSPACE = path.resolve(ROOT, "..");
@@ -178,10 +178,10 @@ function verifyRegistry(rows: MatrixRow[]) {
 function verifySitemaps() {
   const sitemap = readFileSync(path.join(ROOT, "public", "sitemap.xml"), "utf8");
   const locs = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), (match) => match[1]);
-  assert(locs.length === KEEP_WHITELIST_50.length, `sitemap.xml must contain ${KEEP_WHITELIST_50.length} locs, got ${locs.length}.`);
+  assert(locs.length === WHITELIST_63.length, `sitemap.xml must contain ${WHITELIST_63.length} locs, got ${locs.length}.`);
   assert(!sitemap.includes("https://toolconv.com/en/"), "Sitemap must not include /en/ URLs.");
   assert(sitemap.includes("<lastmod>"), "Sitemap must include lastmod.");
-  for (const pathname of KEEP_WHITELIST_50) {
+  for (const pathname of WHITELIST_63) {
     assert(locs.includes(`https://toolconv.com${pathname}`), `Missing sitemap URL for ${pathname}`);
   }
 }
