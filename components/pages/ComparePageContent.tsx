@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { JsonLd, breadcrumbSchema, faqSchema } from "@/components/seo/JsonLd";
+import ContentBlockView from "@/components/pages/ContentBlocks";
 import type { ComparePair } from "@/data/compare-pairs";
+import { COMPARE_DETAILS } from "@/data/compare-details";
 import { toolRoutePath } from "@/data/tools-registry";
 import { getWhitelistedToolByPath } from "@/data/whitelist-tools";
 import {
@@ -11,10 +13,10 @@ import {
 
 // 每个白名单对比页只链接到语义正确且在白名单内的工具/转换页。
 const COMPARE_TOOL_PATHS: Record<string, string[]> = {
-  "heic-vs-jpg": ["/tools/image-compress/"],
-  "json-vs-yaml": ["/tools/json-formatter-validator/"],
-  "pdf-vs-word": ["/convert/pdf-to-word/"],
-  "png-vs-webp": ["/tools/image-compress/"],
+  "heic-vs-jpg": ["/convert/heic-to-pdf/", "/convert/pdf-to-jpg/", "/tools/image-compress/", "/tools/remove-exif/"],
+  "json-vs-yaml": ["/tools/json-formatter-validator/", "/tools/json-diff/", "/tools/jwt-decoder/"],
+  "pdf-vs-word": ["/convert/pdf-to-word/", "/tools/ocr-pdf/", "/tools/compress-pdf/"],
+  "png-vs-webp": ["/tools/image-compress/", "/tools/image-resize/", "/tools/remove-exif/", "/tools/favicon-generator/"],
 };
 
 // 对比页内容组件 — GEO 动作 G3：语义化 <table> 供 LLM 解析
@@ -61,6 +63,8 @@ export default function ComparePageContent({
       { "@type": "Thing", name: bName },
     ],
   };
+
+  const details = COMPARE_DETAILS[pair.slug] ?? [];
 
   const ctaTools = (COMPARE_TOOL_PATHS[pair.slug] ?? [])
     .map(getWhitelistedToolByPath)
@@ -142,6 +146,15 @@ export default function ComparePageContent({
             {pair.verdict[locale]}
           </p>
         </section>
+
+        {/* 深度正文：技术矩阵、体积/兼容性数据和选型决策树（纯 SSR 文本） */}
+        {details.length > 0 && (
+          <section className="mt-10 border-t border-slate-200 pt-2">
+            {details.map((block, index) => (
+              <ContentBlockView key={index} block={block} index={index} />
+            ))}
+          </section>
+        )}
 
         {/* CTA 内链：仅指向白名单内的相关工具页 */}
         {ctaTools.length > 0 && (
