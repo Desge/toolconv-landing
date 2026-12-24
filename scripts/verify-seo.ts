@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { CATEGORIES } from "../data/categories";
 import { FEATURED_TOOL_SLUGS } from "../data/featured-tools";
-import { ALL_TOOLS, getToolBySlug } from "../data/tools-registry";
+import { ALL_TOOLS, getToolBySlug, toolRoutePath } from "../data/tools-registry";
 import { absoluteLocalizedUrl, type Locale } from "../lib/locale";
 import { WHITELIST_63 } from "../data/routing-whitelist";
 
@@ -42,9 +42,10 @@ function verifyHead(html: string, canonical: string) {
 }
 
 async function verifyToolPage(slug: string, locale: Locale) {
-  const pathname = locale === "zh" ? `/zh/tools/${slug}/` : `/tools/${slug}/`;
+  const routePath = toolRoutePath(slug);
+  const pathname = locale === "zh" ? `/zh${routePath}` : routePath;
   const html = await fetchText(pathname);
-  const canonical = absoluteLocalizedUrl(locale, `/tools/${slug}/`);
+  const canonical = absoluteLocalizedUrl(locale, routePath);
   verifyHead(html, canonical);
   const types = jsonLdTypes(html);
   assert(types.includes("BreadcrumbList"), `${pathname} missing BreadcrumbList JSON-LD.`);

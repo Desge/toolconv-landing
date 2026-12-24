@@ -328,7 +328,7 @@ export default function BenchmarkSection({
       <footer className="mt-5 rounded border border-slate-200 bg-slate-50 p-4 text-xs leading-6 text-slate-600 dark:border-slate-700 dark:bg-slate-800/50 dark:text-slate-300">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <span className="rounded bg-white px-2 py-0.5 font-semibold text-slate-700 ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-200 dark:ring-slate-700">
-            {SAMPLE_TYPE_LABELS[meta.sample_type][locale]}
+            {SAMPLE_TYPE_LABELS[meta.sample_type][locale]} ({meta.sample_type})
           </span>
           <span>
             {isZh ? "SSIM 引擎：" : "SSIM engine: "}

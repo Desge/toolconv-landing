@@ -1,0 +1,557 @@
+{
+  "meta": {
+    "tested_at": "2026-12-24",
+    "python": "3.11.15",
+    "pillow": "13.0.0",
+    "pymupdf": "2.3",
+    "ffmpeg": "ffmpeg version 8.1",
+    "chart_lang": "en",
+    "ssim_engine": "scikit-image",
+    "sample_type": "synthetic_clean",
+    "sample_disclaimer": "Clean synthetic gradient/texture samples (NO random Gaussian noise) generated deterministically for reproducible codec benchmarking. Not real camera photographs.",
+    "sample_sources": {},
+    "samples": {
+      "photo": {
+        "filename": "photo_sample.png",
+        "size_kb": 333.68
+      },
+      "ui": {
+        "filename": "ui_text_sample.png",
+        "size_kb": 118.29
+      },
+      "pdf": {
+        "filename": "sample_doc.pdf",
+        "size_kb": 9693.79
+      },
+      "gif": {
+        "filename": "sample_anim.gif",
+        "size_kb": 37.34
+      }
+    },
+    "methodology": "All conversions are benchmarked locally in RGB space against lossless source masters. Primary SSIM/PSNR metrics are computed exclusively with scikit-image; FFmpeg SSIM is stored separately as a cross-check field. Primary compress-pdf tiers mirror ToolConv's browser-side rasterized JPEG rebuild, with PyMuPDF lossless labeled as CLI reference."
+  },
+  "tools": {
+    "png-to-webp": {
+      "target_route": "/compare/png-vs-webp/",
+      "content_only": true,
+      "methodology": "Benchmarked in RGB space against lossless source master using scikit-image SSIM/PSNR (FFmpeg SSIM kept separate as cross-check only). Comparison data only.",
+      "chart_url": "/charts/png-to-webp-benchmark.webp",
+      "headline_finding": "Recommended WebP Q75: cuts file size by 94.3% while retaining SSIM 0.9842 (scikit-image).",
+      "recommended_preset": {
+        "preset": "WebP Q75",
+        "target_format": "WebP",
+        "saving_pct": 94.34,
+        "ssim": 0.9842,
+        "psnr_db": 43.53,
+        "size_kb": 18.9
+      },
+      "rows": [
+        {
+          "preset": "PNG (Original)",
+          "engine": "Pillow",
+          "target_format": "PNG",
+          "size_kb": 333.68,
+          "saving_pct": 0.0,
+          "ssim": 1.0,
+          "psnr_db": null,
+          "is_lossless": true,
+          "encode_ms": 0.0
+        },
+        {
+          "preset": "JPEG Q60",
+          "engine": "Pillow",
+          "target_format": "JPG",
+          "size_kb": 37.86,
+          "saving_pct": 88.65,
+          "ssim": 0.9809,
+          "psnr_db": 42.04,
+          "is_lossless": false,
+          "encode_ms": 8.4
+        },
+        {
+          "preset": "JPEG Q75",
+          "engine": "Pillow",
+          "target_format": "JPG",
+          "size_kb": 53.25,
+          "saving_pct": 84.04,
+          "ssim": 0.9852,
+          "psnr_db": 43.58,
+          "is_lossless": false,
+          "encode_ms": 11.9
+        },
+        {
+          "preset": "JPEG Q85",
+          "engine": "Pillow",
+          "target_format": "JPG",
+          "size_kb": 73.97,
+          "saving_pct": 77.83,
+          "ssim": 0.9886,
+          "psnr_db": 45.28,
+          "is_lossless": false,
+          "encode_ms": 8.3
+        },
+        {
+          "preset": "JPEG Q95",
+          "engine": "Pillow",
+          "target_format": "JPG",
+          "size_kb": 157.19,
+          "saving_pct": 52.89,
+          "ssim": 0.9929,
+          "psnr_db": 48.17,
+          "is_lossless": false,
+          "encode_ms": 11.9
+        },
+        {
+          "preset": "WebP Q75",
+          "engine": "Pillow",
+          "target_format": "WebP",
+          "size_kb": 18.9,
+          "saving_pct": 94.34,
+          "ssim": 0.9842,
+          "psnr_db": 43.53,
+          "is_lossless": false,
+          "encode_ms": 68.9
+        },
+        {
+          "preset": "WebP Q85",
+          "engine": "Pillow",
+          "target_format": "WebP",
+          "size_kb": 28.2,
+          "saving_pct": 91.55,
+          "ssim": 0.9868,
+          "psnr_db": 45.32,
+          "is_lossless": false,
+          "encode_ms": 62.7
+        },
+        {
+          "preset": "WebP Lossless",
+          "engine": "Pillow",
+          "target_format": "WebP",
+          "size_kb": 241.24,
+          "saving_pct": 27.7,
+          "ssim": 1.0,
+          "psnr_db": null,
+          "is_lossless": true,
+          "encode_ms": 510.4
+        },
+        {
+          "preset": "AVIF Q55",
+          "engine": "Pillow",
+          "target_format": "AVIF",
+          "size_kb": 15.16,
+          "saving_pct": 95.46,
+          "ssim": 0.9923,
+          "psnr_db": 45.82,
+          "is_lossless": false,
+          "encode_ms": 49.5
+        },
+        {
+          "preset": "AVIF Q70",
+          "engine": "Pillow",
+          "target_format": "AVIF",
+          "size_kb": 20.67,
+          "saving_pct": 93.81,
+          "ssim": 0.9931,
+          "psnr_db": 46.17,
+          "is_lossless": false,
+          "encode_ms": 51.7
+        }
+      ],
+      "alt_routes": [
+        "/guides/optimize-images-for-core-web-vitals/"
+      ],
+      "cross_format_best": {
+        "preset": "AVIF Q55",
+        "target_format": "AVIF",
+        "saving_pct": 95.46,
+        "ssim": 0.9923,
+        "psnr_db": 45.82,
+        "size_kb": 15.16
+      },
+      "chart_width": 2140,
+      "chart_height": 927,
+      "chart_alt": "PNG to WebP compression benchmark comparing file size reduction and scikit-image SSIM across JPEG, WebP, and AVIF presets on a synthetic clean sample."
+    },
+    "png-to-jpg": {
+      "target_route": "/guides/optimize-images-for-core-web-vitals/",
+      "content_only": true,
+      "methodology": "UI screenshot vs. photo texture benchmark using scikit-image SSIM/PSNR. recommended_preset is filtered to JPG; cross-format leader is stored in cross_format_best.",
+      "chart_url": "/charts/ui-vs-photo-codec.webp",
+      "headline_finding": "Recommended JPEG Q60: cuts file size by 22.7% while retaining SSIM 0.9799 (scikit-image).",
+      "recommended_preset": {
+        "preset": "JPEG Q60",
+        "target_format": "JPG",
+        "saving_pct": 22.74,
+        "ssim": 0.9799,
+        "psnr_db": 35.93,
+        "size_kb": 91.4
+      },
+      "rows": [
+        {
+          "preset": "PNG (Original)",
+          "engine": "Pillow",
+          "target_format": "PNG",
+          "size_kb": 118.29,
+          "saving_pct": 0.0,
+          "ssim": 1.0,
+          "psnr_db": null,
+          "is_lossless": true,
+          "encode_ms": 0.0
+        },
+        {
+          "preset": "JPEG Q60",
+          "engine": "Pillow",
+          "target_format": "JPG",
+          "size_kb": 91.4,
+          "saving_pct": 22.74,
+          "ssim": 0.9799,
+          "psnr_db": 35.93,
+          "is_lossless": false,
+          "encode_ms": 8.4
+        },
+        {
+          "preset": "JPEG Q75",
+          "engine": "Pillow",
+          "target_format": "JPG",
+          "size_kb": 109.43,
+          "saving_pct": 7.49,
+          "ssim": 0.9852,
+          "psnr_db": 37.96,
+          "is_lossless": false,
+          "encode_ms": 8.8
+        },
+        {
+          "preset": "JPEG Q85",
+          "engine": "Pillow",
+          "target_format": "JPG",
+          "size_kb": 134.78,
+          "saving_pct": -13.94,
+          "ssim": 0.9901,
+          "psnr_db": 40.1,
+          "is_lossless": false,
+          "encode_ms": 9.9
+        },
+        {
+          "preset": "JPEG Q95",
+          "engine": "Pillow",
+          "target_format": "JPG",
+          "size_kb": 193.68,
+          "saving_pct": -63.73,
+          "ssim": 0.9946,
+          "psnr_db": 43.11,
+          "is_lossless": false,
+          "encode_ms": 11.0
+        },
+        {
+          "preset": "WebP Q75",
+          "engine": "Pillow",
+          "target_format": "WebP",
+          "size_kb": 56.11,
+          "saving_pct": 52.57,
+          "ssim": 0.9915,
+          "psnr_db": 39.91,
+          "is_lossless": false,
+          "encode_ms": 65.8
+        },
+        {
+          "preset": "WebP Q85",
+          "engine": "Pillow",
+          "target_format": "WebP",
+          "size_kb": 72.05,
+          "saving_pct": 39.09,
+          "ssim": 0.9944,
+          "psnr_db": 42.01,
+          "is_lossless": false,
+          "encode_ms": 64.2
+        },
+        {
+          "preset": "WebP Lossless",
+          "engine": "Pillow",
+          "target_format": "WebP",
+          "size_kb": 22.79,
+          "saving_pct": 80.73,
+          "ssim": 1.0,
+          "psnr_db": null,
+          "is_lossless": true,
+          "encode_ms": 27.4
+        },
+        {
+          "preset": "AVIF Q55",
+          "engine": "Pillow",
+          "target_format": "AVIF",
+          "size_kb": 20.88,
+          "saving_pct": 82.35,
+          "ssim": 0.9954,
+          "psnr_db": 40.75,
+          "is_lossless": false,
+          "encode_ms": 120.2
+        },
+        {
+          "preset": "AVIF Q70",
+          "engine": "Pillow",
+          "target_format": "AVIF",
+          "size_kb": 25.29,
+          "saving_pct": 78.62,
+          "ssim": 0.9962,
+          "psnr_db": 42.02,
+          "is_lossless": false,
+          "encode_ms": 127.4
+        }
+      ],
+      "alt_routes": [
+        "/compare/png-vs-webp/"
+      ],
+      "cross_format_best": {
+        "preset": "AVIF Q55",
+        "target_format": "AVIF",
+        "saving_pct": 82.35,
+        "ssim": 0.9954,
+        "psnr_db": 40.75,
+        "size_kb": 20.88
+      },
+      "chart_width": 1600,
+      "chart_height": 844,
+      "chart_alt": "UI screenshot codec benchmark comparing PNG, JPEG, WebP, and AVIF file sizes and scikit-image SSIM on a synthetic clean sample."
+    },
+    "gif-to-webp": {
+      "target_route": "/guides/video-to-gif-fps-and-file-size-tradeoff/",
+      "content_only": true,
+      "methodology": "FFmpeg animated conversion benchmark comparing middle-frame RGB fidelity with scikit-image SSIM. MP4 alternative is separated into alternative_video_preset.",
+      "chart_url": "/charts/gif-to-webp-benchmark.webp",
+      "headline_finding": "No target-format preset reduced size on this sample; consider video alternative MP4 (H.264 CRF23) (73.8% smaller, SSIM 0.9742).",
+      "recommended_preset": null,
+      "rows": [
+        {
+          "preset": "GIF (Original)",
+          "engine": "Baseline",
+          "target_format": "GIF",
+          "size_kb": 37.34,
+          "saving_pct": 0.0,
+          "ssim": 1.0,
+          "psnr_db": null,
+          "is_lossless": true,
+          "encode_ms": 0.0
+        },
+        {
+          "preset": "Animated WebP Q75",
+          "engine": "Pillow (libwebp fallback)",
+          "target_format": "WebP",
+          "size_kb": 44.07,
+          "saving_pct": -18.04,
+          "ssim": 0.9682,
+          "psnr_db": 33.54,
+          "is_lossless": false,
+          "encode_ms": 886.4
+        },
+        {
+          "preset": "Animated WebP Q85",
+          "engine": "Pillow (libwebp fallback)",
+          "target_format": "WebP",
+          "size_kb": 54.27,
+          "saving_pct": -45.36,
+          "ssim": 0.971,
+          "psnr_db": 34.07,
+          "is_lossless": false,
+          "encode_ms": 902.1
+        },
+        {
+          "preset": "MP4 (H.264 CRF23)",
+          "engine": "FFmpeg (libx264)",
+          "target_format": "MP4",
+          "size_kb": 9.77,
+          "saving_pct": 73.83,
+          "ssim": 0.9742,
+          "psnr_db": 33.85,
+          "is_lossless": false,
+          "encode_ms": 46.2
+        }
+      ],
+      "alt_routes": [
+        "/convert/video-to-gif/"
+      ],
+      "alternative_video_preset": {
+        "preset": "MP4 (H.264 CRF23)",
+        "target_format": "MP4",
+        "saving_pct": 73.83,
+        "ssim": 0.9742,
+        "psnr_db": 33.85,
+        "size_kb": 9.77
+      },
+      "chart_width": 1526,
+      "chart_height": 719,
+      "chart_alt": "Animated GIF to WebP and H.264 MP4 benchmark comparing file size change and middle-frame scikit-image SSIM on a synthetic clean sample."
+    },
+    "pdf-to-jpg": {
+      "target_route": "/convert/pdf-to-jpg/",
+      "content_only": false,
+      "methodology": "Rendered against a 300 DPI PNG master via PyMuPDF + Pillow using scikit-image SSIM/PSNR. recommended_preset is filtered to JPG.",
+      "chart_url": "/charts/pdf-to-image-dpi.webp",
+      "headline_finding": "Recommended 72 DPI JPG Q85: cuts file size by 91.7% while retaining SSIM 0.9428 (scikit-image).",
+      "recommended_preset": {
+        "preset": "72 DPI JPG Q85",
+        "target_format": "JPG",
+        "saving_pct": 91.71,
+        "ssim": 0.9428,
+        "psnr_db": 23.83,
+        "size_kb": 54.09
+      },
+      "rows": [
+        {
+          "preset": "300 DPI PNG (Master)",
+          "engine": "PyMuPDF + Pillow",
+          "target_format": "PNG",
+          "size_kb": 652.49,
+          "saving_pct": 0.0,
+          "ssim": 1.0,
+          "psnr_db": null,
+          "is_lossless": true,
+          "encode_ms": 607.5
+        },
+        {
+          "preset": "300 DPI JPG Q85",
+          "engine": "PyMuPDF + Pillow",
+          "target_format": "JPG",
+          "size_kb": 398.06,
+          "saving_pct": 38.99,
+          "ssim": 0.9945,
+          "psnr_db": 45.35,
+          "is_lossless": false,
+          "encode_ms": 48.6
+        },
+        {
+          "preset": "300 DPI WebP Q85",
+          "engine": "PyMuPDF + Pillow",
+          "target_format": "WebP",
+          "size_kb": 158.75,
+          "saving_pct": 75.67,
+          "ssim": 0.9951,
+          "psnr_db": 46.67,
+          "is_lossless": false,
+          "encode_ms": 308.0
+        },
+        {
+          "preset": "150 DPI PNG",
+          "engine": "PyMuPDF + Pillow",
+          "target_format": "PNG",
+          "size_kb": 314.07,
+          "saving_pct": 51.87,
+          "ssim": 0.9829,
+          "psnr_db": 28.72,
+          "is_lossless": false,
+          "encode_ms": 286.9
+        },
+        {
+          "preset": "150 DPI JPG Q85",
+          "engine": "PyMuPDF + Pillow",
+          "target_format": "JPG",
+          "size_kb": 150.47,
+          "saving_pct": 76.94,
+          "ssim": 0.9764,
+          "psnr_db": 28.54,
+          "is_lossless": false,
+          "encode_ms": 15.2
+        },
+        {
+          "preset": "150 DPI WebP Q85",
+          "engine": "PyMuPDF + Pillow",
+          "target_format": "WebP",
+          "size_kb": 68.71,
+          "saving_pct": 89.47,
+          "ssim": 0.9784,
+          "psnr_db": 28.59,
+          "is_lossless": false,
+          "encode_ms": 91.4
+        },
+        {
+          "preset": "72 DPI JPG Q85",
+          "engine": "PyMuPDF + Pillow",
+          "target_format": "JPG",
+          "size_kb": 54.09,
+          "saving_pct": 91.71,
+          "ssim": 0.9428,
+          "psnr_db": 23.83,
+          "is_lossless": false,
+          "encode_ms": 8.3
+        }
+      ],
+      "chart_width": 1709,
+      "chart_height": 916,
+      "chart_alt": "PDF to image conversion benchmark comparing 72, 150, and 300 DPI PNG, JPG, and WebP outputs against a 300 DPI master using scikit-image SSIM."
+    },
+    "compress-pdf": {
+      "target_route": "/tools/compress-pdf/",
+      "content_only": false,
+      "methodology": "Primary tiers (Light: 108 DPI Q72, Standard: 108 DPI Q50, Maximum: 86 DPI Q28) mirror ToolConv browser-side rasterized JPEG page rebuild; Lossless Optimize is labeled as PyMuPDF CLI reference.",
+      "chart_url": "/charts/compress-pdf-benchmark.webp",
+      "headline_finding": "Recommended Maximum (Raster 86 DPI Q28): cuts file size by 99.0% while retaining SSIM 0.9309 (scikit-image).",
+      "recommended_preset": {
+        "preset": "Maximum (Raster 86 DPI Q28)",
+        "target_format": "PDF",
+        "saving_pct": 98.96,
+        "ssim": 0.9309,
+        "psnr_db": 24.67,
+        "size_kb": 100.94
+      },
+      "rows": [
+        {
+          "preset": "Original PDF",
+          "engine": "Baseline",
+          "target_format": "PDF",
+          "size_kb": 9693.79,
+          "saving_pct": 0.0,
+          "ssim": 1.0,
+          "psnr_db": null,
+          "is_lossless": true,
+          "encode_ms": 0.0
+        },
+        {
+          "preset": "Light (Raster 108 DPI Q72)",
+          "engine": "Rasterized JPEG rebuild (mirrors browser)",
+          "target_format": "PDF",
+          "size_kb": 244.74,
+          "saving_pct": 97.48,
+          "ssim": 0.9653,
+          "psnr_db": 26.91,
+          "is_lossless": false,
+          "encode_ms": 30.3
+        },
+        {
+          "preset": "Standard (Raster 108 DPI Q50)",
+          "engine": "Rasterized JPEG rebuild (mirrors browser)",
+          "target_format": "PDF",
+          "size_kb": 191.03,
+          "saving_pct": 98.03,
+          "ssim": 0.9582,
+          "psnr_db": 26.67,
+          "is_lossless": false,
+          "encode_ms": 31.3
+        },
+        {
+          "preset": "Maximum (Raster 86 DPI Q28)",
+          "engine": "Rasterized JPEG rebuild (mirrors browser)",
+          "target_format": "PDF",
+          "size_kb": 100.94,
+          "saving_pct": 98.96,
+          "ssim": 0.9309,
+          "psnr_db": 24.67,
+          "is_lossless": false,
+          "encode_ms": 23.7
+        },
+        {
+          "preset": "Lossless Optimize (PyMuPDF CLI reference)",
+          "engine": "PyMuPDF CLI reference",
+          "target_format": "PDF",
+          "size_kb": 554.24,
+          "saving_pct": 94.28,
+          "ssim": 1.0,
+          "psnr_db": null,
+          "is_lossless": true,
+          "encode_ms": 50.9
+        }
+      ],
+      "chart_width": 1707,
+      "chart_height": 859,
+      "chart_alt": "PDF compression benchmark comparing browser-equivalent rasterized JPEG rebuild tiers against a PyMuPDF lossless CLI reference using scikit-image SSIM."
+    }
+  }
+}
