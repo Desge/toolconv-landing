@@ -12,6 +12,8 @@ import ToolWorkspace from "@/components/tools/ToolWorkspace";
 import { JsonLd, breadcrumbSchema, faqSchema, howToSchema, softwareAppSchema } from "@/components/seo/JsonLd";
 import { getGuidesForPath } from "@/data/guide-tools";
 import { CLUSTER_LABELS } from "@/data/guides";
+import { getBenchmarkForRoute } from "@/data/benchmarks";
+import BenchmarkSection from "@/components/benchmarks/BenchmarkSection";
 
 function buildToolFaq(tool: ToolIndexMeta, locale: Locale) {
   // 优先使用数据表中工具专属的 faq（每工具唯一，治 thin content）
@@ -38,9 +40,11 @@ export default function ToolDetailPageContent({ tool, locale }: { tool: ToolInde
   const isZh = locale === "zh";
   const category = getCategoryByKey(tool.category);
   const relatedTools = getWhitelistedRelatedTools(tool, 8);
-  const relatedGuides = getGuidesForPath(toolRoutePath(tool.slug));
+  const toolPath = toolRoutePath(tool.slug);
+  const relatedGuides = getGuidesForPath(toolPath);
+  const benchmark = getBenchmarkForRoute(toolPath);
   const faqItems = buildToolFaq(tool, locale);
-  const toolUrl = absoluteLocalizedUrl(DEFAULT_LOCALE, toolRoutePath(tool.slug));
+  const toolUrl = absoluteLocalizedUrl(DEFAULT_LOCALE, toolPath);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 md:py-8">
@@ -176,6 +180,9 @@ export default function ToolDetailPageContent({ tool, locale }: { tool: ToolInde
               </ul>
             </section>
           )}
+
+          {/* —— 实测基准挂载点（无数据时返回 null，零多余 DOM）—— */}
+          <BenchmarkSection benchmark={benchmark} locale={locale} />
 
           {relatedTools.length > 0 && (
             <section className="mt-8">

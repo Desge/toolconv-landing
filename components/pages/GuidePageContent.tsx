@@ -5,6 +5,8 @@ import ToolCard from "@/components/tools/ToolCard";
 import { getGuideTargetTools } from "@/data/guide-tools";
 import { CLUSTER_LABELS, type Guide, type GuideBlock } from "@/data/guides";
 import { isWhitelistedPath } from "@/data/routing-whitelist";
+import { getBenchmarkForRoute } from "@/data/benchmarks";
+import BenchmarkSection from "@/components/benchmarks/BenchmarkSection";
 import { DEFAULT_LOCALE, SITE_URL } from "@/lib/locale";
 
 // 正文只支持 [label](/path/) 形式的内链，并在渲染时强制校验目标在白名单且属于 targetTools。
@@ -140,6 +142,7 @@ export default function GuidePageContent({ guide }: { guide: Guide }) {
   const canonicalUrl = `${SITE_URL}${path}`;
   const allowedLinks = new Set(guide.targetTools);
   const targetTools = getGuideTargetTools(guide);
+  const benchmark = getBenchmarkForRoute(path);
   const clusterLabel = CLUSTER_LABELS[guide.cluster];
 
   const articleSchema = {
@@ -200,6 +203,9 @@ export default function GuidePageContent({ guide }: { guide: Guide }) {
             <GuideBlockView key={index} block={block} allowedLinks={allowedLinks} index={index} />
           ))}
         </div>
+
+        {/* 实测基准挂载点（无数据时返回 null，零多余 DOM） */}
+        <BenchmarkSection benchmark={benchmark} locale={DEFAULT_LOCALE} />
 
         {targetTools.length > 0 && (
           <section className="mt-10 border-t border-slate-200 pt-6">

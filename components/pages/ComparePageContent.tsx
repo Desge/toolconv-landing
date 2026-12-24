@@ -7,6 +7,8 @@ import { toolRoutePath } from "@/data/tools-registry";
 import { getWhitelistedToolByPath } from "@/data/whitelist-tools";
 import { getGuidesForPath } from "@/data/guide-tools";
 import { CLUSTER_LABELS } from "@/data/guides";
+import { getBenchmarkForRoute } from "@/data/benchmarks";
+import BenchmarkSection from "@/components/benchmarks/BenchmarkSection";
 import {
   DEFAULT_LOCALE,
   absoluteLocalizedUrl,
@@ -68,6 +70,7 @@ export default function ComparePageContent({
 
   const details = COMPARE_DETAILS[pair.slug] ?? [];
   const relatedGuides = getGuidesForPath(comparePath);
+  const benchmark = getBenchmarkForRoute(comparePath);
 
   const ctaTools = (COMPARE_TOOL_PATHS[pair.slug] ?? [])
     .map(getWhitelistedToolByPath)
@@ -149,6 +152,9 @@ export default function ComparePageContent({
             {pair.verdict[locale]}
           </p>
         </section>
+
+        {/* 实测基准挂载点（无数据时返回 null，零多余 DOM） */}
+        <BenchmarkSection benchmark={benchmark} locale={locale} />
 
         {/* 深度正文：技术矩阵、体积/兼容性数据和选型决策树（纯 SSR 文本） */}
         {details.length > 0 && (
