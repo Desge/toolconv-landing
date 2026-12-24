@@ -216,7 +216,7 @@ export const ALL_TOOLS: ToolIndexMeta[] = [
     subdomain: "pdf",
     icon: "🗜️",
     title: { en: "Compress PDF", zh: "\u538b\u7f29 PDF" },
-    description: { en: "Reduce PDF file size while maintaining quality. Free online tool — no upload, no sign-up, runs entirely in your browser.", zh: "\u51cf\u5c0f PDF \u6587\u4ef6\u5927\u5c0f\u3002 \u514d\u8d39\u3001\u65e0\u9700\u6ce8\u518c\u3001\u4e0d\u4e0a\u4f20\uff0c\u5b8c\u5168\u5728\u6d4f\u89c8\u5668\u4e2d\u8fd0\u884c\u3002" },
+    description: { en: "Reduce PDF file size in your browser by rasterizing pages into a smaller JPEG-based PDF. Free, no upload, no sign-up.", zh: "在浏览器本地逐页栅格化压缩 PDF，导出体积更小的文件。免费、无需注册、不上传。" },
     keywords: { en: ["compress pdf", "reduce pdf size"], zh: ["\u538b\u7f29 PDF"] },
   },
   {

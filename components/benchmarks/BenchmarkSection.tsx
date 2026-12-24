@@ -112,11 +112,18 @@ export default function BenchmarkSection({
   if (!benchmark) return null;
 
   const isZh = locale === "zh";
-  const hasRecommendations = Boolean(
-    benchmark.recommended_preset ||
-      benchmark.cross_format_best ||
-      benchmark.alternative_video_preset,
-  );
+  const recommendationCount = [
+    benchmark.recommended_preset,
+    benchmark.cross_format_best,
+    benchmark.alternative_video_preset,
+  ].filter(Boolean).length;
+  const hasRecommendations = recommendationCount > 0;
+  const recommendationGridClass =
+    recommendationCount === 1
+      ? "mt-5 grid grid-cols-1 gap-3 max-w-md"
+      : recommendationCount === 2
+        ? "mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2"
+        : "mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3";
   const validChart = isValidBenchmarkChart(benchmark.chart) ? benchmark.chart : null;
   const hasPsnrColumn = benchmark.rows.some(
     (row) => typeof row.psnr_db === "number" && Number.isFinite(row.psnr_db),
@@ -169,7 +176,7 @@ export default function BenchmarkSection({
       )}
 
       {hasRecommendations && (
-        <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className={recommendationGridClass}>
           {benchmark.recommended_preset && (
             <PresetCard
               label={isZh ? "目标格式推荐" : "Recommended (target format)"}
@@ -250,7 +257,7 @@ export default function BenchmarkSection({
                 </th>
                 <th
                   scope="col"
-                  className="px-4 py-3 text-right font-bold text-slate-700 dark:text-slate-200"
+                  className="whitespace-nowrap px-4 py-3 text-right font-bold text-slate-700 dark:text-slate-200"
                 >
                   {isZh ? "体积变化" : "Size Change"}
                 </th>
@@ -299,7 +306,7 @@ export default function BenchmarkSection({
                   <td className="px-4 py-3 text-right tabular-nums text-slate-700 dark:text-slate-300">
                     {row.size_kb.toFixed(1)}
                   </td>
-                  <td className="px-4 py-3 text-right tabular-nums text-slate-700 dark:text-slate-300">
+                  <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums text-slate-700 dark:text-slate-300">
                     {formatSavingPct(row.saving_pct, isZh)}
                   </td>
                   <td className="px-4 py-3 text-right tabular-nums text-slate-700 dark:text-slate-300">
