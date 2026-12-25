@@ -18,6 +18,8 @@ export type DotStyle = "square" | "rounded" | "dots";
 export type ErrorCorrectionLevel = "L" | "M" | "Q" | "H";
 export const BARCODE_FORMATS = ["code128", "code39", "ean13", "ean8", "upca", "itf14"] as const;
 export type BarcodeFormat = (typeof BARCODE_FORMATS)[number];
+export const QR_PNG_SIZES = [512, 1024, 2048] as const;
+export type QrPngSize = (typeof QR_PNG_SIZES)[number];
 
 export interface QrDesignOptions {
   foreground: string;
@@ -392,7 +394,7 @@ function foldIcalLine(line: string): string {
 
 export function renderQrSvg(slug: QrGeneratorSlug, values: QrValues, design: QrDesignOptions, logoDataUrl = ""): QrRenderResult {
   const payload = buildQrPayload(slug, values);
-  const level: ErrorCorrectionLevel = logoDataUrl ? "H" : design.errorCorrectionLevel;
+  const level: ErrorCorrectionLevel = design.errorCorrectionLevel;
   let qr: ReturnType<typeof QRCode.create>;
 
   try {
@@ -409,6 +411,9 @@ export function renderQrSvg(slug: QrGeneratorSlug, values: QrValues, design: QrD
   const warnings: string[] = [];
   if (contrastRatio(foreground, background) < 4.5) warnings.push("QR and background colors may not have enough contrast.");
   if (margin < 4) warnings.push("A quiet zone of at least 4 modules is recommended.");
+  if (logoDataUrl && level !== "H") {
+    warnings.push("Using error correction below H (30%) with a logo increases scan failure risk.");
+  }
   if (logoDataUrl) warnings.push("Test the branded QR code at its final printed size.");
 
   return { payload, svg, dataUrl, moduleCount: qr.modules.size, warnings };
@@ -423,10 +428,49 @@ function renderSvg(qr: ReturnType<typeof QRCode.create>, foreground: string, bac
       if (qr.modules.get(row, col)) modules += svgModule(col + margin, row + margin, isFinderModule(row, col, count) ? "square" : style);
     }
   }
+  // Logo 衬底跟随背景色，避免深色背景二维码中心出现刺眼白块。
   const logo = logoDataUrl
-    ? `<rect x="${total * 0.38}" y="${total * 0.38}" width="${total * 0.24}" height="${total * 0.24}" rx="2" fill="#fff"/><image href="${escapeAttr(logoDataUrl)}" x="${total * 0.4}" y="${total * 0.4}" width="${total * 0.2}" height="${total * 0.2}" preserveAspectRatio="xMidYMid meet"/>`
+    ? `<rect x="${total * 0.38}" y="${total * 0.38}" width="${total * 0.24}" height="${total * 0.24}" rx="2" fill="${background}"/><image href="${escapeAttr(logoDataUrl)}" x="${total * 0.4}" y="${total * 0.4}" width="${total * 0.2}" height="${total * 0.2}" preserveAspectRatio="xMidYMid meet"/>`
     : "";
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" shape-rendering="geometricPrecision"><rect width="${total}" height="${total}" fill="${background}"/><g fill="${foreground}">${modules}</g>${logo}</svg>`;
+}
+
+/**
+ * 异步将二维码 SVG 渲染为指定边长的 PNG Blob，避免高分辨率导出阻塞主线程。
+ */
+export function qrSvgToPngBlob(svg: string, size: number): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    const safeSize = Math.max(128, Math.min(4096, Math.round(size)));
+    const svgBlob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+    const url = URL.createObjectURL(svgBlob);
+    const image = new Image();
+    image.onload = () => {
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = safeSize;
+        canvas.height = safeSize;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          reject(new Error("Canvas rendering is not supported in this browser."));
+          return;
+        }
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(image, 0, 0, safeSize, safeSize);
+        canvas.toBlob((blob) => {
+          if (blob) resolve(blob);
+          else reject(new Error("PNG export failed."));
+        }, "image/png");
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    };
+    image.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("QR SVG could not be rasterized to PNG."));
+    };
+    image.src = url;
+  });
 }
 
 function svgModule(x: number, y: number, style: DotStyle): string {

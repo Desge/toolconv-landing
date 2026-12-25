@@ -4,6 +4,7 @@ import bwipjs from "bwip-js/node";
 import {
   BARCODE_FORMATS,
   DEFAULT_QR_DESIGN,
+  QR_PNG_SIZES,
   barcodeEncoder,
   barcodeRenderOptions,
   buildQrPayload,
@@ -91,6 +92,29 @@ test("renderQrSvg renders standalone SVG output", () => {
   assert.match(result.svg, /^<svg[^>]+xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
   assert.match(result.dataUrl, /^data:image\/svg\+xml;charset=utf-8,/);
   assert.ok(result.moduleCount >= 21);
+});
+
+test("renderQrSvg uses design background for logo backdrop and warns below H", () => {
+  assert.deepEqual(QR_PNG_SIZES, [512, 1024, 2048]);
+  const logo = "data:image/png;base64,AAAA";
+  const darkLowEcc = renderQrSvg(
+    "qr-code-with-logo",
+    { url: "https://toolconv.com" },
+    { ...DEFAULT_QR_DESIGN, foreground: "#ffffff", background: "#0f172a", errorCorrectionLevel: "M" },
+    logo,
+  );
+  assert.match(darkLowEcc.svg, /rx="2" fill="#0f172a"/);
+  assert.doesNotMatch(darkLowEcc.svg, /rx="2" fill="#fff"/);
+  assert.ok(darkLowEcc.warnings.some((w) => /below H/i.test(w)));
+
+  const highEcc = renderQrSvg(
+    "qr-code-with-logo",
+    { url: "https://toolconv.com" },
+    { ...DEFAULT_QR_DESIGN, background: "#112233", errorCorrectionLevel: "H" },
+    logo,
+  );
+  assert.match(highEcc.svg, /rx="2" fill="#112233"/);
+  assert.ok(!highEcc.warnings.some((w) => /below H/i.test(w)));
 });
 
 test("contrastRatio reports high contrast for black and white", () => {

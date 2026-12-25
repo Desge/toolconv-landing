@@ -4,12 +4,15 @@ import { useCallback, useEffect, useState } from "react";
 import type { Locale } from "@/lib/locale";
 import {
   DEFAULT_QR_DESIGN,
+  QR_PNG_SIZES,
   QR_TOOL_DEFINITIONS,
   defaultQrValues,
+  qrSvgToPngBlob,
   renderQrSvg,
   type ErrorCorrectionLevel,
   type QrDesignOptions,
   type QrGeneratorSlug,
+  type QrPngSize,
   type QrRenderResult,
   type QrValues,
 } from "@/lib/qr-processing";
@@ -33,6 +36,8 @@ function QrContentFields({
   fieldError,
   logoDataUrl,
   onLogo,
+  showPassword,
+  onTogglePassword,
 }: {
   toolSlug: QrGeneratorSlug;
   locale: Locale;
@@ -41,6 +46,8 @@ function QrContentFields({
   fieldError: (key: string) => string | undefined;
   logoDataUrl: string;
   onLogo: (event: React.ChangeEvent<HTMLInputElement>) => void;
+  showPassword: boolean;
+  onTogglePassword: () => void;
 }) {
   const kind = QR_TOOL_DEFINITIONS[toolSlug].kind;
   const input = (key: string, type = "text", placeholder = "") => (
@@ -77,7 +84,27 @@ function QrContentFields({
             <option value="nopass">{tr(locale, "Open network", "开放网络")}</option>
           </select>
         </Field>
-        {values.security !== "nopass" && input("password", "password")}
+        {values.security !== "nopass" && (
+          <Field label={fieldLabel(locale, "password")} htmlFor="qr-password" error={fieldError("password")}>
+            <div className="flex gap-2">
+              <input
+                id="qr-password"
+                className={inputClass}
+                type={showPassword ? "text" : "password"}
+                value={String(values.password ?? "")}
+                onChange={(event) => update("password", event.target.value)}
+              />
+              <button
+                type="button"
+                aria-pressed={showPassword}
+                onClick={onTogglePassword}
+                className="shrink-0 rounded border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:border-teal-300 hover:text-teal-700"
+              >
+                {showPassword ? tr(locale, "Hide", "隐藏") : tr(locale, "Show", "显示")}
+              </button>
+            </div>
+          </Field>
+        )}
         <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
           <input type="checkbox" checked={Boolean(values.hidden)} onChange={(event) => update("hidden", event.target.checked)} className="h-4 w-4 accent-teal-600" />
           {fieldLabel(locale, "hidden")}
@@ -145,7 +172,17 @@ function QrContentFields({
   );
 }
 
-function DesignControls({ locale, design, setDesign }: { locale: Locale; design: QrDesignOptions; setDesign: (value: QrDesignOptions) => void }) {
+function DesignControls({
+  locale,
+  design,
+  setDesign,
+  hasLogo,
+}: {
+  locale: Locale;
+  design: QrDesignOptions;
+  setDesign: (value: QrDesignOptions) => void;
+  hasLogo: boolean;
+}) {
   const update = <K extends keyof QrDesignOptions>(key: K, value: QrDesignOptions[K]) => setDesign({ ...design, [key]: value });
   const styleLabels: Record<QrDesignOptions["dotStyle"], string> = {
     square: tr(locale, "Square", "方形"),
@@ -188,6 +225,15 @@ function DesignControls({ locale, design, setDesign }: { locale: Locale; design:
           <option value="Q">Q · 25%</option>
           <option value="H">H · 30%</option>
         </select>
+        {hasLogo && design.errorCorrectionLevel !== "H" ? (
+          <p role="alert" className="mt-2 rounded border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold leading-5 text-amber-900">
+            {tr(
+              locale,
+              "Logo overlay with error correction below H (30%) increases scan failure risk. Switching back to H is recommended.",
+              "带 Logo 时纠错级别低于 H（30%）会增加扫码失败风险，建议改回 H 级。",
+            )}
+          </p>
+        ) : null}
       </Field>
     </div>
   );
@@ -201,6 +247,9 @@ export default function QrGeneratorTool({ toolSlug, locale }: { toolSlug: QrGene
   const [result, setResult] = useState<QrRenderResult | null>(null);
   const [error, setError] = useState<{ field: string; message: string } | null>(null);
   const [copied, setCopied] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [pngSize, setPngSize] = useState<QrPngSize>(1024);
+  const [isExportingPng, setIsExportingPng] = useState(false);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -242,11 +291,33 @@ export default function QrGeneratorTool({ toolSlug, locale }: { toolSlug: QrGene
     const reader = new FileReader();
     reader.onload = () => {
       setLogoDataUrl(String(reader.result));
+      // 上传 Logo 后自动升级纠错级别到 H（30%），降低中心遮挡导致的扫码失败率。
+      setDesign((current) => ({ ...current, errorCorrectionLevel: "H" }));
       setError(null);
     };
     reader.onerror = () => setError({ field: "logo", message: tr(locale, "The logo could not be read.", "无法读取 Logo。") });
     reader.readAsDataURL(file);
   }, [locale]);
+
+  const downloadPng = useCallback(async () => {
+    if (!result || isExportingPng) return;
+    setIsExportingPng(true);
+    try {
+      const blob = await qrSvgToPngBlob(result.svg, pngSize);
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = `${toolSlug}-${pngSize}px.png`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      document.body.removeChild(anchor);
+      window.setTimeout(() => URL.revokeObjectURL(url), 0);
+    } catch {
+      setError({ field: "payload", message: tr(locale, "PNG export failed. Try downloading SVG instead.", "PNG 导出失败，可尝试改用 SVG 下载。") });
+    } finally {
+      setIsExportingPng(false);
+    }
+  }, [isExportingPng, locale, pngSize, result, toolSlug]);
 
   const copyPayload = useCallback(async () => {
     if (!result) return;
@@ -257,7 +328,7 @@ export default function QrGeneratorTool({ toolSlug, locale }: { toolSlug: QrGene
   return (
     <ToolFrame
       title={locale === "zh" ? definition.title.zh : definition.title.en}
-      intro={tr(locale, "Generate a static QR code locally with SVG preview and download.", "在本地生成静态二维码，支持 SVG 预览和下载。")}
+      intro={tr(locale, "Generate a static QR code locally with SVG and PNG preview and download.", "在本地生成静态二维码，支持 SVG / PNG 预览与下载。")}
       locale={locale}
     >
       <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
@@ -267,10 +338,20 @@ export default function QrGeneratorTool({ toolSlug, locale }: { toolSlug: QrGene
               <p className="text-sm font-black text-slate-950">{tr(locale, "Content", "内容")}</p>
               <button type="button" onClick={reset} className={secondaryButtonClass}>{tr(locale, "Load sample", "填入示例")}</button>
             </div>
-            <QrContentFields toolSlug={toolSlug} locale={locale} values={values} update={update} fieldError={fieldError} logoDataUrl={logoDataUrl} onLogo={handleLogo} />
+            <QrContentFields
+              toolSlug={toolSlug}
+              locale={locale}
+              values={values}
+              update={update}
+              fieldError={fieldError}
+              logoDataUrl={logoDataUrl}
+              onLogo={handleLogo}
+              showPassword={showPassword}
+              onTogglePassword={() => setShowPassword((current) => !current)}
+            />
             {error?.field === "payload" && <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error.message}</p>}
           </div>
-          <DesignControls locale={locale} design={design} setDesign={setDesign} />
+          <DesignControls locale={locale} design={design} setDesign={setDesign} hasLogo={toolSlug === "qr-code-with-logo" && Boolean(logoDataUrl)} />
         </div>
 
         <div className="space-y-4 rounded border border-slate-200 bg-white p-4">
@@ -290,11 +371,31 @@ export default function QrGeneratorTool({ toolSlug, locale }: { toolSlug: QrGene
               {result.warnings.map((warning) => (
                 <p key={warning} className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-800">{warning}</p>
               ))}
-              <div className="grid gap-2 sm:grid-cols-2">
-                <button type="button" className={primaryButtonClass} onClick={() => downloadText(result.svg, `${toolSlug}.svg`, "image/svg+xml")}>
-                  {tr(locale, "Download SVG", "下载 SVG")}
-                </button>
-                <button type="button" className={secondaryButtonClass} onClick={copyPayload}>
+              <div className="space-y-3">
+                <div>
+                  <p className="mb-2 text-xs font-bold text-slate-600">{tr(locale, "PNG resolution", "PNG 导出尺寸")}</p>
+                  <div className="grid grid-cols-3 gap-2">
+                    {QR_PNG_SIZES.map((size) => (
+                      <button
+                        key={size}
+                        type="button"
+                        onClick={() => setPngSize(size)}
+                        className={`rounded border px-2 py-1.5 text-xs font-bold ${pngSize === size ? "border-teal-600 bg-teal-50 text-teal-700" : "border-slate-300 bg-white text-slate-700 hover:border-teal-300"}`}
+                      >
+                        {size}px
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <button type="button" className={primaryButtonClass} disabled={isExportingPng} onClick={() => void downloadPng()}>
+                    {isExportingPng ? tr(locale, "Rendering PNG...", "正在生成 PNG...") : tr(locale, `Download PNG (${pngSize}px)`, `下载 PNG (${pngSize}px)`)}
+                  </button>
+                  <button type="button" className={secondaryButtonClass} onClick={() => downloadText(result.svg, `${toolSlug}.svg`, "image/svg+xml")}>
+                    {tr(locale, "Download SVG", "下载 SVG")}
+                  </button>
+                </div>
+                <button type="button" className={`${secondaryButtonClass} w-full`} onClick={copyPayload}>
                   {copied ? tr(locale, "Copied", "已复制") : tr(locale, "Copy payload", "复制内容")}
                 </button>
               </div>
