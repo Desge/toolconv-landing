@@ -101,6 +101,57 @@ const VIDEO_MIME: Record<VideoOutputFormat | "gif", string> = {
   gif: "image/gif",
 };
 
+/**
+ * 解析秒数或 HH:MM:SS / MM:SS 格式的媒体时间戳，无效时返回 null。
+ */
+export function parseMediaTimeSeconds(value: string): number | null {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  if (/^\d+(\.\d+)?$/.test(trimmed)) {
+    const seconds = Number(trimmed);
+    return Number.isFinite(seconds) && seconds >= 0 ? seconds : null;
+  }
+  const parts = trimmed.split(":");
+  if (parts.length < 2 || parts.length > 3) return null;
+  if (parts.some((part) => !/^\d+(\.\d+)?$/.test(part))) return null;
+  const nums = parts.map(Number);
+  if (parts.length === 2) {
+    const [minutes, seconds] = nums;
+    if (seconds >= 60) return null;
+    return minutes * 60 + seconds;
+  }
+  const [hours, minutes, seconds] = nums;
+  if (minutes >= 60 || seconds >= 60) return null;
+  return hours * 3600 + minutes * 60 + seconds;
+}
+
+export function validateMediaTimeRange(startTime?: string, endTime?: string): {
+  valid: boolean;
+  startSeconds?: number;
+  endSeconds?: number;
+  error?: string;
+} {
+  const rawStart = (startTime || "").trim();
+  const rawEnd = (endTime || "").trim();
+  const startSeconds = rawStart ? parseMediaTimeSeconds(rawStart) : undefined;
+  const endSeconds = rawEnd ? parseMediaTimeSeconds(rawEnd) : undefined;
+
+  if (rawStart && startSeconds === null) {
+    return { valid: false, error: "Invalid start time. Use seconds or HH:MM:SS." };
+  }
+  if (rawEnd && endSeconds === null) {
+    return { valid: false, error: "Invalid end time. Use seconds or HH:MM:SS." };
+  }
+  if (startSeconds !== undefined && startSeconds !== null && endSeconds !== undefined && endSeconds !== null && endSeconds <= startSeconds) {
+    return { valid: false, error: "End time must be greater than start time." };
+  }
+  return {
+    valid: true,
+    startSeconds: startSeconds ?? undefined,
+    endSeconds: endSeconds ?? undefined,
+  };
+}
+
 export function isMigratedAudioTool(slug: string): slug is AudioToolSlug {
   return AUDIO_TOOL_SLUGS.has(slug as AudioToolSlug);
 }
@@ -228,12 +279,20 @@ export function buildMediaCommand(slug: MediaToolSlug, inputNames: string[], opt
   }
 
   if (slug === "video-to-gif") {
+    const range = validateMediaTimeRange(options.startTime, options.endTime);
+    if (!range.valid) throw new Error(range.error || "Invalid time range.");
     const outputName = options.outputName || "output.gif";
+    const seekArgs: string[] = [];
+    const rawStart = (options.startTime || "").trim();
+    const rawEnd = (options.endTime || "").trim();
+    // -ss / -to 放在 -i 之前做快速定位裁剪，仅在用户填写时添加参数。
+    if (rawStart) seekArgs.push("-ss", rawStart);
+    if (rawEnd) seekArgs.push("-to", rawEnd);
     return {
       outputName,
       outputMime: VIDEO_MIME.gif,
       outputExtension: "gif",
-      args: ["-i", inputName, "-vf", `fps=${options.fps || 10},scale=${options.gifWidth || 360}:-1:flags=lanczos`, "-loop", "0", outputName],
+      args: [...seekArgs, "-i", inputName, "-vf", `fps=${options.fps || 10},scale=${options.gifWidth || 360}:-1:flags=lanczos`, "-loop", "0", outputName],
     };
   }
 

@@ -10,6 +10,8 @@ import {
   isMigratedAudioTool,
   isMigratedMediaTool,
   isMigratedVideoTool,
+  parseMediaTimeSeconds,
+  validateMediaTimeRange,
 } from "./media-processing";
 
 const hasFfmpeg = spawnSync("ffmpeg", ["-version"], { stdio: "ignore" }).status === 0
@@ -128,4 +130,26 @@ test("atempoFilter chains speeds outside one FFmpeg atempo range", () => {
   assert.equal(atempoFilter(4), "atempo=2,atempo=2");
   assert.equal(atempoFilter(0.25), "atempo=0.5,atempo=0.5");
   assert.throws(() => atempoFilter(0), /greater than zero/);
+});
+
+test("video-to-gif validates and applies optional start/end trim arguments", () => {
+  assert.equal(parseMediaTimeSeconds("12.5"), 12.5);
+  assert.equal(parseMediaTimeSeconds("01:05"), 65);
+  assert.equal(parseMediaTimeSeconds("00:02:10"), 130);
+  assert.equal(parseMediaTimeSeconds("00:75:00"), null);
+  assert.equal(parseMediaTimeSeconds("abc"), null);
+
+  assert.equal(validateMediaTimeRange("", "").valid, true);
+  assert.equal(validateMediaTimeRange("00:00:02", "00:00:07").valid, true);
+  assert.equal(validateMediaTimeRange("00:00:07", "00:00:02").valid, false);
+  assert.equal(validateMediaTimeRange("5", "5").valid, false);
+
+  const trimmed = buildMediaCommand("video-to-gif", ["clip.mp4"], {
+    startTime: "00:00:02",
+    endTime: "00:00:07",
+    fps: 10,
+    gifWidth: 320,
+  });
+  assert.deepEqual(trimmed.args.slice(0, 6), ["-ss", "00:00:02", "-to", "00:00:07", "-i", "clip.mp4"]);
+  assert.throws(() => buildMediaCommand("video-to-gif", ["clip.mp4"], { startTime: "10", endTime: "5" }), /greater than/);
 });

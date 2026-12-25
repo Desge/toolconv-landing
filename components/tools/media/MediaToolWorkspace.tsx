@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Locale } from "@/lib/locale";
 import FileDropzone from "@/components/tools/FileDropzone";
 import {
   buildMediaCommand,
   isMigratedAudioTool,
+  validateMediaTimeRange,
   type AudioOutputFormat,
   type MediaRotation,
   type MediaToolSlug,
@@ -267,6 +268,44 @@ function downloadResult(result: MediaResult): void {
   URL.revokeObjectURL(url);
 }
 
+function MediaResultItem({ result, locale }: { result: MediaResult; locale: Locale }) {
+  const [previewUrl, setPreviewUrl] = useState("");
+
+  // 统一在 effect 中创建并回收 ObjectURL，避免重渲染造成内存泄漏。
+  useEffect(() => {
+    const url = URL.createObjectURL(result.blob);
+    setPreviewUrl(url);
+    return () => {
+      URL.revokeObjectURL(url);
+    };
+  }, [result.blob]);
+
+  return (
+    <div className="rounded border border-emerald-200 bg-white p-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="truncate text-sm font-black text-slate-950">{result.name}</p>
+          <p className="mt-1 text-xs text-slate-500">
+            {formatFileSize(result.originalSize, locale)} {label(locale, "to", "到")} {formatFileSize(result.resultSize, locale)}
+          </p>
+        </div>
+        <button type="button" onClick={() => downloadResult(result)} className="rounded bg-emerald-700 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-800">
+          {label(locale, "Download", "下载")}
+        </button>
+      </div>
+      {previewUrl && result.mime.startsWith("audio/") ? <audio controls src={previewUrl} className="mt-3 w-full" /> : null}
+      {previewUrl && result.mime.startsWith("video/") ? <video controls src={previewUrl} className="mt-3 max-h-80 w-full rounded bg-slate-950" /> : null}
+      {previewUrl && result.mime.startsWith("image/") ? (
+        <img
+          src={previewUrl}
+          alt={result.name}
+          className="mt-3 max-h-80 w-full rounded border border-slate-200 bg-slate-950 object-contain"
+        />
+      ) : null}
+    </div>
+  );
+}
+
 function ResultPanel({ results, locale }: { results: MediaResult[]; locale: Locale }) {
   if (!results.length) {
     return (
@@ -282,21 +321,7 @@ function ResultPanel({ results, locale }: { results: MediaResult[]; locale: Loca
       </p>
       <div className="mt-3 space-y-2">
         {results.map((result) => (
-          <div key={result.name} className="rounded border border-emerald-200 bg-white p-3">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="min-w-0">
-                <p className="truncate text-sm font-black text-slate-950">{result.name}</p>
-                <p className="mt-1 text-xs text-slate-500">
-                  {formatFileSize(result.originalSize, locale)} {label(locale, "to", "到")} {formatFileSize(result.resultSize, locale)}
-                </p>
-              </div>
-              <button type="button" onClick={() => downloadResult(result)} className="rounded bg-emerald-700 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-800">
-                {label(locale, "Download", "下载")}
-              </button>
-            </div>
-            {result.mime.startsWith("audio/") ? <audio controls src={URL.createObjectURL(result.blob)} className="mt-3 w-full" /> : null}
-            {result.mime.startsWith("video/") ? <video controls src={URL.createObjectURL(result.blob)} className="mt-3 max-h-80 w-full rounded bg-slate-950" /> : null}
-          </div>
+          <MediaResultItem key={`${result.name}-${result.resultSize}`} result={result} locale={locale} />
         ))}
       </div>
     </div>
@@ -310,8 +335,8 @@ export default function MediaToolWorkspace({ toolSlug, locale }: { toolSlug: Med
   const [audioFormat, setAudioFormat] = useState<AudioOutputFormat>("mp3");
   const [videoFormat, setVideoFormat] = useState<VideoOutputFormat>("mp4");
   const [bitrate, setBitrate] = useState("192k");
-  const [startTime, setStartTime] = useState(toolSlug.startsWith("video") ? "00:00:00" : "0");
-  const [endTime, setEndTime] = useState(toolSlug.startsWith("video") ? "00:00:10" : "30");
+  const [startTime, setStartTime] = useState(toolSlug === "video-to-gif" ? "" : toolSlug.startsWith("video") ? "00:00:00" : "0");
+  const [endTime, setEndTime] = useState(toolSlug === "video-to-gif" ? "" : toolSlug.startsWith("video") ? "00:00:10" : "30");
   const [volume, setVolume] = useState(1.5);
   const [speed, setSpeed] = useState(1.25);
   const [crf, setCrf] = useState(30);
@@ -344,6 +369,17 @@ export default function MediaToolWorkspace({ toolSlug, locale }: { toolSlug: Med
     if (toolSlug === "video-subtitles" && !subtitleFile) {
       setError(label(locale, "Choose an SRT subtitle file.", "请选择 SRT 字幕文件。"));
       return;
+    }
+    if (["audio-trim", "video-trim", "video-to-gif"].includes(toolSlug)) {
+      const rangeCheck = validateMediaTimeRange(startTime, endTime);
+      if (!rangeCheck.valid) {
+        setError(
+          rangeCheck.error?.includes("greater than")
+            ? label(locale, "End time must be greater than start time.", "结束时间必须大于开始时间。")
+            : label(locale, rangeCheck.error || "Invalid time range.", "时间格式无效，请使用秒数或 HH:MM:SS。"),
+        );
+        return;
+      }
     }
     setIsProcessing(true);
     setError("");
@@ -388,7 +424,7 @@ export default function MediaToolWorkspace({ toolSlug, locale }: { toolSlug: Med
 
   const showAudioFormat = ["audio-convert", "audio-trim", "audio-extract", "video-extract-audio"].includes(toolSlug);
   const showVideoFormat = toolSlug === "video-convert";
-  const showTimeRange = ["audio-trim", "video-trim"].includes(toolSlug);
+  const showTimeRange = ["audio-trim", "video-trim", "video-to-gif"].includes(toolSlug);
   const showBitrate = ["audio-convert", "audio-compress", "audio-volume", "audio-speed", "audio-extract", "video-extract-audio"].includes(toolSlug);
   const showVolume = ["audio-volume", "video-volume"].includes(toolSlug);
   const showSpeed = ["audio-speed", "video-speed"].includes(toolSlug);
@@ -457,15 +493,26 @@ export default function MediaToolWorkspace({ toolSlug, locale }: { toolSlug: Med
           ) : null}
 
           {showTimeRange ? (
-            <div className="grid gap-4 sm:grid-cols-2">
-              <label>
-                <span className="mb-2 block text-sm font-bold text-slate-700">{label(locale, "Start time", "开始时间")}</span>
-                <input className={inputClass} value={startTime} onChange={(event) => setStartTime(event.target.value)} placeholder={toolSlug === "audio-trim" ? "0" : "00:00:00"} />
-              </label>
-              <label>
-                <span className="mb-2 block text-sm font-bold text-slate-700">{label(locale, "End time", "结束时间")}</span>
-                <input className={inputClass} value={endTime} onChange={(event) => setEndTime(event.target.value)} placeholder={toolSlug === "audio-trim" ? "30" : "00:00:10"} />
-              </label>
+            <div className="space-y-2">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label>
+                  <span className="mb-2 block text-sm font-bold text-slate-700">
+                    {toolSlug === "video-to-gif" ? label(locale, "Start time (optional)", "开始时间（可选）") : label(locale, "Start time", "开始时间")}
+                  </span>
+                  <input className={inputClass} value={startTime} onChange={(event) => setStartTime(event.target.value)} placeholder={toolSlug === "audio-trim" ? "0" : "00:00:00"} />
+                </label>
+                <label>
+                  <span className="mb-2 block text-sm font-bold text-slate-700">
+                    {toolSlug === "video-to-gif" ? label(locale, "End time (optional)", "结束时间（可选）") : label(locale, "End time", "结束时间")}
+                  </span>
+                  <input className={inputClass} value={endTime} onChange={(event) => setEndTime(event.target.value)} placeholder={toolSlug === "audio-trim" ? "30" : toolSlug === "video-to-gif" ? "00:00:05" : "00:00:10"} />
+                </label>
+              </div>
+              {toolSlug === "video-to-gif" ? (
+                <p className="text-xs leading-5 text-slate-500">
+                  {label(locale, "Leave blank to convert the full clip, or set Start/End (e.g. 00:00:02 to 00:00:07) for a faster, smaller GIF.", "留空将转换完整视频；填入起止时间（如 00:00:02 到 00:00:07）可更快生成更小 GIF。")}
+                </p>
+              ) : null}
             </div>
           ) : null}
 
