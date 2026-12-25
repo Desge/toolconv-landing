@@ -777,6 +777,47 @@ export function isMigratedDataTool(slug: string): slug is DataToolSlug {
   ].includes(slug);
 }
 
+const INDENT_ENABLED_TOOLS = new Set<DataToolSlug>([
+  "json-formatter-validator",
+  "json-to-xml",
+  "xml-to-json",
+  "csv-to-json",
+  "json-to-yaml",
+  "yaml-to-json",
+  "xml-formatter",
+  "yaml-validator",
+]);
+
+/**
+ * 仅在缩进参数确实会影响输出的工具中展示缩进选项。
+ */
+export function supportsIndentOption(slug: DataToolSlug): boolean {
+  return INDENT_ENABLED_TOOLS.has(slug);
+}
+
+export function composeJsonDiffInput(left: string, right: string): string {
+  if (!left.trim() || !right.trim()) {
+    throw new DataProcessingError("Enter JSON in both Left and Right panels.", "empty-input");
+  }
+  return `${left.trim()}\n---\n${right.trim()}`;
+}
+
+export function composeRegexTesterInput(pattern: string, flags: string, testString: string): string {
+  const trimmedPattern = pattern.trim();
+  if (!trimmedPattern) {
+    throw new DataProcessingError("Enter a regular expression pattern.", "invalid-regex");
+  }
+  const safeFlags = Array.from(new Set(flags.replace(/[^dgimsuvy]/g, "").split(""))).join("");
+  return `/${trimmedPattern}/${safeFlags}\n---\n${testString}`;
+}
+
+export function mergeCsvFileTexts(files: Array<{ content: string }>): string {
+  return files
+    .map((file) => file.content.trim())
+    .filter(Boolean)
+    .join("\n---\n");
+}
+
 export function getDataToolSample(slug: DataToolSlug): string {
   const samples: Record<DataToolSlug, string> = {
     "json-formatter-validator": "{\"project\":\"ToolConv\",\"private\":true,\"formats\":[\"JSON\",\"CSV\",\"YAML\"],\"stats\":{\"tools\":148}}",

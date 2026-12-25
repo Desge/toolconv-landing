@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { DataProcessingError, isMigratedDataTool, processDataTool } from "./data-processing";
+import {
+  DataProcessingError,
+  composeJsonDiffInput,
+  composeRegexTesterInput,
+  isMigratedDataTool,
+  mergeCsvFileTexts,
+  processDataTool,
+  supportsIndentOption,
+} from "./data-processing";
 
 test("formats and sorts JSON", () => {
   const result = processDataTool("json-formatter-validator", "{\"b\":2,\"a\":1}", { sortKeys: true, indent: 2 });
@@ -105,4 +113,33 @@ test("reports invalid JSON", () => {
     () => processDataTool("json-formatter-validator", "{bad", {}),
     (error) => error instanceof DataProcessingError && error.code === "invalid-json"
   );
+});
+
+test("supportsIndentOption enables indent only for formatting tools", () => {
+  assert.equal(supportsIndentOption("json-formatter-validator"), true);
+  assert.equal(supportsIndentOption("json-to-yaml"), true);
+  assert.equal(supportsIndentOption("xml-formatter"), true);
+  assert.equal(supportsIndentOption("json-diff"), false);
+  assert.equal(supportsIndentOption("regex-tester"), false);
+  assert.equal(supportsIndentOption("sql-formatter"), false);
+  assert.equal(supportsIndentOption("csv-viewer"), false);
+  assert.equal(supportsIndentOption("csv-merge"), false);
+  assert.equal(supportsIndentOption("csv-remove-duplicates"), false);
+});
+
+test("helper composers support split json-diff, regex-tester, and multi-file csv-merge", () => {
+  const diffInput = composeJsonDiffInput('{"a":1}', '{"a":2}');
+  const diff = processDataTool("json-diff", diffInput);
+  assert.match(diff.output, /\$\.a changed: 1 -> 2/);
+
+  const regexInput = composeRegexTesterInput("ab+", "gi", "ab abb ABBB");
+  const regex = processDataTool("regex-tester", regexInput);
+  assert.match(regex.output, /3 matches|index 7/);
+
+  const mergedInput = mergeCsvFileTexts([
+    { content: "id,name\n1,Ada\n" },
+    { content: "id,name\n2,Grace\n" },
+  ]);
+  const merged = processDataTool("csv-merge", mergedInput);
+  assert.equal(merged.output, "id,name\n1,Ada\n2,Grace");
 });
