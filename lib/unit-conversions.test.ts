@@ -49,6 +49,11 @@ test("registers all ten unit converter workspaces with expected units", () => {
   assert.equal(cfg("temperature-converter").units.length, 4);
   assert.equal(cfg("volume-converter").units.length, 11);
   assert.equal(cfg("data-storage-converter").units.length, 12);
+  assert.equal(cfg("area-converter").units.length, 9);
+  assert.equal(cfg("speed-converter").units.length, 6);
+  assert.equal(cfg("time-converter").units.length, 8);
+  assert.equal(cfg("pressure-converter").units.length, 9);
+  assert.equal(cfg("energy-converter").units.length, 9);
 });
 
 test("matches authoritative NIST / SI reference values across batch-1 and other categories", () => {
@@ -100,14 +105,53 @@ test("matches authoritative NIST / SI reference values across batch-1 and other 
   approx(convertUnit(data, 1, "pib", "tib"), 1024, 1e-12);
   approx(convertUnit(data, 1, "tb", "gib"), 1e12 / (1024 ** 3), 1e-9);
 
-  // Remaining 5 categories exactness checks
-  approx(convertUnit(cfg("speed-converter"), 3.6, "kph", "mps"), 1, 1e-12);
-  approx(convertUnit(cfg("speed-converter"), 100, "kph", "mph"), 100 / 1.609344, 1e-9);
-  approx(convertUnit(cfg("speed-converter"), 1, "knot", "kph"), 1.852, 1e-12);
-  approx(convertUnit(cfg("area-converter"), 1, "acre", "sqft"), 43560, 1e-9);
-  approx(convertUnit(cfg("time-converter"), 1, "day", "s"), 86400, 1e-12);
-  approx(convertUnit(cfg("pressure-converter"), 1, "bar", "psi"), 14.503773773020923, 1e-9);
-  approx(convertUnit(cfg("energy-converter"), 1, "kwh", "j"), 3_600_000, 1e-12);
+  // Batch-2 candidate categories: area, speed, time, pressure, energy exact & authoritative checks
+  const area = cfg("area-converter");
+  approx(convertUnit(area, 1, "sqcm", "sqmm"), 100, 1e-12);
+  approx(convertUnit(area, 1, "sqm", "sqmm"), 1_000_000, 1e-9);
+  approx(convertUnit(area, 1, "sqinch", "sqmm"), 645.16, 1e-12);
+  approx(convertUnit(area, 1, "sqinch", "sqcm"), 6.4516, 1e-12);
+  approx(convertUnit(area, 1, "sqft", "sqinch"), 144, 1e-9);
+  approx(convertUnit(area, 1, "sqyd", "sqft"), 9, 1e-9);
+  approx(convertUnit(area, 1, "acre", "sqft"), 43560, 1e-9);
+  approx(convertUnit(area, 1, "ha", "sqm"), 10000, 1e-12);
+  approx(convertUnit(area, 1, "sqkm", "ha"), 100, 1e-12);
+
+  const speed = cfg("speed-converter");
+  approx(convertUnit(speed, 3.6, "kph", "mps"), 1, 1e-12);
+  approx(convertUnit(speed, 100, "kph", "mph"), 100 / 1.609344, 1e-9);
+  approx(convertUnit(speed, 1, "knot", "kph"), 1.852, 1e-12);
+  approx(convertUnit(speed, 1, "fps", "mps"), 0.3048, 1e-12);
+  approx(convertUnit(speed, 1, "mach", "mps"), 340.29, 1e-12);
+  approx(convertUnit(speed, 1, "mach", "kph"), 340.29 * 3.6, 1e-9);
+
+  const time = cfg("time-converter");
+  approx(convertUnit(time, 1, "s", "ms"), 1000, 1e-12);
+  approx(convertUnit(time, 1, "minute", "ms"), 60000, 1e-9);
+  approx(convertUnit(time, 1, "day", "s"), 86400, 1e-12);
+  approx(convertUnit(time, 1, "week", "day"), 7, 1e-12);
+  approx(convertUnit(time, 1, "year", "day"), 365.2425, 1e-12);
+  approx(convertUnit(time, 1, "year", "month"), 12, 1e-12);
+  approx(convertUnit(time, 1, "month", "day"), 30.436875, 1e-12);
+
+  const pressure = cfg("pressure-converter");
+  approx(convertUnit(pressure, 1, "bar", "mbar"), 1000, 1e-12);
+  approx(convertUnit(pressure, 1, "mbar", "pa"), 100, 1e-12);
+  approx(convertUnit(pressure, 1, "atm", "mbar"), 1013.25, 1e-12);
+  approx(convertUnit(pressure, 1, "atm", "torr"), 760, 1e-12);
+  approx(convertUnit(pressure, 1, "torr", "pa"), 101_325 / 760, 1e-12);
+  approx(convertUnit(pressure, 1, "mmhg", "pa"), 133.322387415, 1e-12);
+  approx(convertUnit(pressure, 1, "bar", "psi"), 14.503773773020923, 1e-9);
+  approx(convertUnit(pressure, 1, "mpa", "bar"), 10, 1e-12);
+
+  const energy = cfg("energy-converter");
+  approx(convertUnit(energy, 1, "kwh", "j"), 3_600_000, 1e-12);
+  approx(convertUnit(energy, 1, "kwh", "wh"), 1000, 1e-12);
+  approx(convertUnit(energy, 1, "kcal", "cal"), 1000, 1e-12);
+  approx(convertUnit(energy, 1, "cal", "j"), 4.184, 1e-12);
+  approx(convertUnit(energy, 1, "btu", "j"), 1055.05585262, 1e-12);
+  approx(convertUnit(energy, 1, "ev", "j"), 1.602176634e-19, 1e-30);
+  approx(convertUnit(energy, 1, "ftlb", "j"), 1.3558179483314004, 1e-12);
 });
 
 test("round-trip conversion preserves precision across all 10 categories", () => {
@@ -190,6 +234,15 @@ test("generates dynamic formulas without IEEE 754 noise for all pairs", () => {
   assert.equal(getConversionFormula(data, "kb", "byte"), "B = KB × 1,000 (1 KB = 1,000 B)");
   assert.equal(getConversionFormula(data, "bit", "byte"), "B = b ÷ 8 (1 b = 0.125 B)");
 
+  // Dynamic formula assertions for newly added batch-2 units
+  assert.equal(getConversionFormula(cfg("area-converter"), "sqinch", "sqmm"), "mm² = in² × 645.16 (1 in² = 645.16 mm²)");
+  assert.equal(getConversionFormula(cfg("speed-converter"), "mach", "mps"), "m/s = Mach × 340.29 (1 Mach = 340.29 m/s)");
+  assert.equal(getConversionFormula(cfg("time-converter"), "s", "ms"), "ms = s × 1,000 (1 s = 1,000 ms)");
+  assert.equal(getConversionFormula(cfg("time-converter"), "ms", "s"), "s = ms ÷ 1,000 (1 ms = 0.001 s)");
+  assert.equal(getConversionFormula(cfg("pressure-converter"), "bar", "mbar"), "mbar = bar × 1,000 (1 bar = 1,000 mbar)");
+  assert.equal(getConversionFormula(cfg("pressure-converter"), "atm", "torr"), "Torr = atm × 760 (1 atm = 760 Torr)");
+  assert.match(getConversionFormula(cfg("energy-converter"), "ftlb", "j"), /^J ≈ ft·lbf × 1\.35582/);
+
   // Ensure every single pair across all 10 categories produces a non-empty formula
   for (const config of Object.values(UNIT_CONVERTERS)) {
     for (const from of config.units) {
@@ -233,4 +286,31 @@ test("validates shareable URL query state and falls back safely", () => {
     value: "1",
   });
   assert.equal(buildUnitShareQuery(length, { from: "in", to: "cm", value: "10" }), "?from=in&to=cm&v=10");
+
+  // Validate query state resolution for newly added batch-2 unit keys
+  assert.deepEqual(resolveInitialUnitState(cfg("area-converter"), { from: "sqinch", to: "sqmm", v: "2" }), {
+    from: "sqinch",
+    to: "sqmm",
+    value: "2",
+  });
+  assert.deepEqual(resolveInitialUnitState(cfg("speed-converter"), { from: "mach", to: "kph", v: "0.85" }), {
+    from: "mach",
+    to: "kph",
+    value: "0.85",
+  });
+  assert.deepEqual(resolveInitialUnitState(cfg("time-converter"), { from: "ms", to: "s", v: "2500" }), {
+    from: "ms",
+    to: "s",
+    value: "2500",
+  });
+  assert.deepEqual(resolveInitialUnitState(cfg("pressure-converter"), { from: "mbar", to: "torr", v: "1013.25" }), {
+    from: "mbar",
+    to: "torr",
+    value: "1013.25",
+  });
+  assert.deepEqual(resolveInitialUnitState(cfg("energy-converter"), { from: "ftlb", to: "j", v: "100" }), {
+    from: "ftlb",
+    to: "j",
+    value: "100",
+  });
 });

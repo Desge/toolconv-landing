@@ -1483,9 +1483,15 @@ export const ALL_TOOLS: ToolIndexMeta[] = [
     category: "unit",
     subdomain: "unit",
     icon: "🏎️",
-    title: { en: "Speed Converter", zh: "\u901f\u5ea6\u6362\u7b97" },
-    description: { en: "Convert between speed units: km/h, mph, m/s, knots. Free online converter — no sign-up required.", zh: "\u5728 km/h\u3001mph\u3001m/s\u3001\u8282\u7b49\u901f\u5ea6\u5355\u4f4d\u95f4\u6362\u7b97\u3002 \u514d\u8d39\u5728\u7ebf\u6362\u7b97\u5668\uff0c\u65e0\u9700\u6ce8\u518c\u3002" },
-    keywords: { en: ["speed converter"], zh: ["\u901f\u5ea6\u6362\u7b97"] },
+    title: { en: "Speed Converter", zh: "速度换算" },
+    description: {
+      en: "Convert m/s, km/h, mph, ft/s, knots, and sea-level Mach with exact SI/aviation factors, live formulas, and quick tables locally.",
+      zh: "按 SI 与航行标准系数在线换算 m/s、km/h、mph、ft/s、节与海平面标准马赫，支持双向实时输入、动态公式与速查表，纯本地零上传。",
+    },
+    keywords: {
+      en: ["speed converter", "km/h to mph", "mph to km/h", "knots to mph", "m/s to km/h", "mach to km/h"],
+      zh: ["速度换算", "公里每小时转英里每小时", "节转公里每小时", "马赫换算", "米每秒转公里每小时"],
+    },
   },
   {
     slug: "area-converter",
@@ -1493,9 +1499,15 @@ export const ALL_TOOLS: ToolIndexMeta[] = [
     category: "unit",
     subdomain: "unit",
     icon: "📐",
-    title: { en: "Area Converter", zh: "\u9762\u79ef\u6362\u7b97" },
-    description: { en: "Convert between area units: sqm, sqft, acres, hectares. Free online converter — no sign-up required.", zh: "\u5728\u5e73\u65b9\u7c73\u3001\u5e73\u65b9\u82f1\u5c3a\u3001\u82f1\u4ea9\u3001\u516c\u9877\u7b49\u9762\u79ef\u5355\u4f4d\u95f4\u6362\u7b97\u3002 \u514d\u8d39\u5728\u7ebf\u6362\u7b97\u5668\uff0c\u65e0\u9700\u6ce8\u518c\u3002" },
-    keywords: { en: ["area converter"], zh: ["\u9762\u79ef\u6362\u7b97"] },
+    title: { en: "Area Converter", zh: "面积换算" },
+    description: {
+      en: "Convert mm², cm², m², km², in², ft², yd², acres, and hectares with exact squared NIST/SI factors, live formulas, and quick tables.",
+      zh: "按 NIST 与 SI 精确平方系数换算 mm²、cm²、m²、km²、in²、ft²、yd²、英亩与公顷，支持双向输入、实时公式与全单位对照。",
+    },
+    keywords: {
+      en: ["area converter", "sqm to sqft", "sqft to sqm", "acres to hectares", "sq in to sq mm", "square meter converter"],
+      zh: ["面积换算", "平方米转平方英尺", "英亩转公顷", "平方英寸转平方毫米", "平方公里转公顷"],
+    },
   },
   {
     slug: "volume-converter",
@@ -1519,9 +1531,15 @@ export const ALL_TOOLS: ToolIndexMeta[] = [
     category: "unit",
     subdomain: "unit",
     icon: "⏰",
-    title: { en: "Time Converter", zh: "\u65f6\u95f4\u6362\u7b97" },
-    description: { en: "Convert between time units: seconds, minutes, hours, days. Free online converter — no sign-up required.", zh: "\u5728\u79d2\u3001\u5206\u949f\u3001\u5c0f\u65f6\u3001\u5929\u7b49\u65f6\u95f4\u5355\u4f4d\u95f4\u6362\u7b97\u3002 \u514d\u8d39\u5728\u7ebf\u6362\u7b97\u5668\uff0c\u65e0\u9700\u6ce8\u518c\u3002" },
-    keywords: { en: ["time converter"], zh: ["\u65f6\u95f4\u6362\u7b97"] },
+    title: { en: "Time Converter", zh: "时间换算" },
+    description: {
+      en: "Convert milliseconds, seconds, minutes, hours, days, weeks, average Gregorian months, and years locally with live formulas and tables.",
+      zh: "精确换算毫秒、秒、分钟、小时、天、周及格里高利平均月与年，支持双向输入、动态公式与常用时长速查表，纯浏览器本地运行。",
+    },
+    keywords: {
+      en: ["time converter", "ms to seconds", "hours to minutes", "days to hours", "seconds to days", "duration converter"],
+      zh: ["时间换算", "毫秒转秒", "小时转分钟", "天转小时", "秒转天", "时长换算"],
+    },
   },
   {
     slug: "data-storage-converter",
@@ -1545,9 +1563,15 @@ export const ALL_TOOLS: ToolIndexMeta[] = [
     category: "unit",
     subdomain: "unit",
     icon: "🎈",
-    title: { en: "Pressure Converter", zh: "\u538b\u529b\u6362\u7b97" },
-    description: { en: "Convert between pressure units: Pa, bar, PSI, atm. Free online converter — no sign-up required.", zh: "\u5728\u5e15\u65af\u5361\u3001\u5df4\u3001PSI\u3001\u5927\u6c14\u538b\u7b49\u538b\u529b\u5355\u4f4d\u95f4\u6362\u7b97\u3002 \u514d\u8d39\u5728\u7ebf\u6362\u7b97\u5668\uff0c\u65e0\u9700\u6ce8\u518c\u3002" },
-    keywords: { en: ["pressure converter"], zh: ["\u538b\u529b\u6362\u7b97"] },
+    title: { en: "Pressure Converter", zh: "压力换算" },
+    description: {
+      en: "Convert Pa, kPa, MPa, bar, mbar (hPa), PSI, atm, mmHg, and Torr with exact SI/NIST definitions, live formulas, and quick tables.",
+      zh: "按 SI 与 NIST 精确定义换算 Pa、kPa、MPa、bar、mbar（hPa）、PSI、atm、mmHg 与 Torr，支持双向输入与实时公式。",
+    },
+    keywords: {
+      en: ["pressure converter", "bar to psi", "psi to kpa", "mbar to atm", "mmhg to torr", "pascal converter"],
+      zh: ["压力换算", "压强换算", "巴转PSI", "PSI转千帕", "毫巴转大气压", "毫米汞柱转托"],
+    },
   },
   {
     slug: "energy-converter",
@@ -1555,9 +1579,15 @@ export const ALL_TOOLS: ToolIndexMeta[] = [
     category: "unit",
     subdomain: "unit",
     icon: "⚡",
-    title: { en: "Energy Converter", zh: "\u80fd\u91cf\u6362\u7b97" },
-    description: { en: "Convert between energy units: joules, calories, kWh, BTU. Free online converter — no sign-up required.", zh: "\u5728\u7126\u8033\u3001\u5361\u8def\u91cc\u3001\u5343\u74e6\u65f6\u3001BTU \u7b49\u80fd\u91cf\u5355\u4f4d\u95f4\u6362\u7b97\u3002 \u514d\u8d39\u5728\u7ebf\u6362\u7b97\u5668\uff0c\u65e0\u9700\u6ce8\u518c\u3002" },
-    keywords: { en: ["energy converter"], zh: ["\u80fd\u91cf\u6362\u7b97"] },
+    title: { en: "Energy Converter", zh: "能量换算" },
+    description: {
+      en: "Convert joules, kJ, calories, kcal, Wh, kWh, BTU, electronvolts, and foot-pounds with exact SI/NIST factors locally in your browser.",
+      zh: "按 SI 与 NIST 精确系数换算焦耳、千焦、卡、千卡、瓦时、千瓦时、BTU、电子伏特与英尺磅，支持双向实时计算与全单位对照。",
+    },
+    keywords: {
+      en: ["energy converter", "kwh to joules", "kcal to kj", "btu to kwh", "ft-lbf to joules", "ev to joules"],
+      zh: ["能量换算", "千瓦时转焦耳", "千卡转千焦", "BTU换算", "英尺磅转焦耳", "电子伏特转焦耳"],
+    },
   }
 ];
 

@@ -292,6 +292,16 @@ export default function UnitConverterTool({
               {isZh ? "美制习惯单位 (US customary)" : "US customary & metric"}
             </span>
           )}
+          {config.slug === "speed-converter" && (
+            <span className="rounded bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-700">
+              {isZh ? "Mach ≈ 340.29 m/s（海平面标准）" : "Mach ≈ 340.29 m/s (sea level)"}
+            </span>
+          )}
+          {config.slug === "time-converter" && (
+            <span className="rounded bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-700">
+              {isZh ? "平均格里高利年 = 365.2425 天" : "Avg Gregorian year = 365.2425 d"}
+            </span>
+          )}
           <button
             type="button"
             onClick={handleCopyShareLink}
