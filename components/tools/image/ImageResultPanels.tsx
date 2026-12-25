@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { buildFaviconZipBytes, buildGridZipBytes } from "@/lib/favicon-pack";
 import {
+  computeSizeDelta,
   downloadBlob,
   formatFileSize,
   type FaviconResult,
@@ -11,16 +12,27 @@ import {
   type ImageProcessResult,
   type ImageTileResult,
 } from "@/lib/image-processing";
+import ImageCompareSlider from "./ImageCompareSlider";
 import { INSTAGRAM_GRID_LAYOUTS, outputFilename } from "./shared";
+
+export interface TargetSizeFeedback {
+  reached: boolean;
+  targetBytes: number;
+  rounds: number;
+  quality: number;
+  reason?: "reached" | "min-quality-exceeded" | "cancelled";
+  suggestedWidth?: number;
+}
 
 export function ImageResultPanels({
   isZh,
   toolSlug,
   file,
+  sourceUrl,
   result,
   format,
-  savings,
   downloadPrefix,
+  targetFeedback,
   paletteColors,
   downloadPalettePng,
   base64Text,
@@ -37,10 +49,11 @@ export function ImageResultPanels({
   isZh: boolean;
   toolSlug: string;
   file: File;
+  sourceUrl?: string;
   result: ImageProcessResult | null;
   format: ImageOutputFormat;
-  savings: number;
   downloadPrefix: string;
+  targetFeedback?: TargetSizeFeedback | null;
   paletteColors: ImagePaletteColor[];
   downloadPalettePng: () => void;
   base64Text: string;
@@ -298,27 +311,67 @@ export function ImageResultPanels({
         </div>
       )}
 
-      {result && (
-        <div className="rounded border border-slate-200 bg-slate-50 p-4">
-          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-            <div>
-              <p className="text-sm font-black text-slate-950">{isZh ? "处理结果" : "Result"}</p>
-              <p className="mt-1 text-sm text-slate-600">
-                {result.width} x {result.height}px · {formatFileSize(result.blob.size)}
-                {toolSlug === "image-compress" ? ` · ${savings > 0 ? savings : 0}% ${isZh ? "更小" : "smaller"}` : ""}
-              </p>
+      {result && (() => {
+        const delta = computeSizeDelta(file.size, result.blob.size);
+        return (
+          <div className="space-y-4 rounded border border-slate-200 bg-slate-50 p-4">
+            <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+              <div>
+                <p className="text-sm font-black text-slate-950">{isZh ? "处理结果" : "Result"}</p>
+                <p className="mt-1 text-sm text-slate-600">
+                  {result.width} x {result.height}px · {formatFileSize(result.blob.size)}
+                  {toolSlug === "image-compress" && !delta.isSame
+                    ? delta.isLarger
+                      ? ` · ${isZh ? `体积增大 ${delta.percent}%` : `${delta.percent}% larger`}`
+                      : ` · ${isZh ? `体积减小 ${delta.percent}%` : `${delta.percent}% smaller`}`
+                    : ""}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => downloadBlob(result.blob, outputFilename(file, downloadPrefix, format))}
+                className="rounded bg-slate-950 px-4 py-2 text-sm font-bold text-white hover:bg-slate-800"
+              >
+                {isZh ? "下载图片" : "Download image"}
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => downloadBlob(result.blob, outputFilename(file, downloadPrefix, format))}
-              className="rounded bg-slate-950 px-4 py-2 text-sm font-bold text-white hover:bg-slate-800"
-            >
-              {isZh ? "下载图片" : "Download image"}
-            </button>
+
+            {toolSlug === "image-compress" && targetFeedback && (
+              <div
+                className={`rounded border px-3 py-2 text-xs font-semibold leading-5 ${
+                  targetFeedback.reached
+                    ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+                    : "border-amber-300 bg-amber-50 text-amber-950"
+                }`}
+              >
+                {targetFeedback.reached
+                  ? isZh
+                    ? `已达到目标 ${formatFileSize(targetFeedback.targetBytes)}：共迭代 ${targetFeedback.rounds} 轮，最终质量 ${Math.round(targetFeedback.quality * 100)}%。`
+                    : `Target ${formatFileSize(targetFeedback.targetBytes)} met in ${targetFeedback.rounds} round${targetFeedback.rounds === 1 ? "" : "s"} at ${Math.round(targetFeedback.quality * 100)}% quality.`
+                  : targetFeedback.reason === "cancelled"
+                    ? isZh
+                      ? `已取消迭代，保留当前最小候选（第 ${targetFeedback.rounds} 轮，质量 ${Math.round(targetFeedback.quality * 100)}%）。`
+                      : `Search cancelled; showing smallest candidate so far (${targetFeedback.rounds} round${targetFeedback.rounds === 1 ? "" : "s"}, ${Math.round(targetFeedback.quality * 100)}% quality).`
+                    : isZh
+                      ? `已达最低质量仍超过目标 ${formatFileSize(targetFeedback.targetBytes)}（可能因原图尺寸过大或选择了无损 PNG）。${targetFeedback.suggestedWidth ? `建议将最大宽度降至约 ${targetFeedback.suggestedWidth}px 或切换为 WebP/JPG 后重试。` : "建议缩小最大宽度或切换为 WebP/JPG 后重试。"}`
+                      : `Minimum quality still exceeded ${formatFileSize(targetFeedback.targetBytes)} (image dimensions may be too large or format is lossless PNG). ${targetFeedback.suggestedWidth ? `Try reducing max width to ~${targetFeedback.suggestedWidth}px or switching to WebP/JPG.` : "Try reducing max width or switching to WebP/JPG."}`}
+              </div>
+            )}
+
+            {toolSlug === "image-compress" && sourceUrl ? (
+              <ImageCompareSlider
+                originalUrl={sourceUrl}
+                originalSize={file.size}
+                resultUrl={result.url}
+                resultSize={result.blob.size}
+                isZh={isZh}
+              />
+            ) : (
+              <img src={result.url} alt={isZh ? "处理后的图片" : "Processed result"} className="max-h-[420px] w-full rounded object-contain" />
+            )}
           </div>
-          <img src={result.url} alt={isZh ? "处理后的图片" : "Processed result"} className="mt-4 max-h-[420px] w-full rounded object-contain" />
-        </div>
-      )}
+        );
+      })()}
     </>
   );
 }
