@@ -60,6 +60,383 @@ export interface CollageOptions {
   quality: number;
 }
 
+export interface CropRect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export type CropHandle = "move" | "nw" | "n" | "ne" | "e" | "se" | "s" | "sw" | "w";
+
+export interface SizeDeltaInfo {
+  deltaBytes: number;
+  /** 正数表示减小百分比；isLarger 为 true 时表示增大百分比（绝不截断为 0% 更小）。 */
+  percent: number;
+  isLarger: boolean;
+  isSame: boolean;
+}
+
+export const TARGET_SIZE_PRESETS_KB = [100, 200, 500, 1024] as const;
+
+export interface TargetSizeAttempt {
+  round: number;
+  maxRounds: number;
+  quality: number;
+  scale: number;
+  size: number;
+}
+
+export interface TargetSizePlanOptions {
+  minQuality?: number;
+  maxQuality?: number;
+  maxRounds?: number;
+  allowDownscale?: boolean;
+  minScale?: number;
+  shouldCancel?: () => boolean;
+  onProgress?: (attempt: TargetSizeAttempt) => void;
+}
+
+export interface TargetSizeResult<T extends { size: number }> {
+  item: T;
+  reached: boolean;
+  targetBytes: number;
+  rounds: number;
+  quality: number;
+  scale: number;
+  attempts: TargetSizeAttempt[];
+  cancelled: boolean;
+  reason?: "reached" | "min-quality-exceeded" | "cancelled";
+  suggestedScale?: number;
+}
+
+/**
+ * 将裁剪矩形约束在原图边界内，保证整数像素且宽高至少为 1。
+ */
+export function clampCropRect(rect: CropRect, sourceWidth: number, sourceHeight: number): CropRect {
+  const maxW = Math.max(1, Math.round(sourceWidth));
+  const maxH = Math.max(1, Math.round(sourceHeight));
+  const width = Math.max(1, Math.min(maxW, Math.round(rect.width)));
+  const height = Math.max(1, Math.min(maxH, Math.round(rect.height)));
+  const x = Math.max(0, Math.min(maxW - width, Math.round(rect.x)));
+  const y = Math.max(0, Math.min(maxH - height, Math.round(rect.y)));
+  return { x, y, width, height };
+}
+
+/**
+ * 计算指定宽高比在原图内的居中最大内接矩形，避免竖图或超宽图裁剪越界与畸变。
+ */
+export function computeCenteredAspectCrop(
+  sourceWidth: number,
+  sourceHeight: number,
+  aspectWidth: number,
+  aspectHeight: number,
+): CropRect {
+  const imgW = Math.max(1, Math.round(sourceWidth));
+  const imgH = Math.max(1, Math.round(sourceHeight));
+  if (aspectWidth <= 0 || aspectHeight <= 0) {
+    return { x: 0, y: 0, width: imgW, height: imgH };
+  }
+
+  const targetRatio = aspectWidth / aspectHeight;
+  const imageRatio = imgW / imgH;
+
+  let width: number;
+  let height: number;
+  if (imageRatio > targetRatio) {
+    height = imgH;
+    width = Math.max(1, Math.min(imgW, Math.round(height * targetRatio)));
+  } else {
+    width = imgW;
+    height = Math.max(1, Math.min(imgH, Math.round(width / targetRatio)));
+  }
+
+  const x = Math.floor((imgW - width) / 2);
+  const y = Math.floor((imgH - height) / 2);
+  return clampCropRect({ x, y, width, height }, imgW, imgH);
+}
+
+/**
+ * 计算 8 向手柄或框体平移拖拽后的裁剪矩形，支持可选宽高比锁定且严格不越界。
+ */
+export function applyCropDrag(
+  initial: CropRect,
+  handle: CropHandle,
+  dx: number,
+  dy: number,
+  sourceWidth: number,
+  sourceHeight: number,
+  aspectRatio = 0,
+): CropRect {
+  const imgW = Math.max(1, Math.round(sourceWidth));
+  const imgH = Math.max(1, Math.round(sourceHeight));
+  const minSize = Math.min(16, imgW, imgH);
+
+  if (handle === "move") {
+    return clampCropRect(
+      { x: initial.x + dx, y: initial.y + dy, width: initial.width, height: initial.height },
+      imgW,
+      imgH,
+    );
+  }
+
+  let left = initial.x;
+  let top = initial.y;
+  let right = initial.x + initial.width;
+  let bottom = initial.y + initial.height;
+
+  if (handle.includes("w")) left += dx;
+  if (handle.includes("e")) right += dx;
+  if (handle.includes("n")) top += dy;
+  if (handle.includes("s")) bottom += dy;
+
+  left = Math.max(0, Math.min(right - minSize, left));
+  right = Math.min(imgW, Math.max(left + minSize, right));
+  top = Math.max(0, Math.min(bottom - minSize, top));
+  bottom = Math.min(imgH, Math.max(top + minSize, bottom));
+
+  if (aspectRatio > 0) {
+    let width = right - left;
+    let height = bottom - top;
+    const isHorizontalEdge = handle === "e" || handle === "w";
+    const isVerticalEdge = handle === "n" || handle === "s";
+
+    if (isVerticalEdge) {
+      width = height * aspectRatio;
+    } else if (isHorizontalEdge) {
+      height = width / aspectRatio;
+    } else if (width / Math.max(1, height) > aspectRatio) {
+      width = height * aspectRatio;
+    } else {
+      height = width / aspectRatio;
+    }
+
+    // 根据锚点边计算候选位置；若超出画布边界则等比缩小，确保不畸变且不越界。
+    const anchorRight = handle.includes("w");
+    const anchorBottom = handle.includes("n");
+    const centerX = (left + right) / 2;
+    const centerY = (top + bottom) / 2;
+
+    const maxAllowedW = isVerticalEdge ? Math.min(imgW, Math.min(centerX, imgW - centerX) * 2) : anchorRight ? right : imgW - left;
+    const maxAllowedH = isHorizontalEdge ? Math.min(imgH, Math.min(centerY, imgH - centerY) * 2) : anchorBottom ? bottom : imgH - top;
+
+    if (width > maxAllowedW) {
+      width = Math.max(minSize, maxAllowedW);
+      height = width / aspectRatio;
+    }
+    if (height > maxAllowedH) {
+      height = Math.max(minSize, maxAllowedH);
+      width = height * aspectRatio;
+    }
+
+    if (isVerticalEdge) {
+      left = centerX - width / 2;
+      right = centerX + width / 2;
+    } else if (anchorRight) {
+      left = right - width;
+    } else {
+      right = left + width;
+    }
+
+    if (isHorizontalEdge) {
+      top = centerY - height / 2;
+      bottom = centerY + height / 2;
+    } else if (anchorBottom) {
+      top = bottom - height;
+    } else {
+      bottom = top + height;
+    }
+  }
+
+  return clampCropRect(
+    { x: left, y: top, width: right - left, height: bottom - top },
+    imgW,
+    imgH,
+  );
+}
+
+/**
+ * 准确计算处理前后体积变化，变大时返回 isLarger=true 与增长百分比。
+ */
+export function computeSizeDelta(originalBytes: number, resultBytes: number): SizeDeltaInfo {
+  if (originalBytes <= 0) {
+    return { deltaBytes: 0, percent: 0, isLarger: false, isSame: true };
+  }
+  const deltaBytes = resultBytes - originalBytes;
+  if (deltaBytes === 0) {
+    return { deltaBytes: 0, percent: 0, isLarger: false, isSame: true };
+  }
+  const isLarger = deltaBytes > 0;
+  const rawPercent = isLarger
+    ? (deltaBytes / originalBytes) * 100
+    : ((originalBytes - resultBytes) / originalBytes) * 100;
+  return {
+    deltaBytes,
+    percent: Math.max(1, Math.round(rawPercent)),
+    isLarger,
+    isSame: false,
+  };
+}
+
+/**
+ * 通过质量二分迭代（上限默认 6 轮）逼近目标文件大小；可注入编码器以便单测验证。
+ */
+export async function compressToTargetSize<T extends { size: number }>(
+  encode: (quality: number, scale: number) => Promise<T>,
+  targetBytes: number,
+  options: TargetSizePlanOptions = {},
+): Promise<TargetSizeResult<T>> {
+  const safeTarget = Math.max(1024, Math.round(targetBytes));
+  const minQuality = Math.max(0.05, Math.min(0.95, options.minQuality ?? 0.15));
+  const maxQuality = Math.max(minQuality, Math.min(1, options.maxQuality ?? 0.95));
+  const maxRounds = Math.max(1, Math.min(8, Math.round(options.maxRounds ?? 6)));
+  const attempts: TargetSizeAttempt[] = [];
+
+  type Candidate = { item: T; quality: number; scale: number };
+  let low = minQuality;
+  let high = maxQuality;
+  let testedMin = false;
+  let bestUnder: Candidate | null = null;
+  let smallest: Candidate | null = null;
+  let lastResult: Candidate | null = null;
+
+  for (let round = 1; round <= maxRounds; round += 1) {
+    if (options.shouldCancel?.()) {
+      const winner = bestUnder ?? smallest ?? lastResult;
+      if (!winner) throw new Error("Target compression cancelled before first attempt.");
+      return {
+        item: winner.item,
+        reached: winner.item.size <= safeTarget,
+        targetBytes: safeTarget,
+        rounds: attempts.length,
+        quality: winner.quality,
+        scale: winner.scale,
+        attempts,
+        cancelled: true,
+        reason: "cancelled",
+      };
+    }
+
+    let rawQuality: number;
+    if (round === 1) {
+      rawQuality = Math.min(high, Math.max(low, 0.8));
+    } else if (!bestUnder && round === maxRounds && !testedMin) {
+      // 最后一轮仍无达标候选时直接探测最低质量下限，避免误报不可达。
+      rawQuality = minQuality;
+    } else {
+      rawQuality = (low + high) / 2;
+    }
+
+    const quality = Number(rawQuality.toFixed(2));
+    const item = await encode(quality, 1);
+    const attempt: TargetSizeAttempt = { round, maxRounds, quality, scale: 1, size: item.size };
+    attempts.push(attempt);
+    options.onProgress?.(attempt);
+    if (quality <= minQuality + 0.005) testedMin = true;
+    lastResult = { item, quality, scale: 1 };
+    if (!smallest || item.size < smallest.item.size) {
+      smallest = { item, quality, scale: 1 };
+    }
+    if (item.size <= safeTarget && (!bestUnder || quality > bestUnder.quality)) {
+      bestUnder = { item, quality, scale: 1 };
+    }
+
+    if (item.size <= safeTarget) {
+      low = quality;
+      if (item.size >= safeTarget * 0.85 || high - low < 0.05) break;
+    } else {
+      high = quality;
+      if (high - low < 0.04 && testedMin) break;
+    }
+  }
+
+  if (bestUnder) {
+    return {
+      item: bestUnder.item,
+      reached: true,
+      targetBytes: safeTarget,
+      rounds: attempts.length,
+      quality: bestUnder.quality,
+      scale: bestUnder.scale,
+      attempts,
+      cancelled: false,
+      reason: "reached",
+    };
+  }
+
+  const finalPick = smallest ?? lastResult;
+  if (!finalPick) throw new Error("Target compression produced no candidates.");
+  const suggestedScale = Math.max(0.2, Math.min(0.9, Number((Math.sqrt(safeTarget / Math.max(1, finalPick.item.size)) * 0.92).toFixed(2))));
+
+  return {
+    item: finalPick.item,
+    reached: finalPick.item.size <= safeTarget,
+    targetBytes: safeTarget,
+    rounds: attempts.length,
+    quality: finalPick.quality,
+    scale: finalPick.scale,
+    attempts,
+    cancelled: false,
+    reason: "min-quality-exceeded",
+    suggestedScale,
+  };
+}
+
+/**
+ * 在浏览器端通过 Canvas 编码二分迭代压缩图片以逼近目标体积，仅保留获胜结果的 ObjectURL。
+ */
+export async function compressImageToTargetSize(
+  source: LoadedImage,
+  options: {
+    targetBytes: number;
+    format: ImageOutputFormat;
+    maxWidth: number;
+    maxRounds?: number;
+    shouldCancel?: () => boolean;
+    onProgress?: (attempt: TargetSizeAttempt) => void;
+  },
+): Promise<{
+  result: ImageProcessResult;
+  reached: boolean;
+  rounds: number;
+  quality: number;
+  reason?: TargetSizeResult<{ blob: Blob; size: number; width: number; height: number }>["reason"];
+  suggestedWidth?: number;
+}> {
+  const baseRatio = options.maxWidth > 0 && source.width > options.maxWidth ? options.maxWidth / source.width : 1;
+  const baseWidth = Math.max(1, Math.round(source.width * baseRatio));
+  const baseHeight = Math.max(1, Math.round(source.height * baseRatio));
+  const { canvas, ctx } = createCanvas(baseWidth, baseHeight, options.format);
+  ctx.drawImage(source.image, 0, 0, baseWidth, baseHeight);
+
+  const search = await compressToTargetSize(
+    async (quality) => {
+      const blob = await canvasToBlob(canvas, options.format, quality);
+      return { blob, size: blob.size, width: baseWidth, height: baseHeight };
+    },
+    options.targetBytes,
+    {
+      maxRounds: options.maxRounds ?? 6,
+      shouldCancel: options.shouldCancel,
+      onProgress: options.onProgress,
+    },
+  );
+
+  return {
+    result: {
+      blob: search.item.blob,
+      url: URL.createObjectURL(search.item.blob),
+      width: search.item.width,
+      height: search.item.height,
+    },
+    reached: search.reached,
+    rounds: search.rounds,
+    quality: search.quality,
+    reason: search.reason,
+    suggestedWidth: search.suggestedScale ? Math.max(64, Math.round(baseWidth * search.suggestedScale)) : undefined,
+  };
+}
+
 export const IMAGE_FORMATS: Array<{ value: ImageOutputFormat; label: string; extension: string }> = [
   { value: "image/jpeg", label: "JPG", extension: ".jpg" },
   { value: "image/png", label: "PNG", extension: ".png" },

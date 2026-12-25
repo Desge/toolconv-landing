@@ -43,6 +43,7 @@ export interface MediaCommandOptions {
   rotation?: MediaRotation;
   fps?: number;
   gifWidth?: number;
+  highQualityPalette?: boolean;
   watermarkText?: string;
   outputName?: string;
 }
@@ -123,6 +124,21 @@ export function parseMediaTimeSeconds(value: string): number | null {
   const [hours, minutes, seconds] = nums;
   if (minutes >= 60 || seconds >= 60) return null;
   return hours * 3600 + minutes * 60 + seconds;
+}
+
+/**
+ * 将秒数格式化为 FFmpeg 可接受的 HH:MM:SS.d 时间戳（整数秒时省略小数）。
+ */
+export function formatMediaTime(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds < 0) return "00:00:00";
+  const roundedTenths = Math.round(seconds * 10) / 10;
+  const whole = Math.floor(roundedTenths);
+  const tenths = Math.round((roundedTenths - whole) * 10);
+  const hours = Math.floor(whole / 3600);
+  const minutes = Math.floor((whole % 3600) / 60);
+  const secs = whole % 60;
+  const base = [hours, minutes, secs].map((value) => String(value).padStart(2, "0")).join(":");
+  return tenths > 0 ? `${base}.${tenths}` : base;
 }
 
 export function validateMediaTimeRange(startTime?: string, endTime?: string): {
@@ -288,11 +304,16 @@ export function buildMediaCommand(slug: MediaToolSlug, inputNames: string[], opt
     // -ss / -to 放在 -i 之前做快速定位裁剪，仅在用户填写时添加参数。
     if (rawStart) seekArgs.push("-ss", rawStart);
     if (rawEnd) seekArgs.push("-to", rawEnd);
+    const baseFilter = `fps=${options.fps || 10},scale=${options.gifWidth || 360}:-1:flags=lanczos`;
+    // 开启高质量调色板时使用单命令双遍 filter graph（palettegen + paletteuse），避免额外临时文件管理。
+    const videoFilter = options.highQualityPalette
+      ? `${baseFilter},split[s0][s1];[s0]palettegen=stats_mode=diff[p];[s1][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle`
+      : baseFilter;
     return {
       outputName,
       outputMime: VIDEO_MIME.gif,
       outputExtension: "gif",
-      args: [...seekArgs, "-i", inputName, "-vf", `fps=${options.fps || 10},scale=${options.gifWidth || 360}:-1:flags=lanczos`, "-loop", "0", outputName],
+      args: [...seekArgs, "-i", inputName, "-vf", videoFilter, "-loop", "0", outputName],
     };
   }
 

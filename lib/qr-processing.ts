@@ -20,6 +20,9 @@ export const BARCODE_FORMATS = ["code128", "code39", "ean13", "ean8", "upca", "i
 export type BarcodeFormat = (typeof BARCODE_FORMATS)[number];
 export const QR_PNG_SIZES = [512, 1024, 2048] as const;
 export type QrPngSize = (typeof QR_PNG_SIZES)[number];
+export const BULK_QR_PNG_SIZES = [512, 1024] as const;
+export type BulkQrPngSize = (typeof BULK_QR_PNG_SIZES)[number];
+export type BulkQrOutputFormat = "svg" | "png";
 
 export interface QrDesignOptions {
   foreground: string;
@@ -662,7 +665,9 @@ export function parseBarcodeLabelRows(input: string, format: BarcodeFormat, limi
 }
 
 export function parseBulkQrInput(input: string, limit = 100): BulkQrRow[] {
-  const lines = input
+  // 移除 Excel 导出 CSV 常见的 UTF-8 BOM 头，避免首行表头或 URL 校验失败。
+  const cleaned = input.replace(/^\uFEFF/, "");
+  const lines = cleaned
     .split(/\r?\n/)
     .map((value, index) => ({ value: value.trim(), line: index + 1 }))
     .filter((item) => item.value);
@@ -680,7 +685,13 @@ export function parseBulkQrInput(input: string, limit = 100): BulkQrRow[] {
       const name = (hasPair ? fields[0] : `QR ${String(rows.length + 1).padStart(3, "0")}`).trim();
       const url = (hasPair ? fields[1] : fields[0]).trim();
 
-      if (rows.length === 0 && /^(name|label|title)$/i.test(name) && /^(url|link|value)$/i.test(url)) continue;
+      if (
+        rows.length === 0 &&
+        /^(name|label|title|名称|标签|标题)$/i.test(name) &&
+        /^(url|link|value|链接|网址|地址)$/i.test(url)
+      ) {
+        continue;
+      }
 
       let parsed: URL;
       try {
@@ -702,6 +713,13 @@ export function parseBulkQrInput(input: string, limit = 100): BulkQrRow[] {
   }
 
   return rows;
+}
+
+/**
+ * 规范化上传的 .csv / .txt 批量二维码文件内容（去除 BOM、支持纯 URL 或 name,url CSV）。
+ */
+export function normalizeBulkQrFileContent(content: string): string {
+  return content.replace(/^\uFEFF/, "").trim();
 }
 
 export function safeQrFilename(value: string, index: number, extension: "svg" | "png" = "svg"): string {
