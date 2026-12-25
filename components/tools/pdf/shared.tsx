@@ -78,7 +78,7 @@ export function downloadOutput(file: PdfOutputFile): void {
   URL.revokeObjectURL(url);
 }
 
-async function downloadZip(files: PdfOutputFile[], filename: string): Promise<void> {
+export async function downloadZip(files: PdfOutputFile[], filename: string): Promise<void> {
   const { default: JSZip } = await import("jszip");
   const zip = new JSZip();
   files.forEach((file) => zip.file(file.name, file.data));
@@ -153,6 +153,15 @@ export function ResultPanel({ result, locale, zipName }: { result: PdfProcessRes
   return (
     <div className={containerClass} role={isLarger ? "status" : undefined}>
       <p className={headingClass}>{result.message}</p>
+      {result.usedRasterOverlay ? (
+        <p className="mt-2 rounded border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-semibold leading-5 text-sky-900">
+          {label(
+            locale,
+            "Written as a transparent PNG overlay to preserve non-Latin/CJK characters without modifying original PDF text; overlay text is not selectable.",
+            "已使用透明图叠层写入，不破坏原正文，但叠加文字不可选中。",
+          )}
+        </p>
+      ) : null}
       {warningText ? (
         <p className="mt-2 rounded border border-amber-300 bg-white/80 px-3 py-2 text-xs font-semibold leading-5 text-amber-900">
           {warningText}
@@ -389,15 +398,15 @@ export function PdfWorkspaceFrame({ toolSlug, locale, children }: { toolSlug: Pd
     return label(locale, "Merge PDF", "合并 PDF");
   }, [locale, toolSlug]);
   const intro = useMemo(() => {
-    if (toolSlug === "split-pdf") return label(locale, "Split a PDF into individual pages, ranges, or selected pages directly in your browser.", "在浏览器中按单页、页码范围或指定页面拆分 PDF。");
-    if (toolSlug === "jpg-to-pdf") return label(locale, "Convert JPG, PNG, and WebP images into a downloadable PDF with page size and margin controls.", "将 JPG、PNG 和 WebP 图片转换为可下载 PDF，并可设置页面尺寸和边距。");
+    if (toolSlug === "split-pdf") return label(locale, "Split a PDF into individual pages, every N pages, ranges, or selected pages directly in your browser.", "在浏览器中按单页、每 N 页、页码范围或指定页面拆分 PDF。");
+    if (toolSlug === "jpg-to-pdf") return label(locale, "Convert JPG, PNG, and WebP images into a downloadable PDF with drag reordering, page size, and margin controls.", "将 JPG、PNG 和 WebP 图片转换为可下载 PDF，支持缩略图拖拽排序、页面尺寸和边距设置。");
     if (toolSlug === "rotate-pdf") return label(locale, "Rotate every page by 90, 180, or 270 degrees and download the corrected PDF.", "将所有页面旋转 90、180 或 270 度，并下载修正后的 PDF。");
-    if (toolSlug === "watermark-pdf") return label(locale, "Add a text watermark with font, position, color, opacity, and rotation controls.", "添加文字水印，可设置字体、位置、颜色、透明度和旋转角度。");
-    if (toolSlug === "page-numbers") return label(locale, "Place page numbers on every page with position, start number, size, and format controls.", "为每一页添加页码，可设置位置、起始数字、字号和格式。");
-    if (toolSlug === "organize-pdf") return label(locale, "Reorder pages or remove unwanted pages by entering a page sequence.", "输入页码顺序即可重排页面，也可以省略不需要的页面。");
-    if (toolSlug === "crop-pdf") return label(locale, "Crop all pages by top, right, bottom, and left margins in PDF points.", "按上、右、下、左四个边距裁剪所有 PDF 页面。");
-    if (toolSlug === "compress-pdf") return label(locale, "Rasterize pages with browser PDF rendering and export a smaller downloadable PDF.", "在浏览器中渲染页面并导出体积更小的 PDF。");
-    if (toolSlug === "pdf-to-jpg") return label(locale, "Render each PDF page as a JPG image and download the pages individually or as a ZIP.", "将每个 PDF 页面渲染为 JPG 图片，可单独下载或打包下载。");
+    if (toolSlug === "watermark-pdf") return label(locale, "Add a text watermark with live preview, CJK overlay support, font, position, color, opacity, and rotation controls.", "添加文字水印，支持实时预览、中文透明图叠层、字体、位置、颜色、透明度和旋转角度。");
+    if (toolSlug === "page-numbers") return label(locale, "Place page numbers with live preview, skip cover page, start page, format, size, and position controls.", "添加页码，支持实时预览、跳过首页、起始页、格式、字号和位置设置。");
+    if (toolSlug === "organize-pdf") return label(locale, "Reorder, rotate, or delete pages visually with thumbnails and synced page expressions.", "通过缩略图拖拽重排、单页旋转或删除页面，并与页码表达式实时双向同步。");
+    if (toolSlug === "crop-pdf") return label(locale, "Visually drag a crop box with 8 handles and sync margins in PDF points for one page or all pages.", "通过 8 向手柄可视化拖拽裁剪框，实时同步 PDF points 边距，支持仅当前页或全部页。");
+    if (toolSlug === "compress-pdf") return label(locale, "Compress PDFs with preset levels or a target file size (MB) binary search while keeping original page dimensions.", "支持预设档位与目标文件大小 (MB) 二分迭代压缩，保留原始页面尺寸。");
+    if (toolSlug === "pdf-to-jpg") return label(locale, "Render selected PDF pages as JPG images, preview thumbnails, and download individually or as a ZIP.", "按页码范围将 PDF 页面渲染为 JPG，支持缩略图网格预览与勾选导出。");
     if (toolSlug === "pdf-to-png") return label(locale, "Render each PDF page as a lossless PNG image and download the pages individually or as a ZIP.", "将每个 PDF 页面渲染为无损 PNG 图片，可单独下载或打包下载。");
     if (toolSlug === "pdf-to-image") return label(locale, "Choose JPG or PNG output, render every page in the browser, and download the generated images.", "选择 JPG 或 PNG 输出，在浏览器中渲染每一页并下载图片。");
     if (toolSlug === "pdf-to-text") return label(locale, "Extract selectable text from PDF pages and download or copy the plain text result.", "从 PDF 页面提取可选择文本，并复制或下载纯文本结果。");
@@ -408,12 +417,12 @@ export function PdfWorkspaceFrame({ toolSlug, locale, children }: { toolSlug: Pd
     if (toolSlug === "markdown-to-pdf") return label(locale, "Upload or paste Markdown and convert headings, lists, quotes, and code blocks to PDF.", "上传或粘贴 Markdown，将标题、列表、引用和代码块转换为 PDF。");
     if (toolSlug === "word-to-pdf") return label(locale, "Extract Word document text and create a clean downloadable PDF locally.", "提取 Word 文档文本，并在本地生成清晰的 PDF。");
     if (toolSlug === "excel-to-pdf") return label(locale, "Convert the first Excel worksheet into a text table PDF without uploading the file.", "将 Excel 首个工作表转换为文本表格 PDF，无需上传文件。");
-    if (toolSlug === "edit-pdf") return label(locale, "Add text annotations to one page or every page and download the edited PDF locally.", "为指定页面或全部页面添加文字标注，并在本地下载编辑后的 PDF。");
-    if (toolSlug === "sign-pdf") return label(locale, "Add a typed signature or uploaded signature image to one page or every page.", "为指定页面或全部页面添加文字签名或上传的签名图片。");
+    if (toolSlug === "edit-pdf") return label(locale, "Click the PDF preview to place text annotations with undo/redo and CJK overlay support.", "点击预览页直接定位文字标注，支持撤销/重做及中文透明图叠层。");
+    if (toolSlug === "sign-pdf") return label(locale, "Draw, type with 4 font styles, or upload a signature and drag it onto the PDF preview.", "支持手写画板、4 种字体文字签名或图片签名，并可在预览页点击拖拽定位与缩放。");
     if (toolSlug === "protect-pdf") return label(locale, "Add password protection and permission flags to a PDF directly in your browser.", "在浏览器本地为 PDF 添加密码保护和权限设置。");
     if (toolSlug === "unlock-pdf") return label(locale, "Remove password protection from PDFs you are authorized to open.", "为你有权限打开的 PDF 移除密码保护。");
-    if (toolSlug === "heic-to-pdf") return label(locale, "Decode iPhone HEIC or HEIF photos in your browser and place them into a downloadable PDF.", "在浏览器本地解码 iPhone HEIC/HEIF 照片，并生成可下载 PDF。");
-    if (toolSlug === "ocr-pdf") return label(locale, "Render scanned PDF pages locally and run OCR to export recognized text.", "在本地渲染扫描 PDF 页面并运行 OCR，导出识别文本。");
+    if (toolSlug === "heic-to-pdf") return label(locale, "Decode iPhone HEIC or HEIF photos in your browser with thumbnail reordering and JPG/PNG options.", "在浏览器本地解码 HEIC/HEIF 照片，支持缩略图拖拽排序及 JPG/PNG 编码选择。");
+    if (toolSlug === "ocr-pdf") return label(locale, "Run local OCR on scanned PDFs or JPG/PNG/WebP images to copy or download plain text (TXT).", "在本地对扫描 PDF 或 JPG/PNG/WebP 图片运行 OCR，输出可复制/下载的纯文本 TXT。");
     return label(locale, "Combine multiple PDFs into one ordered document without uploading files.", "无需上传文件，在浏览器中把多个 PDF 按顺序合并为一个文档。");
   }, [locale, toolSlug]);
 
