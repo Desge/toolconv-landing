@@ -159,7 +159,7 @@ export const DATA_VIDEO_CONTENT: Record<string, ToolContent> = {
   "json-diff": {
     privacyMode: "local",
     inputFormats: ["json"],
-    outputFormats: ["json","html"],
+    outputFormats: ["txt"],
     maxFileSize: "10MB",
     relatedSlugs: ["json-formatter-validator","json-to-csv","json-to-yaml","csv-viewer","sql-formatter"],
     intro: {
@@ -197,7 +197,7 @@ export const DATA_VIDEO_CONTENT: Record<string, ToolContent> = {
   "csv-viewer": {
     privacyMode: "local",
     inputFormats: ["csv","tsv"],
-    outputFormats: ["csv","json"],
+    outputFormats: ["md"],
     maxFileSize: "50MB",
     relatedSlugs: ["csv-to-json","json-to-csv","csv-split","csv-merge","csv-remove-duplicates"],
     intro: {
@@ -464,6 +464,7 @@ export const DATA_VIDEO_CONTENT: Record<string, ToolContent> = {
     privacyMode: "local",
     inputFormats: ["text"],
     outputFormats: ["text"],
+    maxFileSize: "Text only",
     relatedSlugs: ["json-formatter-validator","sql-formatter","csv-viewer","unix-timestamp-converter","yaml-validator"],
     intro: {
       en: "Regex Tester evaluates JavaScript regular expressions against your sample text in real time, using the same V8 (or SpiderMonkey/JSC) regex engine your production code uses — not a reimplementation. That matters because regex syntax and behavior differ across engines: lookbehind support, named capture groups, Unicode property escapes (\\p{L}), and the semantics of greedy vs lazy quantifiers all vary between JavaScript, Python, and PCRE. Testing against the real engine guarantees the pattern that works here works in your code.\n\nThe tool shows match highlights, full match details (index, captured groups, named groups), and a side-by-side view of find-and-replace output. It exposes the flags that actually matter — g global, i case-insensitive, m multiline, s dotAll — plus u for Unicode mode, and explains each in plain language. Common pitfalls surface immediately: a pattern that catastrophically backtracks will visibly hang on adversarial input, so you catch it before shipping.\n\nEverything runs locally in your browser. There is no server to receive your test text, which matters because sample text is often real production data — emails, log lines, or user input you should not paste elsewhere.",

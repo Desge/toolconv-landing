@@ -226,7 +226,50 @@ export function readImage(file: File): Promise<ImageInputFile> {
   });
 }
 
+function canvasToPngBuffer(image: HTMLImageElement, width: number, height: number): Promise<ArrayBuffer> {
+  return new Promise((resolve, reject) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, width);
+    canvas.height = Math.max(1, height);
+    const ctx = canvas.getContext("2d");
+    if (!ctx) {
+      reject(new Error("Canvas is not supported in this browser."));
+      return;
+    }
+    ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+    canvas.toBlob((blob) => {
+      if (!blob) {
+        reject(new Error("Could not convert WebP image to PNG."));
+        return;
+      }
+      void blob.arrayBuffer().then(resolve, reject);
+    }, "image/png");
+  });
+}
+
+function decodeDataUrlImage(dataUrl: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error("Image decode failed"));
+    image.src = dataUrl;
+  });
+}
+
 export async function imageFileToInput(item: ImageInputFile): Promise<ImagePdfInput> {
+  const isWebp = item.file.type === "image/webp" || /\.webp$/i.test(item.file.name);
+  if (isWebp) {
+    // pdf-lib 仅支持嵌入 JPG/PNG，这里在浏览器端将 WebP 无损转为 PNG 再嵌入 PDF。
+    const image = await decodeDataUrlImage(item.dataUrl);
+    const pngBytes = await canvasToPngBuffer(image, item.width, item.height);
+    return {
+      bytes: pngBytes,
+      name: item.file.name.replace(/\.webp$/i, ".png"),
+      mime: "image/png",
+      width: item.width,
+      height: item.height,
+    };
+  }
   return {
     bytes: await item.file.arrayBuffer(),
     name: item.file.name,
@@ -347,7 +390,7 @@ export function PdfWorkspaceFrame({ toolSlug, locale, children }: { toolSlug: Pd
   }, [locale, toolSlug]);
   const intro = useMemo(() => {
     if (toolSlug === "split-pdf") return label(locale, "Split a PDF into individual pages, ranges, or selected pages directly in your browser.", "在浏览器中按单页、页码范围或指定页面拆分 PDF。");
-    if (toolSlug === "jpg-to-pdf") return label(locale, "Convert JPG and PNG images into a downloadable PDF with page size and margin controls.", "将 JPG 和 PNG 图片转换为可下载 PDF，并可设置页面尺寸和边距。");
+    if (toolSlug === "jpg-to-pdf") return label(locale, "Convert JPG, PNG, and WebP images into a downloadable PDF with page size and margin controls.", "将 JPG、PNG 和 WebP 图片转换为可下载 PDF，并可设置页面尺寸和边距。");
     if (toolSlug === "rotate-pdf") return label(locale, "Rotate every page by 90, 180, or 270 degrees and download the corrected PDF.", "将所有页面旋转 90、180 或 270 度，并下载修正后的 PDF。");
     if (toolSlug === "watermark-pdf") return label(locale, "Add a text watermark with font, position, color, opacity, and rotation controls.", "添加文字水印，可设置字体、位置、颜色、透明度和旋转角度。");
     if (toolSlug === "page-numbers") return label(locale, "Place page numbers on every page with position, start number, size, and format controls.", "为每一页添加页码，可设置位置、起始数字、字号和格式。");

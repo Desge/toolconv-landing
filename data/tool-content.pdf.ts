@@ -86,7 +86,7 @@ export const PDF_CONTENT: Record<string, ToolContent> = {
   "split-pdf": {
     privacyMode: "local",
     inputFormats: ["pdf"],
-    outputFormats: ["pdf"],
+    outputFormats: ["pdf", "zip"],
     maxFileSize: "100MB",
     relatedSlugs: ["merge-pdf","organize-pdf","compress-pdf","pdf-to-jpg","rotate-pdf"],
     intro: {
@@ -525,8 +525,8 @@ export const PDF_CONTENT: Record<string, ToolContent> = {
   },
   "ocr-pdf": {
     privacyMode: "local",
-    inputFormats: ["pdf","jpg","png"],
-    outputFormats: ["pdf"],
+    inputFormats: ["pdf"],
+    outputFormats: ["txt"],
     maxFileSize: "100MB",
     relatedSlugs: ["pdf-to-word","pdf-to-text","pdf-to-excel","edit-pdf","compress-pdf"],
     intro: {

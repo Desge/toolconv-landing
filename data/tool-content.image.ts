@@ -43,7 +43,7 @@ export const IMAGE_CONTENT: Record<string, ToolContent> = {
   },
   "image-resize": {
     privacyMode: "local",
-    inputFormats: ["jpg","jpeg","png","webp","gif"],
+    inputFormats: ["jpg","jpeg","png","webp"],
     outputFormats: ["jpg","png","webp"],
     maxFileSize: "50MB",
     relatedSlugs: ["image-compress","image-crop","instagram-grid","favicon-generator","image-collage"],
@@ -234,7 +234,7 @@ export const IMAGE_CONTENT: Record<string, ToolContent> = {
   "favicon-generator": {
     privacyMode: "local",
     inputFormats: ["jpg","jpeg","png","webp","svg"],
-    outputFormats: ["png","ico","svg"],
+    outputFormats: ["png","ico","zip"],
     maxFileSize: "20MB",
     relatedSlugs: ["image-resize","image-crop","image-compress","svg-editor","image-base64"],
     intro: {
@@ -272,7 +272,7 @@ export const IMAGE_CONTENT: Record<string, ToolContent> = {
   "screenshot-beautify": {
     privacyMode: "local",
     inputFormats: ["jpg","jpeg","png","webp"],
-    outputFormats: ["png","jpg"],
+    outputFormats: ["png"],
     maxFileSize: "30MB",
     relatedSlugs: ["image-resize","image-compress","image-collage","image-crop","image-watermark"],
     intro: {
@@ -386,7 +386,7 @@ export const IMAGE_CONTENT: Record<string, ToolContent> = {
   "instagram-grid": {
     privacyMode: "local",
     inputFormats: ["jpg","jpeg","png","webp"],
-    outputFormats: ["png","jpg"],
+    outputFormats: ["jpg","zip"],
     maxFileSize: "50MB",
     relatedSlugs: ["image-resize","image-crop","image-collage","image-compress","image-watermark"],
     intro: {
@@ -461,7 +461,7 @@ export const IMAGE_CONTENT: Record<string, ToolContent> = {
   },
   "svg-editor": {
     privacyMode: "local",
-    inputFormats: ["svg","png","jpg","jpeg"],
+    inputFormats: ["svg"],
     outputFormats: ["svg","png"],
     maxFileSize: "10MB",
     relatedSlugs: ["favicon-generator","image-base64","image-color-palette","image-resize","image-compress"],

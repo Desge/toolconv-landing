@@ -7,7 +7,7 @@ export const CONVERT_CONTENT: Record<string, ToolContent> = {
   "pdf-to-word": {
     privacyMode: "local",
     inputFormats: ["pdf"],
-    outputFormats: ["docx", "doc"],
+    outputFormats: ["docx"],
     maxFileSize: "50MB",
     relatedSlugs: ["word-to-pdf", "pdf-to-excel", "pdf-to-jpg", "pdf-to-text", "pdf-to-ppt"],
     intro: {
@@ -46,7 +46,7 @@ export const CONVERT_CONTENT: Record<string, ToolContent> = {
   "pdf-to-jpg": {
     privacyMode: "local",
     inputFormats: ["pdf"],
-    outputFormats: ["jpg", "jpeg"],
+    outputFormats: ["jpg", "jpeg", "zip"],
     maxFileSize: "100MB",
     relatedSlugs: ["pdf-to-png", "pdf-to-image", "jpg-to-pdf", "pdf-to-word", "pdf-to-text"],
     intro: {

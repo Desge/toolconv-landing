@@ -196,7 +196,11 @@ export function JpgToPdfTool({ locale }: { locale: Locale }) {
     setError("");
     setResult(null);
     try {
-      const supported = files.filter((file) => /image\/(jpeg|png)/.test(file.type) || /\.(jpe?g|png)$/i.test(file.name));
+      const supported = files.filter((file) => /image\/(jpeg|png|webp)/i.test(file.type) || /\.(jpe?g|png|webp)$/i.test(file.name));
+      if (!supported.length) {
+        setError(label(locale, "Choose JPG, PNG, or WebP images.", "请选择 JPG、PNG 或 WebP 图片。"));
+        return;
+      }
       const previews = await Promise.all(supported.map(readImage));
       setImages((current) => [...current, ...previews]);
     } catch (reason) {
@@ -221,7 +225,7 @@ export function JpgToPdfTool({ locale }: { locale: Locale }) {
   return (
     <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
       <div className="space-y-4 rounded border border-slate-200 bg-slate-50 p-4">
-        <FilePicker accept=".jpg,.jpeg,.png,image/jpeg,image/png" multiple labelText={label(locale, "Choose JPG or PNG images", "选择 JPG 或 PNG 图片")} onFiles={(files) => void addImages(files)} />
+        <FilePicker accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple maxSizeMB={100} locale={locale} labelText={label(locale, "Choose JPG, PNG, or WebP images", "选择 JPG、PNG 或 WebP 图片")} onFiles={(files) => void addImages(files)} />
         {images.length ? (
           <div className="grid gap-2">
             {images.map((image) => (

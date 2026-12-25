@@ -406,6 +406,9 @@ export const WEB_CONTENT: Record<string, ToolContent> = {
   },
   "jwt-decoder": {
     privacyMode: "local",
+    inputFormats: ["jwt"],
+    outputFormats: ["json"],
+    maxFileSize: "Text only",
     relatedSlugs: ["hash-generator", "uuid-generator", "ip-subnet-calculator", "meta-tag-generator", "http-header-checker"],
     intro: {
       en: "ToolConv's JWT decoder parses a JSON Web Token (JWS, the signed form used by almost every modern auth system) into its three base64url-encoded parts — header, payload, signature — and displays each as decoded JSON. It handles the standard JOSE algorithms (HS256, RS256, ES256, EdDSA) and reports the algorithm, key ID (kid), token type, issuer (iss), subject (sub), expiry (exp), and not-before (nbf) claims in a structured panel.\n\nEverything runs locally in your browser using the Web Crypto API and atob decoding — no token is ever transmitted, which matters because JWTs frequently carry the user's identity, session scope, and sometimes email. The decoder does not verify the signature (that requires the secret/public key, which it never asks for), but it does flag an expired exp, a not-yet-valid nbf, and malformed base64url segments that would cause a server to reject the token. It also renders the iat (issued-at) and exp as human-readable timestamps.",
