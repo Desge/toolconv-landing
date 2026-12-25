@@ -348,7 +348,7 @@ export const QR_CONTENT: Record<string, ToolContent> = {
   "bulk-qr-code-generator": {
     privacyMode: "local",
     inputFormats: ["csv","txt"],
-    outputFormats: ["svg","zip"],
+    outputFormats: ["svg","png","zip"],
     maxFileSize: "100 rows",
     relatedSlugs: ["url-qr-code-generator","qr-code-with-logo","vcard-qr-code-generator","printable-barcode-labels","barcode-generator"],
     intro: {
@@ -369,10 +369,10 @@ export const QR_CONTENT: Record<string, ToolContent> = {
       { en: "Building a set of WiFi QR codes for multiple branch offices from a sheet.", zh: "从表格为多个分支机构批量生成 WiFi 二维码。" },
     ],
     features: [
-      { en: "CSV, TXT, and XLSX input with column-mapping for payload and filename.", zh: "支持 CSV、TXT、XLSX 输入，可按列映射数据与文件名。" },
-      { en: "Per-row encoding via qrcode library — no server batch job, all local.", zh: "逐行由 qrcode 库编码，无服务端批处理，全部本地。" },
-      { en: "One-click ZIP export of all generated PNG or SVG images.", zh: "一键 ZIP 导出全部生成的 PNG 或 SVG 图片。" },
-      { en: "Live preview of the first few codes before committing to the full batch.", zh: "批量生成前实时预览前几张二维码。" },
+      { en: "CSV and TXT import (one URL per line or name,url CSV rows, up to 100 rows) with UTF-8 BOM and Chinese header support.", zh: "支持 .csv / .txt 文件导入（每行一个 URL 或 name,url CSV，最多 100 条），兼容 UTF-8 BOM 与中文表头。" },
+      { en: "Outputs SVG or PNG (512px / 1024px) packaged into a single local ZIP archive.", zh: "支持输出 SVG 或 PNG（512px / 1024px）并本地打包为单个 ZIP 下载。" },
+      { en: "Progress indicator with a visible Cancel button that aborts cleanly without downloading a partial ZIP.", zh: "内置进度条与可见取消按钮，取消后不会下载不完整 ZIP。" },
+      { en: "100% local encoding via qrcode library — zero server uploads.", zh: "全程通过 qrcode 库在浏览器本地编码，零服务器上传。" },
     ],
     faq: [
       { q: { en: "How many QR codes can I generate at once?", zh: "一次能生成多少个二维码？" }, a: { en: "There is no fixed cap — the limit is your device's RAM. Modern laptops comfortably handle a few thousand codes per batch. For very large lists (10k+), split the file to keep the browser responsive.", zh: "没有硬性上限，受限于设备内存。主流笔记本可轻松处理数千张。若列表过万（10k+），建议拆分文件以保持浏览器流畅。" } },

@@ -68,8 +68,9 @@ export const CONVERT_CONTENT: Record<string, ToolContent> = {
     ],
     features: [
       { en: "Four render scales: 1x, 1.5x, 2x HD (default), and 3x (~72–216 DPI on a 72 DPI baseline).", zh: "四档渲染缩放：1x、1.5x、2x HD（默认）、3x（相对 72 DPI 基准约 72–216 DPI）。" },
+      { en: "Optional page range filter (e.g. 1-3, 5) to export only the pages you need.", zh: "支持可选页码范围过滤（如 1-3, 5），仅导出所需页面。" },
+      { en: "Thumbnail preview grid with checkboxes so you can selectively download or ZIP chosen pages.", zh: "提供缩略图预览与勾选导出，可按需单张下载或勾选打包 ZIP。" },
       { en: "Adjustable JPG quality slider from 30% to 100% (default 90%).", zh: "可调 JPG 质量滑块，范围 30%–100%（默认 90%）。" },
-      { en: "Download individual pages or package multi-page output as a ZIP automatically.", zh: "多页导出支持单页下载或自动打包为 ZIP。" },
       { en: "100% local rendering via pdf.js + Canvas, no upload required.", zh: "通过 pdf.js + Canvas 全程本地渲染，无需上传。" },
     ],
     faq: [
@@ -925,10 +926,10 @@ export const CONVERT_CONTENT: Record<string, ToolContent> = {
       { en: "Producing a looping GIF preview of a motion design.", zh: "为动效设计制作循环 GIF 预览。" },
     ],
     features: [
-      { en: "WebCodecs decoding + local GIF encoding, no upload.", zh: "WebCodecs 解码 + 本地 GIF 编码，无上传。" },
-      { en: "In/out trim and adjustable frame rate (1–30 fps).", zh: "入出点裁剪，帧率 1–30 fps 可调。" },
-      { en: "Width presets and live output-size estimate.", zh: "宽度预设，实时预估输出体积。" },
-      { en: "256-color palette optimization for cleaner gradients.", zh: "256 色调色板优化，渐变更干净。" },
+      { en: "Local browser encoding via ffmpeg.wasm with zero uploads and a Cancel button for long clips.", zh: "浏览器本地 ffmpeg.wasm 编码，零上传，长片段支持随时取消。" },
+      { en: "Input video preview plus live animated GIF preview before downloading.", zh: "内置输入视频预览与导出 GIF 预览，便于确认片段与画质。" },
+      { en: "Optional high-quality two-pass palettegen mode for smoother gradients and cleaner frames.", zh: "支持高质量双遍调色板（palettegen）模式，显著减少渐变色带与颗粒感。" },
+      { en: "In/out trim, adjustable frame rate, and width scaling.", zh: "支持入出点裁剪、帧率调节与输出宽度缩放。" },
     ],
     faq: [
       { q: { en: "Is my video uploaded?", zh: "我的视频会上传吗？" }, a: { en: "No. WebCodecs decodes the video in your browser and the GIF is encoded locally; the source video never leaves your device.", zh: "不会。WebCodecs 在浏览器内解码视频，GIF 在本地编码，源视频不会离开你的设备。" } },
