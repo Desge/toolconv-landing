@@ -3,6 +3,7 @@ import test from "node:test";
 import bwipjs from "bwip-js/node";
 import {
   BARCODE_FORMATS,
+  BULK_QR_PNG_SIZES,
   DEFAULT_QR_DESIGN,
   QR_PNG_SIZES,
   barcodeEncoder,
@@ -14,6 +15,7 @@ import {
   gs1CheckDigit,
   isMigratedQrTool,
   normalizeBarcode,
+  normalizeBulkQrFileContent,
   parseBulkQrInput,
   parseBarcodeLabelRows,
   renderQrSvg,
@@ -205,6 +207,19 @@ test("parseBulkQrInput enforces limit and safe filenames", () => {
   assert.match(rows[2].error ?? "", /Batch limit/);
   assert.equal(safeQrFilename("Store / North", 0), "001-Store-North.svg");
   assert.equal(safeQrFilename("***", 9, "png"), "010-qr-code.png");
+});
+
+test("parseBulkQrInput handles UTF-8 BOM, Chinese headers, and bulk PNG sizes", () => {
+  assert.deepEqual(BULK_QR_PNG_SIZES, [512, 1024]);
+  const bomCsv = "\uFEFF名称,链接\n官网,https://toolconv.com\n\"Docs, main\",https://example.com/docs\n";
+  const normalized = normalizeBulkQrFileContent(bomCsv);
+  assert.ok(!normalized.startsWith("\uFEFF"));
+  const rows = parseBulkQrInput(bomCsv, 10);
+  assert.equal(rows.length, 2);
+  assert.equal(rows[0].valid, true);
+  assert.equal(rows[0].name, "官网");
+  assert.equal(rows[1].valid, true);
+  assert.equal(rows[1].name, "Docs, main");
 });
 
 test("classifyQrPayload identifies common decoded payloads", () => {
