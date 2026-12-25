@@ -13,8 +13,8 @@
 - **隐私红线**：38 个白名单工具均为纯浏览器端本地处理（`privacyMode: "local"`），不引入付费 API 或服务端上传存储。
 
 ## 当前任务文档
-- `workflow/261224-root-feature-iteration-plan.md` - 主站 38 个白名单工具的功能盘点、历史子域仓库对照、核心用户任务静态走查及 P0/P1/P2 分阶段迭代计划（只读研究产出，未改业务代码）
+- `workflow/261224-root-feature-iteration-plan.md` - 主站 38 个白名单工具功能完善迭代计划；P0（P0-1~P0-9 + 移动端 390px 溢出修复）已在分支 `feat/toolconv-root-p0`（基于 `origin/main` @ `e2146fc`）完成并通过本地验收，待所有者决定是否开 PR/合入，P1/P2 待推进
 
 ## 全局重要记忆
-- 2026-12 排毒恢复期最新生产分支链为 `Desge/t1-3-gate` → `Desge/t2-2-content-polish` → `Desge/fusilier` → `Desge/vodyanoy`（`3f8c328`），不要仅以可能过时的 `main` 作为基线。
-- 并行分支 `Desge/benchmark-ui`（`c060891`）正在负责 `/tools/compress-pdf/`、`/convert/pdf-to-jpg/` 文案矛盾修复与 `BenchmarkSection` 基准表，制定后续改动时需避开冲突。
+- 2026-12 排毒恢复期最新基线为 `origin/main`（`e2146fc`，已合入 `Desge/vodyanoy`、`Desge/benchmark-ui`、`Desge/frigatebird`）。维持 63 URL 白名单与纯浏览器端本地处理红线。
+- 4 个超 1000 行工作区/PDF 核心文件已在 `feat/toolconv-root-p0` 拆分为模块化子文件（原入口文件保留为 barrel/dispatcher 以兼容 `scripts/verify-migration.ts`）；仓库其余超限文件为未触及的数据文件 `data/tools-registry.ts`（1662 行）与 `data/tool-content.calc.ts`（1183 行）。
