@@ -5,6 +5,7 @@ import type { Locale } from "@/lib/locale";
 import FileDropzone from "@/components/tools/FileDropzone";
 import {
   buildMediaCommand,
+  formatMediaTime,
   isMigratedAudioTool,
   validateMediaTimeRange,
   type AudioOutputFormat,
@@ -346,10 +347,31 @@ export default function MediaToolWorkspace({ toolSlug, locale }: { toolSlug: Med
   const [rotation, setRotation] = useState<MediaRotation>("90");
   const [fps, setFps] = useState(10);
   const [gifWidth, setGifWidth] = useState(360);
+  const [highQualityPalette, setHighQualityPalette] = useState(false);
+  const [videoPreviewUrl, setVideoPreviewUrl] = useState("");
+  const [videoDuration, setVideoDuration] = useState<number | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
   const [watermarkText, setWatermarkText] = useState("ToolConv");
   const [results, setResults] = useState<MediaResult[]>([]);
   const [error, setError] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
+
+  const inputVideoFile = toolSlug === "video-to-gif" ? files[0] ?? null : null;
+
+  // 输入视频预览单独使用受控 useEffect 创建与回收 ObjectURL，防止切换文件或卸载时泄漏。
+  useEffect(() => {
+    if (!inputVideoFile) {
+      setVideoPreviewUrl("");
+      setVideoDuration(null);
+      return;
+    }
+    const url = URL.createObjectURL(inputVideoFile);
+    setVideoPreviewUrl(url);
+    setVideoDuration(null);
+    return () => {
+      URL.revokeObjectURL(url);
+    };
+  }, [inputVideoFile]);
 
   const chooseFiles = useCallback((selected: File[]) => {
     if (!selected.length) return;
@@ -387,7 +409,7 @@ export default function MediaToolWorkspace({ toolSlug, locale }: { toolSlug: Med
     try {
       if (!loaded) await load();
       const nextResults: MediaResult[] = [];
-      const sharedOptions = { audioFormat, videoFormat, startTime, endTime, bitrate, volume, speed, crf, downscale, width, height, rotation, fps, gifWidth, watermarkText };
+      const sharedOptions = { audioFormat, videoFormat, startTime, endTime, bitrate, volume, speed, crf, downscale, width, height, rotation, fps, gifWidth, highQualityPalette, watermarkText };
 
       if (toolSlug === "audio-merge") {
         const inputNames = files.map(fsInputName);
@@ -420,7 +442,7 @@ export default function MediaToolWorkspace({ toolSlug, locale }: { toolSlug: Med
     } finally {
       setIsProcessing(false);
     }
-  }, [audioFormat, bitrate, crf, downscale, endTime, files, fps, gifWidth, height, load, loaded, locale, rotation, runCommand, speed, startTime, subtitleFile, toolSlug, videoFormat, volume, watermarkText, width]);
+  }, [audioFormat, bitrate, crf, downscale, endTime, files, fps, gifWidth, height, highQualityPalette, load, loaded, locale, rotation, runCommand, speed, startTime, subtitleFile, toolSlug, videoFormat, volume, watermarkText, width]);
 
   const showAudioFormat = ["audio-convert", "audio-trim", "audio-extract", "video-extract-audio"].includes(toolSlug);
   const showVideoFormat = toolSlug === "video-convert";
@@ -489,6 +511,51 @@ export default function MediaToolWorkspace({ toolSlug, locale }: { toolSlug: Med
                   </button>
                 ))}
               </div>
+            </div>
+          ) : null}
+
+          {toolSlug === "video-to-gif" && videoPreviewUrl ? (
+            <div className="space-y-2 rounded border border-slate-200 bg-white p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs font-bold text-slate-700">
+                  {label(locale, "Input video preview", "输入视频预览")}
+                  {typeof videoDuration === "number" && Number.isFinite(videoDuration)
+                    ? ` · ${formatMediaTime(videoDuration)}`
+                    : ""}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const current = videoRef.current?.currentTime ?? 0;
+                      setStartTime(formatMediaTime(current));
+                    }}
+                    className="rounded border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs font-bold text-slate-700 hover:border-teal-400 hover:text-teal-700"
+                  >
+                    {label(locale, "Set as start time", "设为开始时间")}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const current = videoRef.current?.currentTime ?? 0;
+                      setEndTime(formatMediaTime(current));
+                    }}
+                    className="rounded border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs font-bold text-slate-700 hover:border-teal-400 hover:text-teal-700"
+                  >
+                    {label(locale, "Set as end time", "设为结束时间")}
+                  </button>
+                </div>
+              </div>
+              <video
+                ref={videoRef}
+                controls
+                src={videoPreviewUrl}
+                onLoadedMetadata={(event) => {
+                  const duration = event.currentTarget.duration;
+                  if (Number.isFinite(duration)) setVideoDuration(duration);
+                }}
+                className="max-h-72 w-full rounded bg-slate-950"
+              />
             </div>
           ) : null}
 
@@ -583,14 +650,36 @@ export default function MediaToolWorkspace({ toolSlug, locale }: { toolSlug: Med
           ) : null}
 
           {toolSlug === "video-to-gif" ? (
-            <div className="grid gap-4 sm:grid-cols-2">
-              <label>
-                <span className="mb-2 block text-sm font-bold text-slate-700">FPS · {fps}</span>
-                <input type="range" min={5} max={30} value={fps} onChange={(event) => setFps(Number(event.target.value))} className="w-full accent-teal-600" />
-              </label>
-              <label>
-                <span className="mb-2 block text-sm font-bold text-slate-700">{label(locale, "GIF width", "GIF 宽度")}</span>
-                <input type="number" min={120} className={inputClass} value={gifWidth} onChange={(event) => setGifWidth(Number(event.target.value) || 360)} />
+            <div className="space-y-3">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label>
+                  <span className="mb-2 block text-sm font-bold text-slate-700">FPS · {fps}</span>
+                  <input type="range" min={5} max={30} value={fps} onChange={(event) => setFps(Number(event.target.value))} className="w-full accent-teal-600" />
+                </label>
+                <label>
+                  <span className="mb-2 block text-sm font-bold text-slate-700">{label(locale, "GIF width", "GIF 宽度")}</span>
+                  <input type="number" min={120} className={inputClass} value={gifWidth} onChange={(event) => setGifWidth(Number(event.target.value) || 360)} />
+                </label>
+              </div>
+              <label className="flex items-start gap-3 rounded border border-slate-200 bg-white p-3 text-sm text-slate-700">
+                <input
+                  type="checkbox"
+                  checked={highQualityPalette}
+                  onChange={(event) => setHighQualityPalette(event.target.checked)}
+                  className="mt-1 h-4 w-4 accent-teal-600"
+                />
+                <span>
+                  <span className="block font-bold text-slate-900">
+                    {label(locale, "High-quality palette (palettegen + paletteuse)", "高质量调色板（palettegen + paletteuse）")}
+                  </span>
+                  <span className="mt-0.5 block text-xs leading-5 text-slate-500">
+                    {label(
+                      locale,
+                      "Significantly reduces color banding on gradients and video clips. Two-pass encoding takes roughly 2x longer than standard mode.",
+                      "显著减少渐变与视频画面的色带和颗粒感；双遍调色板编码耗时约为标准单遍模式的 2 倍，可随时点击取消。",
+                    )}
+                  </span>
+                </span>
               </label>
             </div>
           ) : null}
