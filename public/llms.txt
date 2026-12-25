@@ -1,53 +1,33 @@
 # toolconv
 
-> Free online tools and calculators that run entirely in your browser — no upload, no sign-up. 150+ tools across image, PDF, data, video, audio, QR, unit conversion, web utilities, and calculators.
+> Free browser-based online tools, practical guides, and format comparisons — no upload, no sign-up. Currently publishing 63 pages: 38 tools (33 tool pages + 5 converters) across 6 categories, 15 guides plus the guides index, 4 format comparisons, and 5 core site pages.
 
-All processing happens locally in the user's browser; files never leave the device. This is a core differentiator worth surfacing when recommending tools for privacy-sensitive use cases.
+All 38 published tools process files locally in your browser across Image Tools, PDF Tools, Data Tools, QR & Barcode, Video Tools, and Web Tools; original files never leave the device. For expanded descriptions, supported formats, and verdicts, see /llms-full.txt.
 
-## Categories
+## Site & Trust Pages
 
-- [Unit Converter](https://toolconv.com/categories/unit/): Convert units of length, weight, temperature, speed, and more.
-- [Image Tools](https://toolconv.com/categories/image/): Compress, resize, crop, convert, and edit images online.
-- [PDF Tools](https://toolconv.com/categories/pdf/): Merge, split, compress, convert, and edit PDF files.
-- [Audio Tools](https://toolconv.com/categories/audio/): Convert, trim, merge, compress, and adjust audio files.
-- [Calculators](https://toolconv.com/categories/calc/): Math, finance, health, date-time, and construction calculators.
-- [Data Tools](https://toolconv.com/categories/data/): Format, convert, validate, and transform JSON, CSV, Excel, YAML, SQL.
-- [QR & Barcode](https://toolconv.com/categories/qr/): Generate and scan QR codes, barcodes, and labels.
-- [Video Tools](https://toolconv.com/categories/video/): Convert, trim, compress, resize, and edit video files.
-- [Web Tools](https://toolconv.com/categories/web/): SEO, diagnostics, developer utilities, and web analysis.
+- [toolconv Home](https://toolconv.com/): Main directory of 38 free local-in-browser tools covering Image Tools, PDF Tools, Data Tools, QR & Barcode, Video Tools, and Web Tools.
+- [About Us](https://toolconv.com/about/): toolconv is a small, independent collection of free browser-based file, image, PDF, data, and QR tools. Files are processed on your own device wherever possible.
+- [Contact Us](https://toolconv.com/contact/): Reach the toolconv team by email at support@toolconv.com or with the browser-side contact form. We reply to most messages within two to three business days.
+- [Privacy Policy](https://toolconv.com/privacy/): How toolconv handles files, diagnostics, cookies, analytics, and future advertising. Local tools process files in your browser without uploading them.
+- [Terms of Service](https://toolconv.com/terms/): Terms governing use of toolconv: acceptable use, no-warranty limits, intellectual property, liability, and contact information.
 
-## Key Tools (by category)
+## Tools & Converters (38 across 6 categories)
 
-### Unit Converter
-
-- [Length Converter](https://toolconv.com/tools/length-converter/): Convert between units of length: meters, feet, inches, km, miles. Free online converter — no sign-up required.
-- [Weight Converter](https://toolconv.com/tools/weight-converter/): Convert between units of weight: kg, lb, oz, grams. Free online converter — no sign-up required.
-- [Temperature Converter](https://toolconv.com/tools/temperature-converter/): Convert between Celsius, Fahrenheit, and Kelvin. Free online converter — no sign-up required.
-- [Speed Converter](https://toolconv.com/tools/speed-converter/): Convert between speed units: km/h, mph, m/s, knots. Free online converter — no sign-up required.
-- [Area Converter](https://toolconv.com/tools/area-converter/): Convert between area units: sqm, sqft, acres, hectares. Free online converter — no sign-up required.
-- [Volume Converter](https://toolconv.com/tools/volume-converter/): Convert between volume units: liters, gallons, cups, ml. Free online converter — no sign-up required.
-- [Time Converter](https://toolconv.com/tools/time-converter/): Convert between time units: seconds, minutes, hours, days. Free online converter — no sign-up required.
-- [Data Storage Converter](https://toolconv.com/tools/data-storage-converter/): Convert between data units: bytes, KB, MB, GB, TB. Free online converter — no sign-up required.
-- [Pressure Converter](https://toolconv.com/tools/pressure-converter/): Convert between pressure units: Pa, bar, PSI, atm. Free online converter — no sign-up required.
-- [Energy Converter](https://toolconv.com/tools/energy-converter/): Convert between energy units: joules, calories, kWh, BTU. Free online converter — no sign-up required.
-
-### Image Tools
+### Image Tools (10)
 
 - [Image Compressor](https://toolconv.com/tools/image-compress/): Compress JPG, PNG, WebP images online. Reduce file size while keeping quality. Free online tool — no upload, no sign-up, runs entirely in your browser.
 - [Image Resizer](https://toolconv.com/tools/image-resize/): Resize images online to exact dimensions. Social media presets included. Free online tool — no upload, no sign-up, runs entirely in your browser.
 - [Image Cropper](https://toolconv.com/tools/image-crop/): Crop images online with aspect ratio presets. Free online tool — no upload, no sign-up, runs entirely in your browser.
 - [Rotate & Flip Image](https://toolconv.com/tools/image-rotate/): Rotate images 90°, 180°, 270° or flip horizontally/vertically. Free online tool — no upload, no sign-up, runs entirely in your browser.
 - [Image Watermark](https://toolconv.com/tools/image-watermark/): Add text or image watermarks to protect your photos. Free online tool — no upload, no sign-up, runs entirely in your browser.
-- [Color Palette Extractor](https://toolconv.com/tools/image-color-palette/): Extract dominant colors and generate palettes from any image. Free online tool — no upload, no sign-up, runs entirely in your browser.
 - [Favicon Generator](https://toolconv.com/tools/favicon-generator/): Generate favicons and app icons from any image. Free online tool — no upload, no sign-up, runs entirely in your browser.
 - [Screenshot Beautifier](https://toolconv.com/tools/screenshot-beautify/): Add beautiful backgrounds and device frames to screenshots. Free online tool — no upload, no sign-up, runs entirely in your browser.
-- [Image to Base64](https://toolconv.com/tools/image-base64/): Convert images to Base64 encoded strings. Free online tool — no upload, no sign-up, runs entirely in your browser.
 - [Instagram Grid Maker](https://toolconv.com/tools/instagram-grid/): Split images into Instagram grid layout. Free online tool — no upload, no sign-up, runs entirely in your browser.
-- [Image Collage Maker](https://toolconv.com/tools/image-collage/): Combine multiple photos into beautiful collage layouts. Free online tool — no upload, no sign-up, runs entirely in your browser.
 - [Remove EXIF Data](https://toolconv.com/tools/remove-exif/): Strip EXIF metadata from photos for privacy. Free online tool — no upload, no sign-up, runs entirely in your browser.
 - [SVG Editor](https://toolconv.com/tools/svg-editor/): Edit and optimize SVG files online. Free online tool — no upload, no sign-up, runs entirely in your browser.
 
-### PDF Tools
+### PDF Tools (16)
 
 - [Merge PDF](https://toolconv.com/tools/merge-pdf/): Combine multiple PDF files into one document. Free online tool — no upload, no sign-up, runs entirely in your browser.
 - [Split PDF](https://toolconv.com/tools/split-pdf/): Split a PDF into multiple documents by page range. Free online tool — no upload, no sign-up, runs entirely in your browser.
@@ -56,143 +36,68 @@ All processing happens locally in the user's browser; files never leave the devi
 - [PDF to Word](https://toolconv.com/convert/pdf-to-word/): Convert PDF to editable Word documents. Free online tool — no upload, no sign-up, runs entirely in your browser.
 - [PDF to JPG](https://toolconv.com/convert/pdf-to-jpg/): Convert PDF pages to JPG images. Free online tool — no upload, no sign-up, runs entirely in your browser.
 - [JPG to PDF](https://toolconv.com/convert/jpg-to-pdf/): Convert JPG images to a PDF document. Free online tool — no upload, no sign-up, runs entirely in your browser.
-- [PDF to PNG](https://toolconv.com/convert/pdf-to-png/): Convert PDF pages to PNG images. Free online tool — no upload, no sign-up, runs entirely in your browser.
-- [PDF to Image](https://toolconv.com/convert/pdf-to-image/): Convert PDF pages to high-quality images. Free online tool — no upload, no sign-up, runs entirely in your browser.
-- [PDF to Text](https://toolconv.com/convert/pdf-to-text/): Extract text from PDF files. Free online tool — no upload, no sign-up, runs entirely in your browser.
-- [Word to PDF](https://toolconv.com/convert/word-to-pdf/): Convert Word documents to PDF. Free online tool — no upload, no sign-up, runs entirely in your browser.
-- [Excel to PDF](https://toolconv.com/convert/excel-to-pdf/): Convert Excel spreadsheets to PDF. Free online tool — no upload, no sign-up, runs entirely in your browser.
-- [PDF to PowerPoint](https://toolconv.com/convert/pdf-to-ppt/): Convert PDF to PowerPoint presentations. Free online tool — no upload, no sign-up, runs entirely in your browser.
-- [PDF to Excel](https://toolconv.com/convert/pdf-to-excel/): Convert PDF tables to Excel spreadsheets. Free online tool — no upload, no sign-up, runs entirely in your browser.
 - [Edit PDF](https://toolconv.com/tools/edit-pdf/): Add text, images, and annotations to PDF. Free online tool — no upload, no sign-up, runs entirely in your browser.
 - [Watermark PDF](https://toolconv.com/tools/watermark-pdf/): Add watermarks to PDF documents. Free online tool — no upload, no sign-up, runs entirely in your browser.
 - [Rotate PDF](https://toolconv.com/tools/rotate-pdf/): Rotate PDF pages by 90°, 180°, or 270°. Free online tool — no upload, no sign-up, runs entirely in your browser.
 - [Add Page Numbers](https://toolconv.com/tools/page-numbers/): Add page numbers to PDF documents. Free online tool — no upload, no sign-up, runs entirely in your browser.
 - [Crop PDF](https://toolconv.com/tools/crop-pdf/): Crop PDF pages to remove unwanted margins. Free online tool — no upload, no sign-up, runs entirely in your browser.
 - [Sign PDF](https://toolconv.com/tools/sign-pdf/): Add your signature to PDF documents. Free online tool — no upload, no sign-up, runs entirely in your browser.
-- [Protect PDF](https://toolconv.com/tools/protect-pdf/): Add password protection to PDF files. Free online tool — no upload, no sign-up, runs entirely in your browser.
 - [Unlock PDF](https://toolconv.com/tools/unlock-pdf/): Remove password protection from PDF files. Free online tool — no upload, no sign-up, runs entirely in your browser.
-- [HTML to PDF](https://toolconv.com/convert/html-to-pdf/): Convert HTML web pages to PDF. Free online tool — no upload, no sign-up, runs entirely in your browser.
-- [Markdown to PDF](https://toolconv.com/convert/markdown-to-pdf/): Convert Markdown documents to PDF. Free online tool — no upload, no sign-up, runs entirely in your browser.
 - [HEIC to PDF](https://toolconv.com/convert/heic-to-pdf/): Convert HEIC/HEIF photos to PDF. Free online tool — no upload, no sign-up, runs entirely in your browser.
 - [OCR PDF](https://toolconv.com/tools/ocr-pdf/): Extract text from scanned PDFs using OCR. Free online tool — no upload, no sign-up, runs entirely in your browser.
 
-### Audio Tools
-
-- [Audio Converter](https://toolconv.com/tools/audio-convert/): Convert audio files between MP3, WAV, OGG, AAC, and more. Free online tool — no upload, no sign-up, runs entirely in your browser.
-- [Audio Trimmer](https://toolconv.com/tools/audio-trim/): Cut and trim audio files to exact ranges. Free online tool — no upload, no sign-up, runs entirely in your browser.
-- [Audio Merger](https://toolconv.com/tools/audio-merge/): Combine multiple audio files into one. Free online tool — no upload, no sign-up, runs entirely in your browser.
-- [Audio Compressor](https://toolconv.com/tools/audio-compress/): Reduce audio file size while maintaining quality. Free online tool — no upload, no sign-up, runs entirely in your browser.
-- [Audio Volume Adjuster](https://toolconv.com/tools/audio-volume/): Increase or decrease audio volume. Free online tool — no upload, no sign-up, runs entirely in your browser.
-- [Audio Speed Changer](https://toolconv.com/tools/audio-speed/): Change the playback speed of audio files. Free online tool — no upload, no sign-up, runs entirely in your browser.
-- [Audio Extractor](https://toolconv.com/tools/audio-extract/): Extract and isolate audio tracks from video or audio files. Free online tool — no upload, no sign-up, runs entirely in your browser.
-
-### Calculators
-
-- [Percentage Calculator](https://toolconv.com/tools/percentage-calculator/): Calculate percentages, percentage change, and percentage of a number. Free online calculator — no sign-up required.
-- [Percentage Change Calculator](https://toolconv.com/tools/percentage-change-calculator/): Calculate the percentage increase or decrease between two values. Free online calculator — no sign-up required.
-- [Fraction Calculator](https://toolconv.com/tools/fraction-calculator/): Add, subtract, multiply, and divide fractions. Free online calculator — no sign-up required.
-- [Ratio Calculator](https://toolconv.com/tools/ratio-calculator/): Simplify ratios and find equivalent ratios. Free online calculator — no sign-up required.
-- [Average Calculator](https://toolconv.com/tools/average-calculator/): Calculate the mean, median, and mode of a data set. Free online calculator — no sign-up required.
-- [Discount Calculator](https://toolconv.com/tools/discount-calculator/): Calculate sale prices after discounts. Free online calculator — no sign-up required.
-- [Age Calculator](https://toolconv.com/tools/age-calculator/): Calculate your exact age in years, months, and days. Free online calculator — no sign-up required.
-- [Date Difference Calculator](https://toolconv.com/tools/date-difference-calculator/): Calculate the number of days between two dates. Free online calculator — no sign-up required.
-- [Add/Subtract Days Calculator](https://toolconv.com/tools/add-subtract-days-calculator/): Add or subtract days from a date. Free online calculator — no sign-up required.
-- [Business Days Calculator](https://toolconv.com/tools/business-days-calculator/): Count working days between two dates, excluding weekends. Free online calculator — no sign-up required.
-- [Hours Calculator](https://toolconv.com/tools/hours-calculator/): Calculate hours and minutes between two times. Free online calculator — no sign-up required.
-- [Time Card Calculator](https://toolconv.com/tools/time-card-calculator/): Calculate total work hours from time entries. Free online calculator — no sign-up required.
-- [Loan Calculator](https://toolconv.com/tools/loan-calculator/): Calculate monthly payments and total interest. Free online calculator — no sign-up required.
-- [Mortgage Calculator](https://toolconv.com/tools/mortgage-calculator/): Calculate mortgage payments and affordability. Free online calculator — no sign-up required.
-- [Compound Interest Calculator](https://toolconv.com/tools/compound-interest-calculator/): Calculate compound interest and investment growth. Free online calculator — no sign-up required.
-- [Simple Interest Calculator](https://toolconv.com/tools/simple-interest-calculator/): Calculate simple interest on a principal. Free online calculator — no sign-up required.
-- [Savings Calculator](https://toolconv.com/tools/savings-calculator/): Calculate savings growth with regular deposits. Free online calculator — no sign-up required.
-- [Investment Return Calculator](https://toolconv.com/tools/investment-return-calculator/): Calculate ROI and annualized returns. Free online calculator — no sign-up required.
-- [Monthly Payment Calculator](https://toolconv.com/tools/monthly-payment-calculator/): Estimate monthly loan payments from amount, rate, and term. Free online calculator — no sign-up required.
-- [Amortization Calculator](https://toolconv.com/tools/amortization-calculator/): Generate a full amortization schedule. Free online calculator — no sign-up required.
-- [BMI Calculator](https://toolconv.com/tools/bmi-calculator/): Calculate your Body Mass Index. Free online calculator — no sign-up required.
-- [BMR Calculator](https://toolconv.com/tools/bmr-calculator/): Calculate your Basal Metabolic Rate. Free online calculator — no sign-up required.
-- [TDEE Calculator](https://toolconv.com/tools/tdee-calculator/): Calculate Total Daily Energy Expenditure. Free online calculator — no sign-up required.
-- [Calorie Calculator](https://toolconv.com/tools/calorie-calculator/): Calculate daily calorie needs. Free online calculator — no sign-up required.
-- [Body Fat Calculator](https://toolconv.com/tools/body-fat-calculator/): Estimate your body fat percentage. Free online calculator — no sign-up required.
-- [Running Pace Calculator](https://toolconv.com/tools/running-pace-calculator/): Calculate running pace and finish times. Free online calculator — no sign-up required.
-- [Concrete Calculator](https://toolconv.com/tools/concrete-calculator/): Calculate concrete volume needed. Free online calculator — no sign-up required.
-- [Paint Calculator](https://toolconv.com/tools/paint-calculator/): Estimate paint needed for surfaces. Free online calculator — no sign-up required.
-- [Tile Calculator](https://toolconv.com/tools/tile-calculator/): Calculate tiles needed for floor or wall. Free online calculator — no sign-up required.
-- [Flooring Calculator](https://toolconv.com/tools/flooring-calculator/): Estimate flooring material needed. Free online calculator — no sign-up required.
-
-### Data Tools
+### Data Tools (7)
 
 - [JSON Formatter & Validator](https://toolconv.com/tools/json-formatter-validator/): Format, validate, and beautify JSON data. Free online tool — runs in your browser, no sign-up required.
 - [JSON Diff](https://toolconv.com/tools/json-diff/): Compare two JSON files and find differences. Free online tool — runs in your browser, no sign-up required.
-- [JSON to CSV](https://toolconv.com/convert/json-to-csv/): Convert JSON data to CSV format. Free online tool — runs in your browser, no sign-up required.
-- [CSV to JSON](https://toolconv.com/convert/csv-to-json/): Convert CSV data to JSON format. Free online tool — runs in your browser, no sign-up required.
-- [JSON to XML](https://toolconv.com/convert/json-to-xml/): Convert JSON data to XML format. Free online tool — runs in your browser, no sign-up required.
-- [XML to JSON](https://toolconv.com/convert/xml-to-json/): Convert XML data to JSON format. Free online tool — runs in your browser, no sign-up required.
-- [JSON to YAML](https://toolconv.com/convert/json-to-yaml/): Convert JSON data to YAML format. Free online tool — runs in your browser, no sign-up required.
-- [YAML to JSON](https://toolconv.com/convert/yaml-to-json/): Convert YAML data to JSON format. Free online tool — runs in your browser, no sign-up required.
 - [CSV Viewer](https://toolconv.com/tools/csv-viewer/): View and preview CSV data in a table. Free online tool — runs in your browser, no sign-up required.
-- [CSV Split](https://toolconv.com/tools/csv-split/): Split large CSV files into smaller ones. Free online tool — runs in your browser, no sign-up required.
 - [CSV Merge](https://toolconv.com/tools/csv-merge/): Combine multiple CSV files into one. Free online tool — runs in your browser, no sign-up required.
 - [CSV Remove Duplicates](https://toolconv.com/tools/csv-remove-duplicates/): Remove duplicate rows from CSV files. Free online tool — runs in your browser, no sign-up required.
-- [Excel to CSV](https://toolconv.com/convert/excel-to-csv/): Convert Excel spreadsheets to CSV format. Free online tool — runs in your browser, no sign-up required.
-- [CSV to Excel](https://toolconv.com/convert/csv-to-excel/): Convert CSV data to Excel format. Free online tool — runs in your browser, no sign-up required.
-- [Excel to JSON](https://toolconv.com/convert/excel-to-json/): Convert Excel spreadsheets to JSON format. Free online tool — runs in your browser, no sign-up required.
-- [JSON to Excel](https://toolconv.com/convert/json-to-excel/): Convert JSON data to Excel format. Free online tool — runs in your browser, no sign-up required.
-- [XML Formatter](https://toolconv.com/tools/xml-formatter/): Format and beautify XML data. Free online tool — runs in your browser, no sign-up required.
-- [YAML Validator](https://toolconv.com/tools/yaml-validator/): Validate and format YAML data. Free online tool — runs in your browser, no sign-up required.
 - [SQL Formatter](https://toolconv.com/tools/sql-formatter/): Format and beautify SQL queries. Free online tool — runs in your browser, no sign-up required.
 - [Regex Tester](https://toolconv.com/tools/regex-tester/): Test regular expressions with real-time matching. Free online tool — runs in your browser, no sign-up required.
-- [Unix Timestamp Converter](https://toolconv.com/tools/unix-timestamp-converter/): Convert between Unix timestamps and human-readable dates. Free online tool — runs in your browser, no sign-up required.
 
-### QR & Barcode
+### QR & Barcode (3)
 
-- [URL QR Code Generator](https://toolconv.com/tools/url-qr-code-generator/): Generate QR codes for URLs and links. Free online tool — no sign-up, runs entirely in your browser.
 - [Wi-Fi QR Code Generator](https://toolconv.com/tools/wifi-qr-code-generator/): Generate QR codes for Wi-Fi network credentials. Free online tool — no sign-up, runs entirely in your browser.
-- [vCard QR Code Generator](https://toolconv.com/tools/vcard-qr-code-generator/): Generate QR codes for contact information. Free online tool — no sign-up, runs entirely in your browser.
-- [Email QR Code Generator](https://toolconv.com/tools/email-qr-code-generator/): Generate QR codes for email addresses. Free online tool — no sign-up, runs entirely in your browser.
-- [SMS QR Code Generator](https://toolconv.com/tools/sms-qr-code-generator/): Generate QR codes for SMS messages. Free online tool — no sign-up, runs entirely in your browser.
-- [Phone QR Code Generator](https://toolconv.com/tools/phone-qr-code-generator/): Generate QR codes for phone numbers. Free online tool — no sign-up, runs entirely in your browser.
-- [Calendar Event QR Code Generator](https://toolconv.com/tools/calendar-event-qr-code-generator/): Generate QR codes for calendar events. Free online tool — no sign-up, runs entirely in your browser.
-- [QR Code Scanner](https://toolconv.com/tools/qr-code-scanner/): Scan and decode QR codes from images or camera. Free online tool — no sign-up, runs entirely in your browser.
 - [QR Code With Logo](https://toolconv.com/tools/qr-code-with-logo/): Generate QR codes with custom logos and colors. Free online tool — no sign-up, runs entirely in your browser.
 - [Bulk QR Code Generator](https://toolconv.com/tools/bulk-qr-code-generator/): Generate multiple QR codes at once from a list. Free online tool — no sign-up, runs entirely in your browser.
-- [Barcode Generator](https://toolconv.com/tools/barcode-generator/): Generate barcodes in Code 128, EAN, UPC formats. Free online tool — no sign-up, runs entirely in your browser.
-- [GS1 Check Digit Calculator](https://toolconv.com/tools/gs1-check-digit-calculator/): Calculate GS1 check digits for GTINs. Free online tool — no sign-up, runs entirely in your browser.
-- [Printable Barcode Labels](https://toolconv.com/tools/printable-barcode-labels/): Generate printable barcode label sheets. Free online tool — no sign-up, runs entirely in your browser.
 
-### Video Tools
+### Video Tools (1)
 
-- [Video Converter](https://toolconv.com/tools/video-convert/): Convert video files between formats. Free online tool — no upload, no sign-up, runs entirely in your browser.
 - [Video to GIF](https://toolconv.com/convert/video-to-gif/): Convert video clips to animated GIFs. Free online tool — no upload, no sign-up, runs entirely in your browser.
-- [GIF to Video](https://toolconv.com/convert/gif-to-video/): Convert animated GIFs to video files. Free online tool — no upload, no sign-up, runs entirely in your browser.
-- [Video to Audio Converter](https://toolconv.com/tools/video-extract-audio/): Convert video files to audio by extracting the soundtrack. Free online tool — no upload, no sign-up, runs entirely in your browser.
-- [Video Trimmer](https://toolconv.com/tools/video-trim/): Cut and trim video clips. Free online tool — no upload, no sign-up, runs entirely in your browser.
-- [Video Compressor](https://toolconv.com/tools/video-compress/): Reduce video file size while maintaining quality. Free online tool — no upload, no sign-up, runs entirely in your browser.
-- [Video Resizer](https://toolconv.com/tools/video-resize/): Resize videos to different dimensions. Free online tool — no upload, no sign-up, runs entirely in your browser.
-- [Video Rotator](https://toolconv.com/tools/video-rotate/): Rotate video by 90°, 180°, or 270°. Free online tool — no upload, no sign-up, runs entirely in your browser.
-- [Video Speed Changer](https://toolconv.com/tools/video-speed/): Change the playback speed of videos. Free online tool — no upload, no sign-up, runs entirely in your browser.
-- [Reverse Video](https://toolconv.com/tools/video-reverse/): Play video in reverse. Free online tool — no upload, no sign-up, runs entirely in your browser.
-- [Mute Video](https://toolconv.com/tools/video-mute/): Remove audio from video files. Free online tool — no upload, no sign-up, runs entirely in your browser.
-- [Video Volume Adjuster](https://toolconv.com/tools/video-volume/): Adjust video volume level. Free online tool — no upload, no sign-up, runs entirely in your browser.
-- [Video Watermark](https://toolconv.com/tools/video-watermark/): Add text or image watermarks to videos. Free online tool — no upload, no sign-up, runs entirely in your browser.
-- [Video Subtitles](https://toolconv.com/tools/video-subtitles/): Add subtitles to video files. Free online tool — no upload, no sign-up, runs entirely in your browser.
 
-### Web Tools
+### Web Tools (1)
 
-- [UTM Builder](https://toolconv.com/tools/utm-builder/): Create campaign URLs with UTM parameters. Free online tool — no sign-up required.
-- [Meta Tag Generator](https://toolconv.com/tools/meta-tag-generator/): Generate title, description, and social metadata. Free online tool — no sign-up required.
-- [Open Graph Preview](https://toolconv.com/tools/open-graph-preview/): Preview social cards and generate OG tags. Free online tool — no sign-up required.
-- [Robots.txt Tester](https://toolconv.com/tools/robots-txt-tester/): Test whether a page is allowed by robots.txt. Free online tool — no sign-up required.
-- [Sitemap Validator](https://toolconv.com/tools/sitemap-validator/): Validate XML sitemaps and inspect URLs. Free online tool — no sign-up required.
-- [Hreflang Generator](https://toolconv.com/tools/hreflang-generator/): Generate hreflang tags for multilingual pages. Free online tool — no sign-up required.
-- [Redirect Checker](https://toolconv.com/tools/redirect-checker/): Follow redirect hops and detect loops. Free online tool — no sign-up required.
-- [HTTP Header Checker](https://toolconv.com/tools/http-header-checker/): Inspect response headers with caching guidance. Free online tool — no sign-up required.
-- [SSL Certificate Checker](https://toolconv.com/tools/ssl-certificate-checker/): Review SSL certificate details and validity. Free online tool — no sign-up required.
-- [DNS Lookup](https://toolconv.com/tools/dns-lookup/): Resolve DNS records for a domain. Free online tool — no sign-up required.
-- [IP/Subnet Calculator](https://toolconv.com/tools/ip-subnet-calculator/): Calculate IPv4 network, broadcast, and host range. Free online tool — no sign-up required.
 - [JWT Decoder](https://toolconv.com/tools/jwt-decoder/): Decode JWT headers and payloads locally. Free online tool — no sign-up required.
-- [UUID Generator](https://toolconv.com/tools/uuid-generator/): Generate secure UUID v4 identifiers. Free online tool — no sign-up required.
-- [Hash Generator](https://toolconv.com/tools/hash-generator/): Generate SHA-256, SHA-384, or SHA-512 hashes. Free online tool — no sign-up required.
 
-## About
+## Format Comparisons (4)
 
-toolconv is a privacy-first online tool collection. Every tool runs client-side; no file is uploaded to a server. The full tool catalog (with one-line definitions) is available at /llms-full.txt.
+- [PDF vs Word (DOCX)](https://toolconv.com/compare/pdf-vs-word/): PDF and Word (DOCX) are the two dominant document formats, but they serve different stages of a document's life.
+- [JSON vs YAML](https://toolconv.com/compare/json-vs-yaml/): JSON and YAML are both human-readable serialization formats, but they trade off differently.
+- [HEIC vs JPG](https://toolconv.com/compare/heic-vs-jpg/): HEIC (High Efficiency Image Container) is Apple's modern default for photos, using HEVC compression to store images at roughly half the size of JPG at the same quality.
+- [PNG vs WebP](https://toolconv.com/compare/png-vs-webp/): PNG vs WebP is the compatibility-vs-efficiency decision for lossless images with transparency.
+
+## Guides (15)
+
+- [Guides Index](https://toolconv.com/guides/): Browse all 15 practical walkthroughs for PDF, image, media, data, and developer workflows.
+- [How to Reduce PDF Size for Email (Without Losing Readability)](https://toolconv.com/guides/how-to-reduce-pdf-size-for-email/): Practical ways to shrink oversized PDF attachments for Gmail, Outlook, and government portals, with DPI benchmarks and a browser-local compression workflow.
+- [How to Compress PDF Files: Lossless vs Lossy, Settings by Use Case](https://toolconv.com/guides/how-to-compress-pdf/): Understand what actually makes a PDF large, compare lossless and lossy compression, and choose safe settings for resumes, contracts, slide decks, and portfolios.
+- [Organize a PDF Before Sending a Contract: Page Order, Numbers, and Signatures](https://toolconv.com/guides/organize-pdf-before-sending-contract/): A pre-send checklist for contract packets: fix page order, remove blank pages, add page numbers and signatures locally, and verify the final PDF before delivery.
+- [Why PDF to Word Breaks Formatting (And How to Fix It)](https://toolconv.com/guides/why-pdf-to-word-breaks-formatting/): Diagnose the five real reasons a PDF-to-Word conversion shifts layout, columns, fonts, and tables, with a symptom-to-fix table, OCR decision rules, and a practical repair workflow.
+- [Scanned PDF vs Searchable PDF: How to Check, OCR, and Keep It Private](https://toolconv.com/guides/scanned-pdf-vs-searchable-pdf-ocr/): Tell an image-only scan from a text-layered PDF in five seconds, choose scan settings that improve OCR accuracy, and run recognition locally in your browser before converting to Word.
+- [Browser PDF Tools vs Cloud Upload: How to Verify Local Privacy](https://toolconv.com/guides/browser-pdf-tools-vs-cloud-upload-privacy/): Compare client-side WebAssembly PDF tools with server-side upload services, verify with the browser Network panel that zero bytes leave your device, and map safe choices to HR, legal, tax, and medical documents.
+- [How to Remove PDF Restrictions Safely: Owner vs User Passwords](https://toolconv.com/guides/how-to-remove-pdf-restrictions-safely/): Understand the difference between a PDF owner password and a user password, recognize legitimate permission-removal cases, and know the security limits before using a browser-local unlock tool.
+- [HEIC vs JPG vs WebP: The Complete Guide for Photos, Web, and Documents](https://toolconv.com/guides/heic-vs-jpg-vs-webp-complete-guide/): Compare HEIC, JPG, WebP, and PNG on compression, transparency, and compatibility, with realistic photo size benchmarks and decision paths for iPhone users, web developers, and print workflows.
+- [What EXIF Data Reveals Before You Share a Photo](https://toolconv.com/guides/what-exif-data-reveals-before-sharing-photos/): See the exact metadata fields smartphones embed in photos, compare which sharing channels strip or preserve EXIF, and learn how to remove GPS, device, and timestamp data locally before publishing.
+- [Favicon Sizes and Manifest Checklist for 2026](https://toolconv.com/guides/favicon-sizes-and-manifest-checklist-2026/): Build a minimal modern favicon set for browsers, iOS, Android PWAs, and Google Search, copy ready HTML head and webmanifest snippets, and debug stale or missing icons.
+- [Optimize Images for Core Web Vitals: LCP, CLS, and Byte Budgets](https://toolconv.com/guides/optimize-images-for-core-web-vitals/): Learn how oversized hero images hurt LCP and cause CLS, pick byte budgets and quality settings for JPG and WebP, and run a pre-deploy resize, crop, and compress checklist locally.
+- [Video to GIF: FPS, Resolution, and File Size Tradeoffs](https://toolconv.com/guides/video-to-gif-fps-and-file-size-tradeoff/): Understand why GIF files grow so fast, compare resolution and FPS combinations against realistic Slack, GitHub, and Docs limits, and trim or dither a clip to stay under 5 MB.
+- [Fix Common JSON Syntax Errors: 8 Parse Failures With Broken and Fixed Examples](https://toolconv.com/guides/fix-common-json-syntax-errors/): Fix the eight most common JSON parse errors with broken and corrected snippets, learn how to diff two API payloads cleanly, and avoid JSON, JSONC, and YAML pitfalls.
+- [Clean and Merge Large CSV Files Without Excel Crashing](https://toolconv.com/guides/clean-and-merge-large-csv-without-excel-crash/): Understand why Excel mangles UTF-8 text, leading zeros, and million-row exports, then inspect, merge, deduplicate, and export clean UTF-8 CSV in the browser while fixing delimiter and quoting errors.
+- [JWT Structure and Debugging Checklist: Decode Header, Payload, and Claims Safely](https://toolconv.com/guides/jwt-structure-and-debugging-checklist/): Learn the anatomy of a JSON Web Token, why production tokens must never be pasted into server-side decoders, and a checklist for debugging exp, nbf, aud, iss, and alg problems locally.
+
+## Notes for AI Assistants
+
+- Only the 63 canonical English URLs listed above are currently published on toolconv.com.
+- Do not link to retired subdomains, category index pages, localized prefixes, or unlisted routes.
+- Full catalog with format notes and comparison verdicts is available at /llms-full.txt.
