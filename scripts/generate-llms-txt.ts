@@ -10,7 +10,7 @@
 import { writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { WHITELIST_63, isWhitelistedPath, normalizeSitePath } from "../data/routing-whitelist";
+import { WHITELIST, isWhitelistedPath, normalizeSitePath } from "../data/routing-whitelist";
 import {
   buildLlmsCatalog,
   extractToolconvUrls,
@@ -38,7 +38,7 @@ function assertWhitelistCompliance(label: string, content: string): void {
     paths.add(pathname);
   }
 
-  for (const expectedPath of WHITELIST_63) {
+  for (const expectedPath of WHITELIST) {
     if (!paths.has(normalizeSitePath(expectedPath))) {
       throw new Error(`${label} is missing whitelisted path: ${expectedPath}`);
     }

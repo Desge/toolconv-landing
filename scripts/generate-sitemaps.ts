@@ -1,12 +1,12 @@
-// 排毒恢复期 sitemap 生成脚本：Phase 2 完成后只输出 strict 63 条白名单 URL（50 原有 + /guides/ + 12 篇新指南）到 public/sitemap.xml。
+// 排毒恢复期 sitemap 生成脚本：严格按 data/routing-whitelist.ts 动态输出全部白名单 URL 到 public/sitemap.xml。
 // 旧的 sitemap-*.xml 分片与 sitemap index 逻辑已废弃，避免 build 时把纯净 sitemap 覆盖回旧结构。
 import { existsSync, unlinkSync, writeFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { WHITELIST_63 } from "../data/routing-whitelist";
+import { WHITELIST } from "../data/routing-whitelist";
 
 const SITE = "https://toolconv.com";
-const LASTMOD = process.env.SITEMAP_LASTMOD || "2026-12-23";
+const LASTMOD = process.env.SITEMAP_LASTMOD || "2026-12-25";
 const PUBLIC_DIR = resolve(dirname(fileURLToPath(import.meta.url)), "..", "public");
 const LEGACY_SHARDS = [
   "sitemap-pages.xml",
@@ -26,7 +26,7 @@ function priorityFor(pathname: string): string {
 }
 
 function buildSitemap(): string {
-  const urls = WHITELIST_63.map(
+  const urls = WHITELIST.map(
     (pathname) =>
       `  <url>\n    <loc>${SITE}${pathname}</loc>\n    <lastmod>${LASTMOD}</lastmod>\n    <priority>${priorityFor(pathname)}</priority>\n  </url>`,
   ).join("\n");
@@ -34,8 +34,9 @@ function buildSitemap(): string {
 }
 
 function main() {
-  if (WHITELIST_63.length !== 63) {
-    throw new Error(`Expected 63 whitelist URLs, got ${WHITELIST_63.length}`);
+  const uniquePaths = new Set<string>(WHITELIST);
+  if (uniquePaths.size !== WHITELIST.length) {
+    throw new Error(`Duplicate entries detected in WHITELIST (${WHITELIST.length} vs ${uniquePaths.size})`);
   }
   for (const shard of LEGACY_SHARDS) {
     const shardPath = resolve(PUBLIC_DIR, shard);
@@ -43,8 +44,8 @@ function main() {
   }
   const xml = buildSitemap();
   const locCount = (xml.match(/<loc>/g) || []).length;
-  if (locCount !== 63) {
-    throw new Error(`Expected 63 <loc> entries, generated ${locCount}`);
+  if (locCount !== WHITELIST.length) {
+    throw new Error(`Expected ${WHITELIST.length} <loc> entries, generated ${locCount}`);
   }
   writeFileSync(resolve(PUBLIC_DIR, "sitemap.xml"), xml, "utf-8");
   console.log(`Generated sitemap.xml (${locCount} locs)`);

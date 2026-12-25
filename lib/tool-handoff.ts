@@ -66,6 +66,11 @@ const TOOL_DISPLAY_NAMES: Record<string, { en: string; zh: string }> = {
   "sql-formatter": { en: "SQL Formatter", zh: "SQL 格式化" },
   "regex-tester": { en: "Regex Tester", zh: "正则测试" },
   "jwt-decoder": { en: "JWT Decoder", zh: "JWT 解码器" },
+  "length-converter": { en: "Length Converter", zh: "长度换算" },
+  "weight-converter": { en: "Weight Converter", zh: "重量换算" },
+  "temperature-converter": { en: "Temperature Converter", zh: "温度换算" },
+  "volume-converter": { en: "Volume Converter", zh: "体积换算" },
+  "data-storage-converter": { en: "Data Storage Converter", zh: "数据存储换算" },
 };
 
 // 严格限定为白名单内的跨工具「继续处理」链路。
