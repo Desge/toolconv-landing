@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { WHITELIST_63, isWhitelistedPath, normalizeSitePath } from "../data/routing-whitelist";
+import { WHITELIST, isWhitelistedPath, normalizeSitePath } from "../data/routing-whitelist";
 import { ALL_TOOLS, toolRoutePath } from "../data/tools-registry";
 import { WHITELISTED_TOOLS } from "../data/whitelist-tools";
 import {
@@ -41,7 +41,7 @@ function assertStrictWhitelistOutput(name: string, content: string) {
   }
 
   // 确认覆盖全部白名单 URL（无遗漏，且精确 1:1 匹配）
-  const expectedPaths = new Set(WHITELIST_63.map((pathname) => normalizeSitePath(pathname)));
+  const expectedPaths = new Set(WHITELIST.map((pathname) => normalizeSitePath(pathname)));
   const missing = [...expectedPaths].filter((pathname) => !uniquePaths.has(pathname));
   const extra = [...uniquePaths].filter((pathname) => !expectedPaths.has(pathname));
   assert.deepEqual(missing, [], `${name} 遗漏了白名单路径`);
@@ -98,7 +98,7 @@ test("动态统计计数与实际白名单目录严格一致", () => {
   const llmsTxt = generateLlmsTxt(catalog);
   const llmsFullTxt = generateLlmsFullTxt(catalog);
 
-  assert.equal(counts.totalUrls, WHITELIST_63.length);
+  assert.equal(counts.totalUrls, WHITELIST.length);
   assert.equal(counts.totalTools, WHITELISTED_TOOLS.length);
   assert.equal(counts.toolPages + counts.convertPages, counts.totalTools);
   assert.equal(counts.activeCategories, catalog.toolGroups.length);
@@ -136,17 +136,17 @@ test("动态统计计数与实际白名单目录严格一致", () => {
   );
 });
 
-test("白名单动态扩容（例如新增 5 个单位转换器）时自动同步统计与分组，无硬编码", () => {
-  const phase2UnitPaths = [
-    "/tools/length-converter/",
-    "/tools/weight-converter/",
-    "/tools/temperature-converter/",
+test("白名单动态扩容（例如再新增其余 5 个单位转换器）时自动同步统计与分组，无硬编码", () => {
+  const phase2UnitBatch2Paths = [
     "/tools/area-converter/",
-    "/tools/volume-converter/",
+    "/tools/speed-converter/",
+    "/tools/time-converter/",
+    "/tools/pressure-converter/",
+    "/tools/energy-converter/",
   ];
   const expandedSet = new Set<string>([
-    ...WHITELIST_63.map((pathname) => normalizeSitePath(pathname)),
-    ...phase2UnitPaths,
+    ...WHITELIST.map((pathname) => normalizeSitePath(pathname)),
+    ...phase2UnitBatch2Paths,
   ]);
 
   const expandedCatalog = buildLlmsCatalog({
@@ -155,17 +155,17 @@ test("白名单动态扩容（例如新增 5 个单位转换器）时自动同�
   const llmsTxt = generateLlmsTxt(expandedCatalog);
   const llmsFullTxt = generateLlmsFullTxt(expandedCatalog);
 
-  assert.equal(expandedCatalog.counts.totalUrls, WHITELIST_63.length + phase2UnitPaths.length);
-  assert.equal(expandedCatalog.counts.totalTools, WHITELISTED_TOOLS.length + phase2UnitPaths.length);
+  assert.equal(expandedCatalog.counts.totalUrls, WHITELIST.length + phase2UnitBatch2Paths.length);
+  assert.equal(expandedCatalog.counts.totalTools, WHITELISTED_TOOLS.length + phase2UnitBatch2Paths.length);
   assert.ok(
-    llmsTxt.includes("### Unit Converter (5)"),
-    "扩容后应自动出现 Unit Converter (5) 分组",
+    llmsTxt.includes("### Unit Converter (10)"),
+    "扩容后应自动更新为 Unit Converter (10) 分组",
   );
   assert.ok(
     llmsFullTxt.includes(`all ${expandedSet.size} currently published toolconv.com pages`),
     "扩容后 llms-full.txt 总页数应自动同步",
   );
-  for (const unitPath of phase2UnitPaths) {
+  for (const unitPath of phase2UnitBatch2Paths) {
     assert.ok(llmsTxt.includes(`${SITE_URL}${unitPath}`), `llms.txt 应包含扩容路径 ${unitPath}`);
     assert.ok(
       llmsFullTxt.includes(`${SITE_URL}${unitPath}`),

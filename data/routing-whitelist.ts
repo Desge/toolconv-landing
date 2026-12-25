@@ -1,7 +1,8 @@
 // 排毒恢复期主域白名单：
 // - KEEP_WHITELIST_50 与 toolconv-cf-recovery-kit/data/routing-policy.json 的 keep_whitelist_50 逐条一致（Phase 1 / T1.3）。
 // - PHASE2_GUIDE_ROUTES 对应 T2.3 解锁的 13 条指南路由（/guides/ 聚合页 + 12 篇新指南）。
-// 仓库内构建/内链校验统一使用 WHITELIST_63；生产 Cloudflare Worker 白名单由协调者另行更新。
+// - PHASE2_UNIT_BATCH1_ROUTES 对应首批解锁的 5 个高频单位换算类别聚合页（仅英文无前缀路径）。
+// 仓库内构建、sitemap、llms 与内链校验统一动态读取 WHITELIST；生产 Cloudflare Worker 白名单由协调者同步发布。
 export const KEEP_WHITELIST_50 = [
   "/",
   "/about/",
@@ -72,10 +73,23 @@ export const PHASE2_GUIDE_ROUTES = [
   "/guides/jwt-structure-and-debugging-checklist/",
 ] as const;
 
-// Phase 2 完成后站点严格放行 63 条路径（50 原有 + 13 指南路由）。
-export const WHITELIST_63 = [...KEEP_WHITELIST_50, ...PHASE2_GUIDE_ROUTES] as const;
+// 首批解锁的 5 个高频单位换算器类别聚合页（63 -> 68，不含 /zh/ 与旧 unit 子域换算对矩阵）。
+export const PHASE2_UNIT_BATCH1_ROUTES = [
+  "/tools/length-converter/",
+  "/tools/weight-converter/",
+  "/tools/temperature-converter/",
+  "/tools/volume-converter/",
+  "/tools/data-storage-converter/",
+] as const;
 
-const WHITELIST_SET = new Set<string>(WHITELIST_63);
+// 当前站点严格放行的全部白名单路径（50 原有 + 13 指南 + 5 高频单位换算器 = 68）。
+export const WHITELIST = [
+  ...KEEP_WHITELIST_50,
+  ...PHASE2_GUIDE_ROUTES,
+  ...PHASE2_UNIT_BATCH1_ROUTES,
+] as const;
+
+const WHITELIST_SET = new Set<string>(WHITELIST);
 
 // 统一为尾斜杠形式，避免 /tools/x 与 /tools/x/ 两种写法造成误判。
 export function normalizeSitePath(pathname: string): string {

@@ -2,317 +2,342 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://toolconv.com/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://toolconv.com/about/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.4</priority>
   </url>
   <url>
     <loc>https://toolconv.com/compare/heic-vs-jpg/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://toolconv.com/compare/json-vs-yaml/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://toolconv.com/compare/pdf-vs-word/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://toolconv.com/compare/png-vs-webp/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://toolconv.com/contact/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.4</priority>
   </url>
   <url>
     <loc>https://toolconv.com/convert/heic-to-pdf/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://toolconv.com/convert/jpg-to-pdf/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://toolconv.com/convert/pdf-to-jpg/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://toolconv.com/convert/pdf-to-word/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://toolconv.com/convert/video-to-gif/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://toolconv.com/guides/how-to-compress-pdf/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://toolconv.com/guides/how-to-reduce-pdf-size-for-email/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://toolconv.com/guides/organize-pdf-before-sending-contract/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://toolconv.com/privacy/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.4</priority>
   </url>
   <url>
     <loc>https://toolconv.com/terms/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.4</priority>
   </url>
   <url>
     <loc>https://toolconv.com/tools/bulk-qr-code-generator/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://toolconv.com/tools/compress-pdf/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://toolconv.com/tools/crop-pdf/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://toolconv.com/tools/csv-merge/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://toolconv.com/tools/csv-remove-duplicates/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://toolconv.com/tools/csv-viewer/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://toolconv.com/tools/edit-pdf/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://toolconv.com/tools/favicon-generator/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://toolconv.com/tools/image-compress/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://toolconv.com/tools/image-crop/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://toolconv.com/tools/image-resize/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://toolconv.com/tools/image-rotate/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://toolconv.com/tools/image-watermark/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://toolconv.com/tools/instagram-grid/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://toolconv.com/tools/json-diff/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://toolconv.com/tools/json-formatter-validator/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://toolconv.com/tools/jwt-decoder/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://toolconv.com/tools/merge-pdf/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://toolconv.com/tools/ocr-pdf/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://toolconv.com/tools/organize-pdf/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://toolconv.com/tools/page-numbers/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://toolconv.com/tools/qr-code-with-logo/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://toolconv.com/tools/regex-tester/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://toolconv.com/tools/remove-exif/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://toolconv.com/tools/rotate-pdf/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://toolconv.com/tools/screenshot-beautify/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://toolconv.com/tools/sign-pdf/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://toolconv.com/tools/split-pdf/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://toolconv.com/tools/sql-formatter/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://toolconv.com/tools/svg-editor/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://toolconv.com/tools/unlock-pdf/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://toolconv.com/tools/watermark-pdf/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://toolconv.com/tools/wifi-qr-code-generator/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://toolconv.com/guides/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://toolconv.com/guides/why-pdf-to-word-breaks-formatting/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://toolconv.com/guides/scanned-pdf-vs-searchable-pdf-ocr/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://toolconv.com/guides/browser-pdf-tools-vs-cloud-upload-privacy/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://toolconv.com/guides/how-to-remove-pdf-restrictions-safely/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://toolconv.com/guides/heic-vs-jpg-vs-webp-complete-guide/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://toolconv.com/guides/what-exif-data-reveals-before-sharing-photos/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://toolconv.com/guides/favicon-sizes-and-manifest-checklist-2026/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://toolconv.com/guides/optimize-images-for-core-web-vitals/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://toolconv.com/guides/video-to-gif-fps-and-file-size-tradeoff/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://toolconv.com/guides/fix-common-json-syntax-errors/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://toolconv.com/guides/clean-and-merge-large-csv-without-excel-crash/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://toolconv.com/guides/jwt-structure-and-debugging-checklist/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://toolconv.com/tools/length-converter/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://toolconv.com/tools/weight-converter/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://toolconv.com/tools/temperature-converter/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://toolconv.com/tools/volume-converter/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://toolconv.com/tools/data-storage-converter/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <priority>0.9</priority>
   </url>
 </urlset>

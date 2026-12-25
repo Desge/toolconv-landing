@@ -4,14 +4,18 @@ import { CATEGORIES } from "../data/categories";
 import { FEATURED_TOOL_SLUGS } from "../data/featured-tools";
 import { ALL_TOOLS, getToolBySlug, toolRoutePath } from "../data/tools-registry";
 import { absoluteLocalizedUrl, type Locale } from "../lib/locale";
-import { WHITELIST_63 } from "../data/routing-whitelist";
+import { PHASE2_UNIT_BATCH1_ROUTES, WHITELIST } from "../data/routing-whitelist";
 
 const ROOT = path.resolve(__dirname, "..");
 const BASE_URL = process.env.VERIFY_BASE_URL || "http://localhost:3000";
+const unitBatch1Slugs = PHASE2_UNIT_BATCH1_ROUTES.map((route) =>
+  route.replace(/^\/tools\//, "").replace(/\/$/, ""),
+);
 const sampleSlugs = [
+  ...unitBatch1Slugs.filter((slug) => getToolBySlug(slug)),
   ...FEATURED_TOOL_SLUGS.filter((slug) => getToolBySlug(slug)),
   ...ALL_TOOLS.map((tool) => tool.slug),
-].filter((slug, index, all) => all.indexOf(slug) === index).slice(0, 20);
+].filter((slug, index, all) => all.indexOf(slug) === index).slice(0, 25);
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
@@ -76,8 +80,8 @@ function verifyStaticSeoFiles() {
   assert(robots.includes("Sitemap: https://toolconv.com/sitemap.xml"), "robots.txt missing sitemap reference.");
   const sitemap = readFileSync(path.join(ROOT, "public", "sitemap.xml"), "utf8");
   const locs = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), (match) => match[1]);
-  assert(locs.length === 63, `sitemap.xml must contain 63 locs, got ${locs.length}.`);
-  for (const pathname of WHITELIST_63) {
+  assert(locs.length === WHITELIST.length, `sitemap.xml must contain ${WHITELIST.length} locs, got ${locs.length}.`);
+  for (const pathname of WHITELIST) {
     assert(locs.includes(`https://toolconv.com${pathname}`), `sitemap.xml missing ${pathname}.`);
   }
 }

@@ -1,17 +1,25 @@
 # toolconv — Full Published Catalog
 
-> Complete catalog of all 63 currently published toolconv.com pages: 38 tools (33 under /tools/ + 5 under /convert/) across 6 categories, 4 format comparisons, 15 guides + /guides/ index, and 5 core site pages.
+> Complete catalog of all 68 currently published toolconv.com pages: 43 tools (38 under /tools/ + 5 under /convert/) across 7 categories, 4 format comparisons, 15 guides + /guides/ index, and 5 core site pages.
 > All published tools run locally in the browser with zero file uploads and no account required.
 
 ## Site & Trust Pages (5)
 
-- [toolconv Home](https://toolconv.com/): Free browser-based online tools directory (38 active tools across Image Tools, PDF Tools, Data Tools, QR & Barcode, Video Tools, and Web Tools).
+- [toolconv Home](https://toolconv.com/): Free browser-based online tools directory (43 active tools across Unit Converter, Image Tools, PDF Tools, Data Tools, QR & Barcode, Video Tools, and Web Tools).
 - [About Us](https://toolconv.com/about/): toolconv is a small, independent collection of free browser-based file, image, PDF, data, and QR tools. Files are processed on your own device wherever possible.
 - [Contact Us](https://toolconv.com/contact/): Reach the toolconv team by email at support@toolconv.com or with the browser-side contact form. We reply to most messages within two to three business days.
 - [Privacy Policy](https://toolconv.com/privacy/): How toolconv handles files, diagnostics, cookies, analytics, and future advertising. Local tools process files in your browser without uploading them.
 - [Terms of Service](https://toolconv.com/terms/): Terms governing use of toolconv: acceptable use, no-warranty limits, intellectual property, liability, and contact information.
 
-## Tools & Converters (38 across 6 categories)
+## Tools & Converters (43 across 7 categories)
+
+### Unit Converter (5)
+
+- [Length Converter](https://toolconv.com/tools/length-converter/): Convert meters, kilometers, cm, mm, inches, feet, yards, and miles with exact NIST factors, live formulas, and quick tables in your browser. (Processing: local in-browser.)
+- [Weight Converter](https://toolconv.com/tools/weight-converter/): Convert kilograms, grams, milligrams, pounds, ounces, stones, and metric tons with exact SI/avoirdupois factors and instant tables locally. (Processing: local in-browser.)
+- [Temperature Converter](https://toolconv.com/tools/temperature-converter/): Convert Celsius, Fahrenheit, Kelvin, and Rankine with exact affine formulas, absolute-zero alerts, and bidirectional input in your browser. (Processing: local in-browser.)
+- [Volume Converter](https://toolconv.com/tools/volume-converter/): Convert liters, mL, cL, cubic meters, and US customary gallons, quarts, pints, cups, fl oz, tbsp, and tsp locally with live formulas. (Processing: local in-browser.)
+- [Data Storage Converter](https://toolconv.com/tools/data-storage-converter/): Convert bits, bytes, SI decimal (KB–PB, 1000) and IEC binary (KiB–PiB, 1024) storage units locally with exact base-1000 vs base-1024 math. (Processing: local in-browser.)
 
 ### Image Tools (10)
 

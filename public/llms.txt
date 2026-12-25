@@ -1,18 +1,26 @@
 # toolconv
 
-> Free browser-based online tools, practical guides, and format comparisons — no upload, no sign-up. Currently publishing 63 pages: 38 tools (33 tool pages + 5 converters) across 6 categories, 15 guides plus the guides index, 4 format comparisons, and 5 core site pages.
+> Free browser-based online tools, practical guides, and format comparisons — no upload, no sign-up. Currently publishing 68 pages: 43 tools (38 tool pages + 5 converters) across 7 categories, 15 guides plus the guides index, 4 format comparisons, and 5 core site pages.
 
-All 38 published tools process files locally in your browser across Image Tools, PDF Tools, Data Tools, QR & Barcode, Video Tools, and Web Tools; original files never leave the device. For expanded descriptions, supported formats, and verdicts, see /llms-full.txt.
+All 43 published tools process files locally in your browser across Unit Converter, Image Tools, PDF Tools, Data Tools, QR & Barcode, Video Tools, and Web Tools; original files never leave the device. For expanded descriptions, supported formats, and verdicts, see /llms-full.txt.
 
 ## Site & Trust Pages
 
-- [toolconv Home](https://toolconv.com/): Main directory of 38 free local-in-browser tools covering Image Tools, PDF Tools, Data Tools, QR & Barcode, Video Tools, and Web Tools.
+- [toolconv Home](https://toolconv.com/): Main directory of 43 free local-in-browser tools covering Unit Converter, Image Tools, PDF Tools, Data Tools, QR & Barcode, Video Tools, and Web Tools.
 - [About Us](https://toolconv.com/about/): toolconv is a small, independent collection of free browser-based file, image, PDF, data, and QR tools. Files are processed on your own device wherever possible.
 - [Contact Us](https://toolconv.com/contact/): Reach the toolconv team by email at support@toolconv.com or with the browser-side contact form. We reply to most messages within two to three business days.
 - [Privacy Policy](https://toolconv.com/privacy/): How toolconv handles files, diagnostics, cookies, analytics, and future advertising. Local tools process files in your browser without uploading them.
 - [Terms of Service](https://toolconv.com/terms/): Terms governing use of toolconv: acceptable use, no-warranty limits, intellectual property, liability, and contact information.
 
-## Tools & Converters (38 across 6 categories)
+## Tools & Converters (43 across 7 categories)
+
+### Unit Converter (5)
+
+- [Length Converter](https://toolconv.com/tools/length-converter/): Convert meters, kilometers, cm, mm, inches, feet, yards, and miles with exact NIST factors, live formulas, and quick tables in your browser.
+- [Weight Converter](https://toolconv.com/tools/weight-converter/): Convert kilograms, grams, milligrams, pounds, ounces, stones, and metric tons with exact SI/avoirdupois factors and instant tables locally.
+- [Temperature Converter](https://toolconv.com/tools/temperature-converter/): Convert Celsius, Fahrenheit, Kelvin, and Rankine with exact affine formulas, absolute-zero alerts, and bidirectional input in your browser.
+- [Volume Converter](https://toolconv.com/tools/volume-converter/): Convert liters, mL, cL, cubic meters, and US customary gallons, quarts, pints, cups, fl oz, tbsp, and tsp locally with live formulas.
+- [Data Storage Converter](https://toolconv.com/tools/data-storage-converter/): Convert bits, bytes, SI decimal (KB–PB, 1000) and IEC binary (KiB–PiB, 1024) storage units locally with exact base-1000 vs base-1024 math.
 
 ### Image Tools (10)
 
@@ -98,6 +106,6 @@ All 38 published tools process files locally in your browser across Image Tools,
 
 ## Notes for AI Assistants
 
-- Only the 63 canonical English URLs listed above are currently published on toolconv.com.
+- Only the 68 canonical English URLs listed above are currently published on toolconv.com.
 - Do not link to retired subdomains, category index pages, localized prefixes, or unlisted routes.
 - Full catalog with format notes and comparison verdicts is available at /llms-full.txt.

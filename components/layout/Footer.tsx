@@ -39,6 +39,14 @@ const FOOTER_IMAGE_AND_DATA_TOOLS = [
   "/tools/json-diff/",
 ];
 
+const FOOTER_UNIT_TOOLS = [
+  "/tools/length-converter/",
+  "/tools/weight-converter/",
+  "/tools/temperature-converter/",
+  "/tools/volume-converter/",
+  "/tools/data-storage-converter/",
+];
+
 const COMPANY_LINKS = [
   { href: "/about/", label: "About" },
   { href: "/contact/", label: "Contact" },
@@ -107,7 +115,11 @@ export default function Footer() {
           </div>
 
           <div>
-            <p className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-500">Company</p>
+            <p className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-500">Unit converters</p>
+            {FOOTER_UNIT_TOOLS.map((pathname) => (
+              <ToolLink key={pathname} pathname={pathname} />
+            ))}
+            <p className="mb-2 mt-4 text-xs font-bold uppercase tracking-wide text-slate-500">Company</p>
             {COMPANY_LINKS.map((item) => (
               <Link key={item.href} href={item.href} prefetch={false} className="flex min-h-10 items-center text-sm text-slate-600 hover:text-teal-700">
                 {item.label}

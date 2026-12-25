@@ -1435,9 +1435,15 @@ export const ALL_TOOLS: ToolIndexMeta[] = [
     category: "unit",
     subdomain: "unit",
     icon: "📐",
-    title: { en: "Length Converter", zh: "\u957f\u5ea6\u6362\u7b97" },
-    description: { en: "Convert between units of length: meters, feet, inches, km, miles. Free online converter — no sign-up required.", zh: "\u5728\u7c73\u3001\u82f1\u5c3a\u3001\u82f1\u5bf8\u3001\u516c\u91cc\u3001\u82f1\u91cc\u7b49\u957f\u5ea6\u5355\u4f4d\u95f4\u6362\u7b97\u3002 \u514d\u8d39\u5728\u7ebf\u6362\u7b97\u5668\uff0c\u65e0\u9700\u6ce8\u518c\u3002" },
-    keywords: { en: ["length converter"], zh: ["\u957f\u5ea6\u6362\u7b97"] },
+    title: { en: "Length Converter", zh: "长度换算" },
+    description: {
+      en: "Convert meters, kilometers, cm, mm, inches, feet, yards, and miles with exact NIST factors, live formulas, and quick tables in your browser.",
+      zh: "按 NIST 精确系数在线换算米、公里、厘米、毫米、英寸、英尺、码与英里，支持双向输入、动态公式与速查表，纯浏览器本地运行。",
+    },
+    keywords: {
+      en: ["length converter", "meters to feet", "inches to cm", "miles to km", "mm to inches", "metric to imperial length"],
+      zh: ["长度换算", "米转英尺", "英寸转厘米", "英里转公里", "毫米转英寸", "公英制长度换算"],
+    },
   },
   {
     slug: "weight-converter",
@@ -1445,9 +1451,15 @@ export const ALL_TOOLS: ToolIndexMeta[] = [
     category: "unit",
     subdomain: "unit",
     icon: "⚖️",
-    title: { en: "Weight Converter", zh: "\u91cd\u91cf\u6362\u7b97" },
-    description: { en: "Convert between units of weight: kg, lb, oz, grams. Free online converter — no sign-up required.", zh: "\u5728\u5343\u514b\u3001\u78c5\u3001\u76ce\u53f8\u3001\u514b\u7b49\u91cd\u91cf\u5355\u4f4d\u95f4\u6362\u7b97\u3002 \u514d\u8d39\u5728\u7ebf\u6362\u7b97\u5668\uff0c\u65e0\u9700\u6ce8\u518c\u3002" },
-    keywords: { en: ["weight converter"], zh: ["\u91cd\u91cf\u6362\u7b97"] },
+    title: { en: "Weight Converter", zh: "重量换算" },
+    description: {
+      en: "Convert kilograms, grams, milligrams, pounds, ounces, stones, and metric tons with exact SI/avoirdupois factors and instant tables locally.",
+      zh: "按 SI 与国际常衡精确系数换算千克、克、毫克、磅、盎司、英石与公吨，支持双向计算与全单位对照，纯本地零上传。",
+    },
+    keywords: {
+      en: ["weight converter", "kg to lb", "pounds to kg", "grams to ounces", "stone to kg", "mass converter"],
+      zh: ["重量换算", "质量换算", "千克转磅", "磅转公斤", "克转盎司", "英石转千克"],
+    },
   },
   {
     slug: "temperature-converter",
@@ -1455,9 +1467,15 @@ export const ALL_TOOLS: ToolIndexMeta[] = [
     category: "unit",
     subdomain: "unit",
     icon: "🌡️",
-    title: { en: "Temperature Converter", zh: "\u6e29\u5ea6\u6362\u7b97" },
-    description: { en: "Convert between Celsius, Fahrenheit, and Kelvin. Free online converter — no sign-up required.", zh: "\u5728\u6444\u6c0f\u3001\u534e\u6c0f\u548c\u5f00\u5c14\u6587\u4e4b\u95f4\u6362\u7b97\u3002 \u514d\u8d39\u5728\u7ebf\u6362\u7b97\u5668\uff0c\u65e0\u9700\u6ce8\u518c\u3002" },
-    keywords: { en: ["temperature converter"], zh: ["\u6e29\u5ea6\u6362\u7b97"] },
+    title: { en: "Temperature Converter", zh: "温度换算" },
+    description: {
+      en: "Convert Celsius, Fahrenheit, Kelvin, and Rankine with exact affine formulas, absolute-zero alerts, and bidirectional input in your browser.",
+      zh: "精确换算摄氏度、华氏度、开尔文与兰氏度，实时显示仿射换算公式与绝对零度边界提示，支持双向输入与一键分享。",
+    },
+    keywords: {
+      en: ["temperature converter", "celsius to fahrenheit", "fahrenheit to celsius", "kelvin to celsius", "rankine converter"],
+      zh: ["温度换算", "摄氏转华氏", "华氏转摄氏", "开尔文换算", "兰氏度换算"],
+    },
   },
   {
     slug: "speed-converter",
@@ -1485,9 +1503,15 @@ export const ALL_TOOLS: ToolIndexMeta[] = [
     category: "unit",
     subdomain: "unit",
     icon: "🧪",
-    title: { en: "Volume Converter", zh: "\u4f53\u79ef\u6362\u7b97" },
-    description: { en: "Convert between volume units: liters, gallons, cups, ml. Free online converter — no sign-up required.", zh: "\u5728\u5347\u3001\u52a0\u4ed1\u3001\u676f\u3001\u6beb\u5347\u7b49\u4f53\u79ef\u5355\u4f4d\u95f4\u6362\u7b97\u3002 \u514d\u8d39\u5728\u7ebf\u6362\u7b97\u5668\uff0c\u65e0\u9700\u6ce8\u518c\u3002" },
-    keywords: { en: ["volume converter"], zh: ["\u4f53\u79ef\u6362\u7b97"] },
+    title: { en: "Volume Converter", zh: "体积换算" },
+    description: {
+      en: "Convert liters, mL, cL, cubic meters, and US customary gallons, quarts, pints, cups, fl oz, tbsp, and tsp locally with live formulas.",
+      zh: "换算升、毫升、厘升、立方米及美制加仑、夸脱、品脱、杯、液量盎司、汤匙与茶匙，精确遵循 NIST 美制习惯定义。",
+    },
+    keywords: {
+      en: ["volume converter", "liters to gallons", "cups to ml", "fl oz to ml", "tbsp to tsp", "us customary volume"],
+      zh: ["体积换算", "容积换算", "升转美制加仑", "美制杯转毫升", "液量盎司转毫升", "汤匙转茶匙"],
+    },
   },
   {
     slug: "time-converter",
@@ -1505,9 +1529,15 @@ export const ALL_TOOLS: ToolIndexMeta[] = [
     category: "unit",
     subdomain: "unit",
     icon: "💾",
-    title: { en: "Data Storage Converter", zh: "\u6570\u636e\u5b58\u50a8\u6362\u7b97" },
-    description: { en: "Convert between data units: bytes, KB, MB, GB, TB. Free online converter — no sign-up required.", zh: "\u5728\u5b57\u8282\u3001KB\u3001MB\u3001GB\u3001TB \u7b49\u6570\u636e\u5355\u4f4d\u95f4\u6362\u7b97\u3002 \u514d\u8d39\u5728\u7ebf\u6362\u7b97\u5668\uff0c\u65e0\u9700\u6ce8\u518c\u3002" },
-    keywords: { en: ["data storage converter"], zh: ["\u6570\u636e\u5b58\u50a8\u6362\u7b97"] },
+    title: { en: "Data Storage Converter", zh: "数据存储换算" },
+    description: {
+      en: "Convert bits, bytes, SI decimal (KB–PB, 1000) and IEC binary (KiB–PiB, 1024) storage units locally with exact base-1000 vs base-1024 math.",
+      zh: "换算比特、字节及 SI 十进制（KB–PB，1000 进制）与 IEC 二进制（KiB–PiB，1024 进制）存储单位，清晰消除硬盘与系统容量偏差。",
+    },
+    keywords: {
+      en: ["data storage converter", "gb to gib", "mb to gb", "tb to gib", "bytes to bits", "kb vs kib"],
+      zh: ["数据存储换算", "字节换算", "GB转GiB", "TB转GiB", "KB与KiB区别", "比特转字节"],
+    },
   },
   {
     slug: "pressure-converter",

@@ -22,7 +22,7 @@ const QUICK_TOOL_SLUGS = [
   "jwt-decoder",
 ];
 
-const CATEGORY_ORDER = ["pdf", "image", "data", "qr", "web", "video"];
+const CATEGORY_ORDER = ["pdf", "image", "data", "unit", "qr", "web", "video"];
 
 export default function HomePageContent() {
   const quickTools = QUICK_TOOL_SLUGS.map((slug) => WHITELISTED_TOOLS.find((tool) => tool.slug === slug)).filter(
