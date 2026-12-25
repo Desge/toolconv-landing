@@ -3,6 +3,10 @@
 import { useCallback, useMemo, useState } from "react";
 import type { Locale } from "@/lib/locale";
 import FileDropzone from "@/components/tools/FileDropzone";
+import CsvDedupePanel from "./CsvDedupePanel";
+import CsvViewerPanel from "./CsvViewerPanel";
+import JsonDiffPanel from "./JsonDiffPanel";
+import RegexTesterPanel from "./RegexTesterPanel";
 import {
   composeJsonDiffInput,
   composeRegexTesterInput,
@@ -99,6 +103,7 @@ export default function DataToolWorkspace({ toolSlug, locale }: { toolSlug: Data
   const [result, setResult] = useState<DataProcessResult | null>(null);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
+  const [mdCopied, setMdCopied] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [options, setOptions] = useState<DataProcessOptions>({
     indent: 2,
@@ -219,6 +224,26 @@ export default function DataToolWorkspace({ toolSlug, locale }: { toolSlug: Data
     setCopied(true);
   }, [result]);
 
+  const copyCsvMarkdown = useCallback(async () => {
+    try {
+      const md = processDataTool("csv-viewer", input, options);
+      await navigator.clipboard?.writeText(md.output);
+      setMdCopied(true);
+      window.setTimeout(() => setMdCopied(false), 1600);
+    } catch (value) {
+      setError(value instanceof Error ? value.message : (isZh ? "生成 Markdown 失败。" : "Failed to build Markdown."));
+    }
+  }, [input, isZh, options]);
+
+  const downloadCsvMarkdown = useCallback(() => {
+    try {
+      const md = processDataTool("csv-viewer", input, options);
+      downloadText(md.output, md.filename, md.mimeType);
+    } catch (value) {
+      setError(value instanceof Error ? value.message : (isZh ? "生成 Markdown 失败。" : "Failed to build Markdown."));
+    }
+  }, [input, isZh, options]);
+
   const updateOption = useCallback(<K extends keyof DataProcessOptions>(key: K, value: DataProcessOptions[K]) => {
     setOptions((current) => ({ ...current, [key]: value }));
   }, []);
@@ -254,7 +279,7 @@ export default function DataToolWorkspace({ toolSlug, locale }: { toolSlug: Data
       </div>
 
       <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           {supportsCsvUpload ? (
             <div className="space-y-3">
               <FileDropzone
@@ -371,6 +396,47 @@ export default function DataToolWorkspace({ toolSlug, locale }: { toolSlug: Data
 
           {error && <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p>}
 
+          {toolSlug === "csv-viewer" && (
+            <CsvViewerPanel
+              input={input}
+              delimiter={options.delimiter ?? ","}
+              hasHeader={options.hasHeader ?? true}
+              locale={locale}
+              copied={mdCopied}
+              onCopyMarkdown={() => void copyCsvMarkdown()}
+              onDownloadMarkdown={downloadCsvMarkdown}
+            />
+          )}
+
+          {toolSlug === "csv-remove-duplicates" && (
+            <CsvDedupePanel
+              input={input}
+              delimiter={options.delimiter ?? ","}
+              hasHeader={options.hasHeader ?? true}
+              locale={locale}
+              onDownloadCsv={(csv) => downloadText(csv, "deduplicated.csv", "text/csv")}
+            />
+          )}
+
+          {toolSlug === "json-diff" && (
+            <JsonDiffPanel
+              left={jsonLeft}
+              right={jsonRight}
+              locale={locale}
+              onDownloadText={(content) => downloadText(content, "json-diff.txt", "text/plain")}
+            />
+          )}
+
+          {toolSlug === "regex-tester" && (
+            <RegexTesterPanel
+              pattern={regexPattern}
+              flags={regexFlags}
+              text={regexText}
+              locale={locale}
+              onDownloadText={(content) => downloadText(content, "regex-matches.txt", "text/plain")}
+            />
+          )}
+
           {result && (
             <div className="rounded border border-slate-200 bg-slate-50 p-4">
               <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
@@ -453,17 +519,17 @@ export default function DataToolWorkspace({ toolSlug, locale }: { toolSlug: Data
                   <option value="\t">Tab</option>
                 </select>
               </label>
+              {(toolSlug === "csv-to-json" || toolSlug === "csv-viewer" || toolSlug === "csv-remove-duplicates") && (
+                <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+                  <input type="checkbox" checked={Boolean(options.hasHeader)} onChange={(event) => updateOption("hasHeader", event.target.checked)} className="h-4 w-4 accent-teal-600" />
+                  {isZh ? "首行为表头" : "First row is header"}
+                </label>
+              )}
               {toolSlug === "csv-to-json" && (
-                <>
-                  <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
-                    <input type="checkbox" checked={Boolean(options.hasHeader)} onChange={(event) => updateOption("hasHeader", event.target.checked)} className="h-4 w-4 accent-teal-600" />
-                    {isZh ? "首行为表头" : "First row is header"}
-                  </label>
-                  <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
-                    <input type="checkbox" checked={Boolean(options.inferTypes)} onChange={(event) => updateOption("inferTypes", event.target.checked)} className="h-4 w-4 accent-teal-600" />
-                    {isZh ? "推断数字/布尔类型" : "Infer numbers and booleans"}
-                  </label>
-                </>
+                <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+                  <input type="checkbox" checked={Boolean(options.inferTypes)} onChange={(event) => updateOption("inferTypes", event.target.checked)} className="h-4 w-4 accent-teal-600" />
+                  {isZh ? "推断数字/布尔类型" : "Infer numbers and booleans"}
+                </label>
               )}
               {toolSlug === "csv-split" && (
                 <label className="block">

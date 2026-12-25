@@ -7,8 +7,12 @@ import {
   buildUtmUrl,
   calculateSubnet,
   decodeJwt,
+  formatDurationCountdown,
+  formatLocalDateTime,
   generateUuidList,
+  getJwtClaimInfo,
   hashText,
+  inspectJwtTimestamps,
   isMigratedWebTool,
   remoteCheckForToolSlug,
 } from "./web-processing";
@@ -125,4 +129,47 @@ test("generateUuidList clamps count and returns UUID v4 values", () => {
 test("hashText generates SHA digests", async () => {
   const value = "ToolConv Web";
   assert.equal(await hashText(value, "SHA-256"), createHash("sha256").update(value).digest("hex"));
+});
+
+test("inspectJwtTimestamps evaluates expired, valid, not-yet-valid, and no-expiry states", () => {
+  const nowMs = Date.UTC(2026, 0, 1, 12, 0, 0);
+  const nowSec = Math.floor(nowMs / 1000);
+
+  const expired = inspectJwtTimestamps({ iat: nowSec - 600, exp: nowSec - 60 }, nowMs);
+  assert.equal(expired.overallStatus, "expired");
+  assert.equal(expired.expiresInMs, -60_000);
+  assert.equal(expired.claims.length, 2);
+
+  const active = inspectJwtTimestamps({ iat: nowSec - 100, nbf: nowSec - 10, exp: nowSec + 3600 }, nowMs);
+  assert.equal(active.overallStatus, "valid");
+  assert.equal(active.expiresInMs, 3_600_000);
+
+  const future = inspectJwtTimestamps({ nbf: nowSec + 300, exp: nowSec + 3600 }, nowMs);
+  assert.equal(future.overallStatus, "not-yet-valid");
+  assert.equal(future.notBeforeInMs, 300_000);
+
+  const noExpiry = inspectJwtTimestamps({ sub: "user-1", iat: nowSec - 10, exp: "invalid" }, nowMs);
+  assert.equal(noExpiry.overallStatus, "no-expiry");
+  assert.equal(noExpiry.expiresInMs, null);
+  assert.equal(noExpiry.claims.length, 1);
+});
+
+test("formatDurationCountdown and formatLocalDateTime format bilingual readable values", () => {
+  assert.equal(formatDurationCountdown(90_000, "en"), "1m 30s");
+  assert.equal(formatDurationCountdown(-90_061_000, "en"), "1d 1h 1m 1s");
+  assert.equal(formatDurationCountdown(3_665_000, "zh"), "1小时 1分 5秒");
+  assert.equal(formatDurationCountdown(8_000, "zh"), "8秒");
+
+  const localEn = formatLocalDateTime(1719792000, "en");
+  const localZh = formatLocalDateTime(1719792000, "zh");
+  assert.ok(localEn.includes("2024"));
+  assert.ok(localZh.includes("2024"));
+});
+
+test("getJwtClaimInfo exposes bilingual descriptions for standard claims", () => {
+  const exp = getJwtClaimInfo("exp");
+  assert.ok(exp);
+  assert.equal(exp.label.en, "Expiration Time");
+  assert.equal(exp.label.zh, "过期时间");
+  assert.equal(getJwtClaimInfo("custom_unknown_claim"), null);
 });
