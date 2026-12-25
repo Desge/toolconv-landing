@@ -1,5 +1,6 @@
 import { PDFDocument } from "pdf-lib";
 import {
+  PdfProcessingError,
   imagesToPdf,
   textPagesToDocx,
   textPagesToPptx,
@@ -10,12 +11,36 @@ import {
   type ImagePdfPageSize,
   type PdfExcelRowMode,
   type PdfOcrLanguage,
+  type PdfSizeStats,
   type PdfWordPageSeparator,
 } from "./pdf-processing";
 import type { PdfOutputFile, PdfProcessResult } from "./pdf-processing";
 
 export type PdfImageFormat = "jpg" | "png";
 export type PdfCompressionLevel = "light" | "standard" | "maximum";
+
+/**
+ * 计算 PDF 压缩前后的真实体积变化，不再将变大情况截断为 0%。
+ */
+export function computePdfSizeChange(sourceSize: number, outputSize: number): PdfSizeStats {
+  if (!Number.isFinite(sourceSize) || sourceSize <= 0) {
+    return { sourceSize: Math.max(0, sourceSize || 0), outputSize: Math.max(0, outputSize || 0), deltaPercent: 0, isLarger: false };
+  }
+  const deltaPercent = ((sourceSize - outputSize) / sourceSize) * 100;
+  return {
+    sourceSize,
+    outputSize,
+    deltaPercent,
+    isLarger: outputSize > sourceSize,
+  };
+}
+
+export function isEncryptedPdfError(error: unknown): boolean {
+  if (error instanceof PdfProcessingError && error.code === "encrypted-pdf") return true;
+  const name = error && typeof error === "object" && "name" in error ? String((error as { name?: unknown }).name) : "";
+  const message = error instanceof Error ? error.message : String(error ?? "");
+  return /PasswordException|EncryptedPDFError/i.test(name) || /password|encrypted/i.test(message);
+}
 
 interface PdfjsDocument {
   numPages: number;
@@ -53,7 +78,14 @@ async function getPdfjs() {
 
 async function loadPdf(input: ArrayBuffer): Promise<PdfjsDocument> {
   const pdfjs = await getPdfjs();
-  return pdfjs.getDocument({ data: input }).promise as Promise<PdfjsDocument>;
+  try {
+    return await (pdfjs.getDocument({ data: input }).promise as Promise<PdfjsDocument>);
+  } catch (error) {
+    if (isEncryptedPdfError(error)) {
+      throw new PdfProcessingError("This PDF is password-protected or encrypted.", "encrypted-pdf");
+    }
+    throw error;
+  }
 }
 
 function dataUrlToBytes(dataUrl: string): Uint8Array {
@@ -140,17 +172,33 @@ export async function compressPdfByRasterizing(
   for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
     options.onProgress?.(`Compressing page ${pageNumber}/${pdf.numPages}`);
     const page = await pdf.getPage(pageNumber);
+    // 保留原始 PDF 页面宽高（points），避免高倍率栅格化放大打印尺寸。
+    const baseViewport = page.getViewport({ scale: 1 });
     const rendered = await renderPage(page, { scale: config.scale, mime: "image/jpeg", quality: config.quality });
     const image = await output.embedJpg(rendered.bytes);
-    const outPage = output.addPage([rendered.width, rendered.height]);
-    outPage.drawImage(image, { x: 0, y: 0, width: rendered.width, height: rendered.height });
+    const outPage = output.addPage([baseViewport.width, baseViewport.height]);
+    outPage.drawImage(image, { x: 0, y: 0, width: baseViewport.width, height: baseViewport.height });
   }
 
   const data = await output.save();
-  const reduction = sourceSize > 0 ? Math.max(0, (1 - data.byteLength / sourceSize) * 100) : 0;
+  const sizeStats = computePdfSizeChange(sourceSize, data.byteLength);
+  const absPercent = Math.abs(sizeStats.deltaPercent).toFixed(1);
+  const sizeLabel = `${(sourceSize / 1024 / 1024).toFixed(2)} MB to ${(data.byteLength / 1024 / 1024).toFixed(2)} MB`;
   const baseName = options.baseName?.replace(/\.pdf$/i, "") || "document";
+  const pageText = `page${pdf.numPages === 1 ? "" : "s"}`;
+
+  if (sizeStats.isLarger) {
+    return {
+      message: `Processed ${pdf.numPages} ${pageText}. Size change: ${sizeLabel} (${absPercent}% larger).`,
+      warning: `File size increased by ${absPercent}%. Consider keeping the original file or switching to Maximum compression.`,
+      sizeStats,
+      files: [{ name: `${baseName}_compressed.pdf`, data, mime: "application/pdf" }],
+    };
+  }
+
   return {
-    message: `Compressed ${pdf.numPages} page${pdf.numPages === 1 ? "" : "s"}. Size change: ${(sourceSize / 1024 / 1024).toFixed(2)} MB to ${(data.byteLength / 1024 / 1024).toFixed(2)} MB (${reduction.toFixed(1)}% smaller).`,
+    message: `Compressed ${pdf.numPages} ${pageText}. Size change: ${sizeLabel} (${absPercent}% smaller).`,
+    sizeStats,
     files: [{ name: `${baseName}_compressed.pdf`, data, mime: "application/pdf" }],
   };
 }

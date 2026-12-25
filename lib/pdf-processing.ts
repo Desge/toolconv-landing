@@ -24,6 +24,7 @@ export {
   type PdfSignatureImageInput,
   type PdfSignatureOptions,
   type PdfSignaturePosition,
+  type PdfSizeStats,
   type PdfSplitMode,
   type PdfTextAnnotationOptions,
   type PdfToolSlug,

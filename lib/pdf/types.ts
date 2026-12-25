@@ -59,9 +59,19 @@ export interface PdfOutputFile {
   mime: string;
 }
 
+export interface PdfSizeStats {
+  sourceSize: number;
+  outputSize: number;
+  /** 正值表示体积减小百分比，负值表示体积增大百分比。 */
+  deltaPercent: number;
+  isLarger: boolean;
+}
+
 export interface PdfProcessResult {
   message: string;
   files: PdfOutputFile[];
+  warning?: string;
+  sizeStats?: PdfSizeStats;
 }
 
 export interface ImagePdfInput {

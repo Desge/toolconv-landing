@@ -136,10 +136,29 @@ export function ResultPanel({ result, locale, zipName }: { result: PdfProcessRes
     }
   };
 
+  const isLarger = Boolean(result.sizeStats?.isLarger);
+  const absDelta = result.sizeStats ? Math.abs(result.sizeStats.deltaPercent).toFixed(1) : "";
+  const containerClass = isLarger
+    ? "rounded border border-amber-300 bg-amber-50 p-4"
+    : "rounded border border-emerald-200 bg-emerald-50 p-4";
+  const headingClass = isLarger ? "text-sm font-black text-amber-950" : "text-sm font-black text-emerald-900";
+  const warningText = isLarger
+    ? label(
+        locale,
+        `File size increased by ${absDelta}%. Keep the original file or switch to Maximum compression.`,
+        `体积增大 ${absDelta}%，建议保留原文件或切换更强档。`,
+      )
+    : result.warning;
+
   return (
-    <div className="rounded border border-emerald-200 bg-emerald-50 p-4">
-      <p className="text-sm font-black text-emerald-900">{result.message}</p>
-      <button type="button" onClick={() => void downloadAll()} disabled={isZipping} className="mt-3 rounded bg-emerald-700 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-800 disabled:opacity-60">
+    <div className={containerClass} role={isLarger ? "status" : undefined}>
+      <p className={headingClass}>{result.message}</p>
+      {warningText ? (
+        <p className="mt-2 rounded border border-amber-300 bg-white/80 px-3 py-2 text-xs font-semibold leading-5 text-amber-900">
+          {warningText}
+        </p>
+      ) : null}
+      <button type="button" onClick={() => void downloadAll()} disabled={isZipping} className={`mt-3 rounded px-4 py-2 text-sm font-bold text-white disabled:opacity-60 ${isLarger ? "bg-amber-700 hover:bg-amber-800" : "bg-emerald-700 hover:bg-emerald-800"}`}>
         {isZipping ? label(locale, "Preparing ZIP...", "正在打包...") : result.files.length === 1 ? label(locale, "Download result", "下载结果") : label(locale, `Download ${result.files.length} files`, `下载 ${result.files.length} 个文件`)}
       </button>
       {result.files.length > 1 ? (

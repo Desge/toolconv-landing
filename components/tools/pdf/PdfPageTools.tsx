@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useState } from "react";
 import type { Locale } from "@/lib/locale";
 import {
@@ -500,6 +501,7 @@ export function CompressPdfTool({ locale }: { locale: Locale }) {
   const [progress, setProgress] = useState("");
   const [result, setResult] = useState<PdfProcessResult | null>(null);
   const [error, setError] = useState("");
+  const [isEncrypted, setIsEncrypted] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
 
   const chooseFile = useCallback((newFiles: File[]) => {
@@ -509,17 +511,28 @@ export function CompressPdfTool({ locale }: { locale: Locale }) {
     setFile(item);
     setResult(null);
     setError("");
+    setIsEncrypted(false);
     setProgress("");
     void selected.arrayBuffer()
       .then((buffer) => getPdfPageCount(buffer))
       .then((pageCount) => setFile({ ...item, status: "ready", pageCount }))
-      .catch(() => setFile({ ...item, status: "error" }));
-  }, []);
+      .catch((reason) => {
+        const message = reason instanceof Error ? reason.message : "";
+        if (/encrypted|password/i.test(message)) {
+          setIsEncrypted(true);
+          setError(label(locale, "This PDF is password-protected. Unlock it before compressing.", "该 PDF 已加密，请先解锁后再压缩。"));
+          setFile({ ...item, status: "ready" });
+          return;
+        }
+        setFile({ ...item, status: "error" });
+      });
+  }, [locale]);
 
   const run = useCallback(async () => {
     if (!file) return;
     setIsProcessing(true);
     setError("");
+    setIsEncrypted(false);
     setResult(null);
     try {
       setResult(await compressPdfByRasterizing(await file.file.arrayBuffer(), {
@@ -528,7 +541,14 @@ export function CompressPdfTool({ locale }: { locale: Locale }) {
         onProgress: setProgress,
       }));
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : label(locale, "PDF compression failed.", "PDF 压缩失败。"));
+      const code = reason && typeof reason === "object" && "code" in reason ? String((reason as { code?: unknown }).code) : "";
+      const message = reason instanceof Error ? reason.message : "";
+      if (code === "encrypted-pdf" || /encrypted|password/i.test(message)) {
+        setIsEncrypted(true);
+        setError(label(locale, "This PDF is password-protected and cannot be compressed until unlocked.", "该 PDF 受密码保护，解锁后才能压缩。"));
+      } else {
+        setError(message || label(locale, "PDF compression failed.", "PDF 压缩失败。"));
+      }
     } finally {
       setIsProcessing(false);
       setProgress("");
@@ -538,8 +558,8 @@ export function CompressPdfTool({ locale }: { locale: Locale }) {
   return (
     <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
       <div className="space-y-4 rounded border border-slate-200 bg-slate-50 p-4">
-        {!file ? <FilePicker accept={pdfAccept} multiple={false} labelText={label(locale, "Choose one PDF", "选择一个 PDF")} onFiles={chooseFile} /> : null}
-        {file ? <PdfFileList files={[file]} locale={locale} onRemove={() => { setFile(null); setResult(null); }} /> : null}
+        {!file ? <FilePicker accept={pdfAccept} multiple={false} maxSizeMB={100} locale={locale} labelText={label(locale, "Choose one PDF", "选择一个 PDF")} onFiles={chooseFile} /> : null}
+        {file ? <PdfFileList files={[file]} locale={locale} onRemove={() => { setFile(null); setResult(null); setError(""); setIsEncrypted(false); }} /> : null}
         <div>
           <p className="mb-2 text-sm font-bold text-slate-700">{label(locale, "Compression level", "压缩级别")}</p>
           <div className="grid gap-2 sm:grid-cols-3">
@@ -554,7 +574,19 @@ export function CompressPdfTool({ locale }: { locale: Locale }) {
           </p>
         </div>
         {progress ? <p className="rounded border border-teal-200 bg-teal-50 px-3 py-2 text-sm font-semibold text-teal-800">{progress}</p> : null}
-        {error ? <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
+        {error ? (
+          <div className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">
+            <p>{error}</p>
+            {isEncrypted ? (
+              <Link
+                href="/tools/unlock-pdf/"
+                className="mt-2 inline-flex items-center rounded border border-red-300 bg-white px-3 py-1.5 text-xs font-bold text-red-800 hover:bg-red-100"
+              >
+                {label(locale, "Go to Unlock PDF →", "前往解锁 PDF 工具 →")}
+              </Link>
+            ) : null}
+          </div>
+        ) : null}
         <button type="button" disabled={!file || isProcessing} onClick={() => void run()} className={primaryButtonClass}>
           {isProcessing ? label(locale, "Compressing...", "压缩中...") : label(locale, "Compress PDF", "压缩 PDF")}
         </button>
