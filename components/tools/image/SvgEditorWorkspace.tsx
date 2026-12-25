@@ -302,8 +302,8 @@ export default function SvgEditorWorkspace({ locale }: { locale: Locale }) {
       </div>
 
       <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="space-y-4">
-          <div className="rounded border border-slate-200 bg-slate-50 p-3">
+        <div className="min-w-0 space-y-4">
+          <div className="min-w-0 overflow-hidden rounded border border-slate-200 bg-slate-50 p-3">
             {sanitized.error ? (
               <div className="flex min-h-[300px] items-center justify-center rounded border border-red-200 bg-red-50 p-6 text-center text-sm font-semibold text-red-700">
                 {sanitized.error}
@@ -373,7 +373,7 @@ export default function SvgEditorWorkspace({ locale }: { locale: Locale }) {
           </label>
         </div>
 
-        <div className="space-y-4 rounded border border-slate-200 bg-white p-4">
+        <div className="min-w-0 space-y-4 rounded border border-slate-200 bg-white p-4">
           <div className="grid grid-cols-2 gap-3">
             <label className="block">
               <span className="mb-2 block text-sm font-bold text-slate-700">{isZh ? "填充" : "Fill"}</span>
