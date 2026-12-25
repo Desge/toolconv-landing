@@ -3,46 +3,56 @@
 import { useCallback, useMemo, useState } from "react";
 import type { Locale } from "@/lib/locale";
 import FileDropzone from "@/components/tools/FileDropzone";
-import { compressPdfByRasterizing, convertHeicFilesToPdf, convertPdfToExcel, convertPdfToPowerPoint, convertPdfToWord, extractTextFromPdf, ocrPdfToText, renderPdfPagesToImages, type PdfCompressionLevel, type PdfImageFormat, type PdfOcrProgress } from "@/lib/pdf-rendering";
 import {
-  addSignatureToPdf,
   addPageNumbersToPdf,
+  addSignatureToPdf,
   addTextAnnotationToPdf,
   addWatermarkToPdf,
+  compressPdfByRasterizing,
+  convertHeicFilesToPdf,
+  convertPdfToExcel,
+  convertPdfToPowerPoint,
+  convertPdfToWord,
   cropPdfFile,
+  excelWorkbookToPdf,
+  extractTextFromPdf,
   getPdfPageCount,
   imagesToPdf,
   mergePdfFiles,
+  ocrPdfToText,
   organizePdfFile,
   protectPdfFile,
+  renderPdfPagesToImages,
   rotatePdfFile,
   splitPdfFile,
   textDocumentToPdf,
   unlockPdfFile,
   wordDocumentToPdf,
-  excelWorkbookToPdf,
-  type PdfCropMargins,
-  type ImagePdfInput,
-  type ImagePdfMargin,
-  type ImagePdfOrientation,
-  type ImagePdfPageSize,
-  type PdfPageNumberFormat,
-  type PdfPageNumberPosition,
-  type PdfOutputFile,
-  type PdfProcessResult,
-  type PdfOcrLanguage,
-  type PdfProtectionAlgorithm,
-  type PdfExcelRowMode,
-  type PdfRotationAngle,
-  type PdfSignaturePosition,
-  type PdfSplitMode,
-  type PdfToolSlug,
-  type PdfWatermarkFont,
-  type PdfWatermarkPosition,
-  type PdfWordPageSeparator,
-  type TextPdfMargin,
-  type TextPdfPageSize,
-  type TextPdfSource,
+} from "@/lib/pdf-lazy";
+import type { PdfCompressionLevel, PdfImageFormat, PdfOcrProgress } from "@/lib/pdf-rendering";
+import type {
+  PdfCropMargins,
+  ImagePdfInput,
+  ImagePdfMargin,
+  ImagePdfOrientation,
+  ImagePdfPageSize,
+  PdfPageNumberFormat,
+  PdfPageNumberPosition,
+  PdfOutputFile,
+  PdfProcessResult,
+  PdfOcrLanguage,
+  PdfProtectionAlgorithm,
+  PdfExcelRowMode,
+  PdfRotationAngle,
+  PdfSignaturePosition,
+  PdfSplitMode,
+  PdfToolSlug,
+  PdfWatermarkFont,
+  PdfWatermarkPosition,
+  PdfWordPageSeparator,
+  TextPdfMargin,
+  TextPdfPageSize,
+  TextPdfSource,
 } from "@/lib/pdf-processing";
 
 interface PdfInputFile {
@@ -313,7 +323,7 @@ function PdfWorkspaceFrame({ toolSlug, locale, children }: { toolSlug: PdfToolSl
   return (
     <section id="tool-workspace" className="mt-5 rounded border border-teal-200 bg-white p-5 shadow-sm md:p-6">
       <div className="border-b border-slate-200 pb-4">
-        <p className="text-sm font-bold uppercase tracking-wide text-teal-700">{label(locale, "Migrated to main site", "已迁入主站")}</p>
+        <p className="text-sm font-bold uppercase tracking-wide text-teal-700">{label(locale, "Runs in your browser", "浏览器本地运行")}</p>
         <h2 className="mt-1 text-2xl font-black tracking-tight text-slate-950">{title}</h2>
         <p className="mt-2 text-sm leading-6 text-slate-600">{intro}</p>
       </div>

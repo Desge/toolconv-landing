@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import {
   DEFAULT_LOCALE,
   getLocaleFromPath,
-  localizedPath,
   type Locale,
 } from "@/lib/locale";
 
@@ -45,8 +44,8 @@ export function NotFoundContent() {
       <p className="mb-4 text-sm font-black uppercase tracking-wide text-teal-700">404</p>
       <h1 className="mb-2 text-2xl font-black text-slate-950">{copy.h1}</h1>
       <p className="mb-6 text-slate-600">{copy.p}</p>
-      <Link
-        href={localizedPath(locale)}
+      <Link prefetch={false}
+        href="/"
         className="rounded bg-teal-700 px-5 py-2.5 text-sm font-bold text-white hover:bg-teal-800"
       >
         {copy.home}

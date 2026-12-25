@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { CATEGORIES } from "../data/categories";
 import { FEATURED_TOOL_SLUGS } from "../data/featured-tools";
+import { WHITELIST_63 } from "../data/routing-whitelist";
 
 const ROOT = path.resolve(__dirname, "..");
 const WORKSPACE = path.resolve(ROOT, "..");
@@ -180,7 +181,11 @@ async function verifyRobotsAndSitemap() {
   const sitemap = await fetchWithTimeout(`${BASE_URL}/sitemap.xml`);
   assert(sitemap.status === 200, `sitemap.xml returned ${sitemap.status}.`);
   const sitemapText = await sitemap.text();
-  assert(sitemapText.includes(`${PRODUCTION_ORIGIN}/sitemap-tools.xml`), "sitemap index must include sitemap-tools.xml.");
+  const locs = Array.from(sitemapText.matchAll(/<loc>([^<]+)<\/loc>/g), (match) => match[1]);
+  assert(locs.length === 63, `sitemap.xml must contain 63 <loc> entries, got ${locs.length}.`);
+  for (const pathname of WHITELIST_63) {
+    assert(locs.includes(`${PRODUCTION_ORIGIN}${pathname}`), `sitemap.xml missing ${pathname}.`);
+  }
 }
 
 async function verifyOldUrl(row: RedirectRow) {

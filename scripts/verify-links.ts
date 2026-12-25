@@ -1,7 +1,6 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { CATEGORIES } from "../data/categories";
-import { FEATURED_TOOL_SLUGS } from "../data/featured-tools";
+import { WHITELIST_63, isWhitelistedPath } from "../data/routing-whitelist";
 
 const ROOT = path.resolve(__dirname, "..");
 const BASE_URL = process.env.VERIFY_BASE_URL || "http://localhost:3000";
@@ -28,17 +27,12 @@ function normalizeInternalHref(href: string): string | null {
 }
 
 function collectSitemapPaths(): string[] {
-  const sitemapIndex = readPublicFile("sitemap.xml");
-  const sitemapFiles = Array.from(sitemapIndex.matchAll(/<loc>https:\/\/toolconv\.com\/([^<]+\.xml)<\/loc>/g), (match) => match[1]);
-  assert(sitemapFiles.length > 0, "sitemap.xml must reference child sitemaps.");
-
-  const paths = new Set<string>();
-  for (const file of sitemapFiles) {
-    const xml = readPublicFile(file);
-    for (const match of xml.matchAll(/<loc>(https:\/\/toolconv\.com\/[^<]*)<\/loc>/g)) {
-      const pathname = new URL(match[1]).pathname;
-      paths.add(pathname.endsWith("/") ? pathname : `${pathname}/`);
-    }
+  const sitemap = readPublicFile("sitemap.xml");
+  const locs = Array.from(sitemap.matchAll(/<loc>(https:\/\/toolconv\.com\/[^<]*)<\/loc>/g), (match) => new URL(match[1]).pathname);
+  assert(locs.length === 63, `sitemap.xml must contain exactly 63 <loc> entries, got ${locs.length}.`);
+  const paths = new Set(locs.map((pathname) => (pathname.endsWith("/") ? pathname : `${pathname}/`)));
+  for (const pathname of paths) {
+    assert(isWhitelistedPath(pathname), `sitemap.xml contains non-whitelisted path: ${pathname}`);
   }
   return [...paths].sort();
 }
@@ -70,14 +64,7 @@ async function verifySitemapRoutes(paths: string[]) {
 }
 
 async function verifySampleInternalLinks() {
-  const samples = [
-    "/",
-    "/tools/",
-    "/zh/tools/",
-    ...CATEGORIES.slice(0, 4).map((category) => `/categories/${category.key}/`),
-    ...FEATURED_TOOL_SLUGS.slice(0, 12).map((slug) => `/tools/${slug}/`),
-    "/zh/tools/image-compress/",
-  ];
+  const samples = [...WHITELIST_63];
   const links = new Set<string>();
 
   for (const pathname of samples) {
@@ -87,6 +74,7 @@ async function verifySampleInternalLinks() {
   }
 
   for (const pathname of links) {
+    assert(isWhitelistedPath(pathname), `Non-whitelisted internal link found: ${pathname}`);
     await fetchPath(pathname);
   }
 

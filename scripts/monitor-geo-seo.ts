@@ -12,6 +12,7 @@ import { CATEGORIES } from "../data/categories";
 import { COMPARE_PAIRS } from "../data/compare-pairs";
 import { GLOSSARY } from "../data/glossary";
 import { TOOL_CONTENT } from "../data/tool-content";
+import { WHITELIST_63 } from "../data/routing-whitelist";
 
 const ROOT = path.resolve(__dirname, "..");
 const BASE_URL = (process.env.MONITOR_BASE_URL || "https://toolconv.com").replace(/\/+$/, "");
@@ -81,10 +82,11 @@ async function checkSitemap() {
   try {
     const res = await fetchWithTimeout(`${BASE_URL}/sitemap.xml`);
     const text = res.ok ? await res.text() : "";
-    check("SEO", "sitemap.xml 索引可达", res.ok, `status ${res.status}`);
-    const expectedSubs = ["sitemap-tools.xml", "sitemap-compare.xml", "sitemap-learn.xml", "sitemap-au.xml", "sitemap-us.xml"];
-    for (const sub of expectedSubs) {
-      check("SEO", `sitemap 含 ${sub}`, text.includes(`${PRODUCTION_ORIGIN}/${sub}`), sub);
+    const locs = Array.from(text.matchAll(/<loc>([^<]+)<\/loc>/g), (match) => match[1]);
+    check("SEO", "sitemap.xml 可达", res.ok && locs.length === 63, `status ${res.status}, ${locs.length} locs`);
+    for (const pathname of WHITELIST_63) {
+      const expected = `${PRODUCTION_ORIGIN}${pathname}`;
+      check("SEO", `sitemap 含 ${pathname}`, locs.includes(expected), expected);
     }
   } catch (e) {
     check("SEO", "sitemap.xml 索引可达", false, String(e));

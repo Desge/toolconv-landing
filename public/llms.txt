@@ -52,7 +52,7 @@ All processing happens locally in the user's browser; files never leave the devi
 - [Merge PDF](https://toolconv.com/tools/merge-pdf/): Combine multiple PDF files into one document. Free online tool — no upload, no sign-up, runs entirely in your browser.
 - [Split PDF](https://toolconv.com/tools/split-pdf/): Split a PDF into multiple documents by page range. Free online tool — no upload, no sign-up, runs entirely in your browser.
 - [Organize PDF Pages](https://toolconv.com/tools/organize-pdf/): Reorder, delete, and rearrange pages in your PDF. Free online tool — no upload, no sign-up, runs entirely in your browser.
-- [Compress PDF](https://toolconv.com/tools/compress-pdf/): Reduce PDF file size while maintaining quality. Free online tool — no upload, no sign-up, runs entirely in your browser.
+- [Compress PDF](https://toolconv.com/tools/compress-pdf/): Reduce PDF file size in your browser by rasterizing pages into a smaller JPEG-based PDF. Free, no upload, no sign-up.
 - [PDF to Word](https://toolconv.com/convert/pdf-to-word/): Convert PDF to editable Word documents. Free online tool — no upload, no sign-up, runs entirely in your browser.
 - [PDF to JPG](https://toolconv.com/convert/pdf-to-jpg/): Convert PDF pages to JPG images. Free online tool — no upload, no sign-up, runs entirely in your browser.
 - [JPG to PDF](https://toolconv.com/convert/jpg-to-pdf/): Convert JPG images to a PDF document. Free online tool — no upload, no sign-up, runs entirely in your browser.

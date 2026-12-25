@@ -29,7 +29,7 @@ export default function CompareIndexContent({ locale }: { locale: Locale }) {
       <JsonLd data={itemListSchema(title, items)} />
 
       <nav className="mb-5 text-sm text-slate-500">
-        <Link href={localizedPath(locale)} className="hover:text-teal-700">{isZh ? "首页" : "Home"}</Link>
+        <Link prefetch={false} href={localizedPath(locale)} className="hover:text-teal-700">{isZh ? "首页" : "Home"}</Link>
         <span className="mx-2">/</span>
         <span className="font-medium text-slate-700">{isZh ? "对比" : "Compare"}</span>
       </nav>
@@ -41,7 +41,7 @@ export default function CompareIndexContent({ locale }: { locale: Locale }) {
         {COMPARE_PAIRS.map((p) => {
           const cat = getCategoryByKey(p.category);
           return (
-            <Link
+            <Link prefetch={false}
               key={p.slug}
               href={localizedPath(locale, `/compare/${p.slug}/`)}
               className="group rounded border border-slate-200 bg-white p-4 transition hover:border-teal-300 hover:bg-teal-50/50"

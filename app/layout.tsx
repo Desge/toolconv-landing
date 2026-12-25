@@ -4,7 +4,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "toolconv — Free Online Tools & Calculators",
-  description: "Free online tools: unit converter, image, PDF, audio, calculators, data, QR codes, video, web tools, and Australian tax calculators.",
+  description: "Free browser-based tools for PDF, image, data, QR, and developer tasks. Files are processed locally wherever possible, with no upload or sign-up.",
   metadataBase: new URL("https://toolconv.com"),
 };
 

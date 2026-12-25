@@ -1,116 +1,53 @@
-import { ALL_TOOLS, toolRoutePath } from "../data/tools-registry";
-import { CATEGORIES } from "../data/categories";
-import { COMPARE_PAIRS } from "../data/compare-pairs";
-import { GLOSSARY } from "../data/glossary";
-import { DEFAULT_LOCALE, LOCALES, absoluteLocalizedUrl } from "../lib/locale";
+// 排毒恢复期 sitemap 生成脚本：Phase 2 完成后只输出 strict 63 条白名单 URL（50 原有 + /guides/ + 12 篇新指南）到 public/sitemap.xml。
+// 旧的 sitemap-*.xml 分片与 sitemap index 逻辑已废弃，避免 build 时把纯净 sitemap 覆盖回旧结构。
+import { existsSync, unlinkSync, writeFileSync } from "node:fs";
+import { resolve, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { WHITELIST_63 } from "../data/routing-whitelist";
 
 const SITE = "https://toolconv.com";
-const LASTMOD = process.env.SITEMAP_LASTMOD || new Date().toISOString().slice(0, 10);
-
-function urlEntry(loc: string, changefreq: string = "weekly", priority: string = "0.5", alternatePath?: string) {
-  const alternates = alternatePath ? `\n${hreflangEntries(alternatePath)}` : "";
-  return `  <url>\n    <loc>${loc}</loc>${alternates}\n    <lastmod>${LASTMOD}</lastmod>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>\n  </url>`;
-}
-
-function hreflangEntries(path: string) {
-  return [
-    ...LOCALES.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${absoluteLocalizedUrl(l, path)}"/>`),
-    `    <xhtml:link rel="alternate" hreflang="x-default" href="${absoluteLocalizedUrl(DEFAULT_LOCALE, path)}"/>`,
-  ].join("\n");
-}
-
-// sitemap-pages.xml — homepage + static pages
-const pages = LOCALES.flatMap((l) => [
-  urlEntry(absoluteLocalizedUrl(l), "daily", "1.0", "/"),
-  urlEntry(absoluteLocalizedUrl(l, "/about/"), "monthly", "0.3", "/about/"),
-  urlEntry(absoluteLocalizedUrl(l, "/privacy/"), "monthly", "0.2", "/privacy/"),
-  urlEntry(absoluteLocalizedUrl(l, "/terms/"), "monthly", "0.2", "/terms/"),
-  urlEntry(absoluteLocalizedUrl(l, "/contact/"), "monthly", "0.2", "/contact/"),
-  urlEntry(absoluteLocalizedUrl(l, "/tools/"), "weekly", "0.8", "/tools/"),
-  urlEntry(absoluteLocalizedUrl(l, "/compare/"), "weekly", "0.6", "/compare/"),
-  urlEntry(absoluteLocalizedUrl(l, "/learn/"), "weekly", "0.6", "/learn/"),
-]).join("\n");
-
-// sitemap-categories.xml
-const cats = LOCALES.flatMap((l) =>
-  CATEGORIES.map((c) => urlEntry(absoluteLocalizedUrl(l, `/categories/${c.key}/`), "weekly", "0.7", `/categories/${c.key}/`))
-).join("\n");
-
-// sitemap-tools.xml
-const tools = LOCALES.flatMap((l) =>
-  ALL_TOOLS.map((t) => urlEntry(absoluteLocalizedUrl(l, toolRoutePath(t.slug)), "monthly", "0.6", toolRoutePath(t.slug)))
-).join("\n");
-
-// sitemap-compare.xml — X vs Y 对比页
-const compare = LOCALES.flatMap((l) =>
-  COMPARE_PAIRS.map((p) => urlEntry(absoluteLocalizedUrl(l, `/compare/${p.slug}/`), "monthly", "0.5", `/compare/${p.slug}/`))
-).join("\n");
-
-// sitemap-learn.xml — Glossary 术语页
-const learn = LOCALES.flatMap((l) =>
-  GLOSSARY.map((g) => urlEntry(absoluteLocalizedUrl(l, `/learn/${g.slug}/`), "monthly", "0.4", `/learn/${g.slug}/`))
-).join("\n");
-
-// sitemap-au.xml
-const AU_SLUGS = [
-  "eofy-tax-savings-calculator", "work-from-home-deduction-calculator",
-  "tax-return-checklist-2026", "eofy-work-purchase-guide",
-  "macbook-tax-deduction-australia", "laptop-tax-deduction-australia",
-  "monitor-tax-deduction-australia", "office-chair-tax-deduction-australia",
-  "headphones-tax-deduction-australia", "phone-tax-deduction-australia",
+const LASTMOD = process.env.SITEMAP_LASTMOD || "2026-12-23";
+const PUBLIC_DIR = resolve(dirname(fileURLToPath(import.meta.url)), "..", "public");
+const LEGACY_SHARDS = [
+  "sitemap-pages.xml",
+  "sitemap-categories.xml",
+  "sitemap-tools.xml",
+  "sitemap-compare.xml",
+  "sitemap-learn.xml",
+  "sitemap-au.xml",
+  "sitemap-us.xml",
 ];
-const au = LOCALES.flatMap((l) => [
-  urlEntry(absoluteLocalizedUrl(l, "/au/"), "weekly", "0.8", "/au/"),
-  ...AU_SLUGS.map((s) => urlEntry(absoluteLocalizedUrl(l, `/au/${s}/`), "weekly", "0.7", `/au/${s}/`)),
-]).join("\n");
 
-// sitemap-us.xml — US 金融计算器专区
-const US_SLUGS = [
-  "roth-ira-compound-growth", "401k-retirement-estimator", "hsa-compound-growth",
-  "emergency-fund-calculator", "debt-avalanche-calculator", "mortgage-payoff-calculator",
-  "savings-goal-calculator", "net-worth-tracker", "financial-independence-calculator",
-  "us-financial-calculators-guide",
-];
-const us = LOCALES.flatMap((l) => [
-  urlEntry(absoluteLocalizedUrl(l, "/us/"), "weekly", "0.8", "/us/"),
-  ...US_SLUGS.map((s) => urlEntry(absoluteLocalizedUrl(l, `/us/${s}/`), "weekly", "0.7", `/us/${s}/`)),
-]).join("\n");
-
-function writeSitemap(filename: string, urls: string) {
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${urls}
-</urlset>`;
-  const fs = require("fs");
-  const path = require("path");
-  fs.writeFileSync(path.join(__dirname, "..", "public", filename), xml);
-  console.log(`Generated ${filename}`);
+function priorityFor(pathname: string): string {
+  if (pathname === "/") return "1.0";
+  if (pathname.startsWith("/tools/") || pathname.startsWith("/convert/")) return "0.9";
+  if (pathname.startsWith("/compare/") || pathname.startsWith("/guides/")) return "0.8";
+  return "0.4";
 }
 
-// sitemap-index.xml
-function writeIndex() {
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <sitemap><loc>${SITE}/sitemap-pages.xml</loc><lastmod>${LASTMOD}</lastmod></sitemap>
-  <sitemap><loc>${SITE}/sitemap-categories.xml</loc><lastmod>${LASTMOD}</lastmod></sitemap>
-  <sitemap><loc>${SITE}/sitemap-tools.xml</loc><lastmod>${LASTMOD}</lastmod></sitemap>
-  <sitemap><loc>${SITE}/sitemap-compare.xml</loc><lastmod>${LASTMOD}</lastmod></sitemap>
-  <sitemap><loc>${SITE}/sitemap-learn.xml</loc><lastmod>${LASTMOD}</lastmod></sitemap>
-  <sitemap><loc>${SITE}/sitemap-au.xml</loc><lastmod>${LASTMOD}</lastmod></sitemap>
-  <sitemap><loc>${SITE}/sitemap-us.xml</loc><lastmod>${LASTMOD}</lastmod></sitemap>
-</sitemapindex>`;
-  const fs = require("fs");
-  const path = require("path");
-  fs.writeFileSync(path.join(__dirname, "..", "public", "sitemap.xml"), xml);
-  console.log("Generated sitemap.xml (index)");
+function buildSitemap(): string {
+  const urls = WHITELIST_63.map(
+    (pathname) =>
+      `  <url>\n    <loc>${SITE}${pathname}</loc>\n    <lastmod>${LASTMOD}</lastmod>\n    <priority>${priorityFor(pathname)}</priority>\n  </url>`,
+  ).join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }
 
-writeSitemap("sitemap-pages.xml", pages);
-writeSitemap("sitemap-categories.xml", cats);
-writeSitemap("sitemap-tools.xml", tools);
-writeSitemap("sitemap-compare.xml", compare);
-writeSitemap("sitemap-learn.xml", learn);
-writeSitemap("sitemap-au.xml", au);
-writeSitemap("sitemap-us.xml", us);
-writeIndex();
+function main() {
+  if (WHITELIST_63.length !== 63) {
+    throw new Error(`Expected 63 whitelist URLs, got ${WHITELIST_63.length}`);
+  }
+  for (const shard of LEGACY_SHARDS) {
+    const shardPath = resolve(PUBLIC_DIR, shard);
+    if (existsSync(shardPath)) unlinkSync(shardPath);
+  }
+  const xml = buildSitemap();
+  const locCount = (xml.match(/<loc>/g) || []).length;
+  if (locCount !== 63) {
+    throw new Error(`Expected 63 <loc> entries, generated ${locCount}`);
+  }
+  writeFileSync(resolve(PUBLIC_DIR, "sitemap.xml"), xml, "utf-8");
+  console.log(`Generated sitemap.xml (${locCount} locs)`);
+}
+
+main();

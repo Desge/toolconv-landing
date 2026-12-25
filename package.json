@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "npx tsx scripts/generate-sitemaps.ts && npx tsx scripts/generate-llms-txt.ts && next build",
+    "build": "npm run llms && npm run sitemap && next build",
     "start": "next start",
     "lint": "tsc --noEmit",
     "sitemap": "npx tsx scripts/generate-sitemaps.ts",

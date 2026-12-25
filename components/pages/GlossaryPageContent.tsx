@@ -72,13 +72,13 @@ export default function GlossaryPageContent({ entry, locale }: Props) {
       <nav aria-label="breadcrumb" className="mb-4 text-sm text-slate-500">
         <ol className="flex flex-wrap items-center gap-1">
           <li>
-            <Link href={localizedPath(locale, "/")} className="hover:text-teal-700">
+            <Link prefetch={false} href={localizedPath(locale, "/")} className="hover:text-teal-700">
               {isZh ? "首页" : "Home"}
             </Link>
           </li>
           <li aria-hidden>/</li>
           <li>
-            <Link href={localizedPath(locale, "/learn/")} className="hover:text-teal-700">
+            <Link prefetch={false} href={localizedPath(locale, "/learn/")} className="hover:text-teal-700">
               {isZh ? "学习" : "Learn"}
             </Link>
           </li>
@@ -117,7 +117,7 @@ export default function GlossaryPageContent({ entry, locale }: Props) {
               ? `试试我们的免费在线 ${relatedToolTitle} —— 浏览器中运行，无需上传。`
               : `Try our free online ${relatedToolTitle} — runs in your browser, no upload needed.`}
           </p>
-          <Link
+          <Link prefetch={false}
             href={relatedToolPath}
             className="mt-3 inline-flex items-center rounded-lg bg-teal-600 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-700"
           >
@@ -136,7 +136,7 @@ export default function GlossaryPageContent({ entry, locale }: Props) {
           <ul className="mt-3 flex flex-wrap gap-2">
             {relatedTermEntries.map((t) => (
               <li key={t.slug}>
-                <Link
+                <Link prefetch={false}
                   href={localizedPath(locale, `/learn/${t.slug}/`)}
                   className="inline-flex items-center rounded-full border border-slate-300 bg-white px-3 py-1 text-sm text-slate-700 hover:border-teal-500 hover:text-teal-700"
                 >

@@ -80,7 +80,7 @@ function ToolFrame({ title, intro, locale, children }: { title: string; intro: s
     <section id="tool-workspace" className="mt-5 rounded border border-teal-200 bg-white p-5 shadow-sm md:p-6">
       <div className="border-b border-slate-200 pb-4">
         <p className="text-sm font-bold uppercase tracking-wide text-teal-700">
-          {tr(locale, "Migrated to main site", "已迁入主站")}
+          {tr(locale, "Runs in your browser", "浏览器本地运行")}
         </p>
         <h2 className="mt-1 text-2xl font-black tracking-tight text-slate-950">{title}</h2>
         <p className="mt-2 text-sm leading-6 text-slate-600">{intro}</p>

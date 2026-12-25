@@ -1,14 +1,19 @@
 import Link from "next/link";
 import type { Locale } from "@/lib/locale";
-import { absoluteLocalizedUrl, localizedPath } from "@/lib/locale";
+import { DEFAULT_LOCALE, absoluteLocalizedUrl } from "@/lib/locale";
 import { getCategoryByKey } from "@/data/categories";
 import type { ToolIndexMeta } from "@/data/tools-registry";
-import { getRelatedTools, toolRoutePath } from "@/data/tools-registry";
+import { toolRoutePath } from "@/data/tools-registry";
+import { getWhitelistedRelatedTools } from "@/data/whitelist-tools";
 import { isFeaturedTool } from "@/data/featured-tools";
 import ToolCard from "@/components/tools/ToolCard";
 import ToolErrorBoundary from "@/components/tools/ToolErrorBoundary";
 import ToolWorkspace from "@/components/tools/ToolWorkspace";
 import { JsonLd, breadcrumbSchema, faqSchema, howToSchema, softwareAppSchema } from "@/components/seo/JsonLd";
+import { getGuidesForPath } from "@/data/guide-tools";
+import { CLUSTER_LABELS } from "@/data/guides";
+import { getBenchmarkForRoute } from "@/data/benchmarks";
+import BenchmarkSection from "@/components/benchmarks/BenchmarkSection";
 
 function buildToolFaq(tool: ToolIndexMeta, locale: Locale) {
   // 优先使用数据表中工具专属的 faq（每工具唯一，治 thin content）
@@ -21,32 +26,30 @@ function buildToolFaq(tool: ToolIndexMeta, locale: Locale) {
     return [
       { q: `${title} 会上传我的数据吗？`, a: "大多数主站工具在浏览器本地处理输入；需要远程检查公开 URL 的网页诊断工具会在界面中明确说明请求范围。" },
       { q: `${title} 可以在手机上使用吗？`, a: "工具页采用响应式布局，常见输入、复制和下载流程可在手机、平板和桌面端使用。大型文件处理受设备内存影响。" },
-      { q: `${title} 的结果可以下载或复制吗？`, a: "已迁入主站的工具会在结果区提供复制、下载或直接查看结果的能力，具体取决于工具类型。" },
+      { q: `${title} 的结果可以下载或复制吗？`, a: "工具会在结果区提供复制、下载或直接查看结果的能力，具体取决于工具类型。" },
     ];
   }
   return [
     { q: `Does ${title} upload my data?`, a: "Most main-site tools process input locally in the browser. Website diagnostic tools that request public URLs explain the remote request scope in the tool UI." },
     { q: `Can I use ${title} on mobile?`, a: "Tool pages use responsive layouts for phone, tablet, and desktop. Large file processing still depends on device memory and browser limits." },
-    { q: `Can I download or copy the ${title} result?`, a: "Migrated tools provide copy, download, or direct result views in the output area depending on the tool type." },
+    { q: `Can I download or copy the ${title} result?`, a: "The tool provides copy, download, or direct result views in the output area depending on the tool type." },
   ];
 }
 
 export default function ToolDetailPageContent({ tool, locale }: { tool: ToolIndexMeta; locale: Locale }) {
   const isZh = locale === "zh";
   const category = getCategoryByKey(tool.category);
-  const relatedTools = getRelatedTools(tool, 8);
+  const relatedTools = getWhitelistedRelatedTools(tool, 8);
+  const toolPath = toolRoutePath(tool.slug);
+  const relatedGuides = getGuidesForPath(toolPath);
+  const benchmark = getBenchmarkForRoute(toolPath);
   const faqItems = buildToolFaq(tool, locale);
-  const toolUrl = absoluteLocalizedUrl(locale, toolRoutePath(tool.slug));
+  const toolUrl = absoluteLocalizedUrl(DEFAULT_LOCALE, toolPath);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 md:py-8">
       <JsonLd data={breadcrumbSchema([
-        { name: isZh ? "首页" : "Home", url: absoluteLocalizedUrl(locale) },
-        { name: isZh ? "工具" : "Tools", url: absoluteLocalizedUrl(locale, "/tools/") },
-        {
-          name: category?.name[locale] || tool.category,
-          url: absoluteLocalizedUrl(locale, `/categories/${tool.category}/`),
-        },
+        { name: isZh ? "首页" : "Home", url: absoluteLocalizedUrl(DEFAULT_LOCALE) },
         { name: tool.title[locale], url: toolUrl },
       ])} />
       <JsonLd data={softwareAppSchema(
@@ -72,19 +75,9 @@ export default function ToolDetailPageContent({ tool, locale }: { tool: ToolInde
         )} />
       )}
 
-      <nav className="mb-5 text-sm text-slate-500">
-        <Link href={localizedPath(locale)} className="hover:text-teal-700">{isZh ? "首页" : "Home"}</Link>
+      <nav className="mb-5 text-sm text-slate-500" aria-label="Breadcrumb">
+        <Link prefetch={false} href="/" className="hover:text-teal-700">{isZh ? "首页" : "Home"}</Link>
         <span className="mx-2">/</span>
-        <Link href={localizedPath(locale, "/tools/")} className="hover:text-teal-700">{isZh ? "工具" : "Tools"}</Link>
-        <span className="mx-2">/</span>
-        {category && (
-          <>
-            <Link href={localizedPath(locale, `/categories/${category.key}/`)} className="hover:text-teal-700">
-              {category.name[locale]}
-            </Link>
-            <span className="mx-2">/</span>
-          </>
-        )}
         <span className="font-medium text-slate-700">{tool.title[locale]}</span>
       </nav>
 
@@ -188,16 +181,52 @@ export default function ToolDetailPageContent({ tool, locale }: { tool: ToolInde
             </section>
           )}
 
-          <section className="mt-8">
-            <h2 className="text-xl font-black text-slate-950">
-              {isZh ? "相关工具" : "Related tools"}
-            </h2>
-            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {relatedTools.map((relatedTool) => (
-                <ToolCard key={relatedTool.slug} tool={relatedTool} locale={locale} />
-              ))}
-            </div>
-          </section>
+          {/* —— 实测基准挂载点（无数据时返回 null，零多余 DOM）—— */}
+          <BenchmarkSection benchmark={benchmark} locale={locale} />
+
+          {relatedTools.length > 0 && (
+            <section className="mt-8">
+              <h2 className="text-xl font-black text-slate-950">
+                {isZh ? "相关工具" : "Related tools"}
+              </h2>
+              <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {relatedTools.map((relatedTool) => (
+                  <ToolCard key={relatedTool.slug} tool={relatedTool} locale={locale} />
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* 主题集群反向入口：列出正文中指向本工具的白名单指南 */}
+          {relatedGuides.length > 0 && (
+            <section className="mt-8 rounded border border-slate-200 bg-white p-5 md:p-6">
+              <h2 className="text-xl font-black text-slate-950">
+                {isZh ? "相关指南" : "Related guides"}
+              </h2>
+              <p className="mt-1 text-sm text-slate-600">
+                {isZh
+                  ? "以下深度指南包含本工具的实操步骤与排错对照表。"
+                  : "Step-by-step guides that use this tool with benchmark tables and troubleshooting checks."}
+              </p>
+              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {relatedGuides.map((guide) => (
+                  <Link prefetch={false}
+                    key={guide.slug}
+                    href={`/guides/${guide.slug}/`}
+                    className="group rounded border border-slate-200 p-4 hover:border-teal-300 hover:bg-teal-50/40"
+                  >
+                    <p className="text-xs font-bold uppercase tracking-wide text-teal-700">
+                      {CLUSTER_LABELS[guide.cluster]}
+                    </p>
+                    <p className="mt-1 text-sm font-black leading-5 text-slate-950 group-hover:text-teal-700">
+                      {guide.title}
+                    </p>
+                    <p className="mt-2 text-sm font-bold text-teal-700">{isZh ? "阅读指南 →" : "Read guide →"}</p>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
 
           <section className="mt-8 rounded border border-slate-200 bg-white p-5">
             <h2 className="text-xl font-black text-slate-950">{isZh ? "常见问题" : "FAQ"}</h2>
@@ -222,7 +251,7 @@ export default function ToolDetailPageContent({ tool, locale }: { tool: ToolInde
               </div>
               <div>
                 <dt className="font-semibold text-slate-500">{isZh ? "主站路径" : "Main URL"}</dt>
-                <dd className="mt-1 break-all text-slate-800">{localizedPath(locale, toolRoutePath(tool.slug))}</dd>
+                <dd className="mt-1 break-all text-slate-800">{toolRoutePath(tool.slug)}</dd>
               </div>
               {/* 隐私模式（本地处理 vs 服务器），是重要的信任信号 */}
               {tool.privacyMode && (

@@ -2,8 +2,9 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { CATEGORIES } from "../data/categories";
 import { FEATURED_TOOL_SLUGS } from "../data/featured-tools";
-import { ALL_TOOLS, getToolBySlug } from "../data/tools-registry";
+import { ALL_TOOLS, getToolBySlug, toolRoutePath } from "../data/tools-registry";
 import { absoluteLocalizedUrl, type Locale } from "../lib/locale";
+import { WHITELIST_63 } from "../data/routing-whitelist";
 
 const ROOT = path.resolve(__dirname, "..");
 const BASE_URL = process.env.VERIFY_BASE_URL || "http://localhost:3000";
@@ -41,9 +42,10 @@ function verifyHead(html: string, canonical: string) {
 }
 
 async function verifyToolPage(slug: string, locale: Locale) {
-  const pathname = locale === "zh" ? `/zh/tools/${slug}/` : `/tools/${slug}/`;
+  const routePath = toolRoutePath(slug);
+  const pathname = locale === "zh" ? `/zh${routePath}` : routePath;
   const html = await fetchText(pathname);
-  const canonical = absoluteLocalizedUrl(locale, `/tools/${slug}/`);
+  const canonical = absoluteLocalizedUrl(locale, routePath);
   verifyHead(html, canonical);
   const types = jsonLdTypes(html);
   assert(types.includes("BreadcrumbList"), `${pathname} missing BreadcrumbList JSON-LD.`);
@@ -71,12 +73,12 @@ async function verifyRedirect() {
 
 function verifyStaticSeoFiles() {
   const robots = readFileSync(path.join(ROOT, "public", "robots.txt"), "utf8");
-  assert(robots.includes("Sitemap: https://toolconv.com/sitemap.xml"), "robots.txt missing sitemap index.");
-  const tools = readFileSync(path.join(ROOT, "public", "sitemap-tools.xml"), "utf8");
-  assert(tools.includes("<lastmod>"), "sitemap-tools.xml missing lastmod.");
-  assert(tools.includes('hreflang="x-default"'), "sitemap-tools.xml missing x-default alternate.");
-  for (const slug of sampleSlugs) {
-    assert(tools.includes(`<loc>https://toolconv.com/tools/${slug}/</loc>`), `Tool sitemap missing ${slug}.`);
+  assert(robots.includes("Sitemap: https://toolconv.com/sitemap.xml"), "robots.txt missing sitemap reference.");
+  const sitemap = readFileSync(path.join(ROOT, "public", "sitemap.xml"), "utf8");
+  const locs = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), (match) => match[1]);
+  assert(locs.length === 63, `sitemap.xml must contain 63 locs, got ${locs.length}.`);
+  for (const pathname of WHITELIST_63) {
+    assert(locs.includes(`https://toolconv.com${pathname}`), `sitemap.xml missing ${pathname}.`);
   }
 }
 

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import HtmlLangSync from "@/components/layout/HtmlLangSync";
-import SiteFrame from "@/components/layout/SiteFrame";
+import LocalizedSiteFrame from "@/components/layout/LocalizedSiteFrame";
 import {
   DEFAULT_LOCALE,
   PREFIXED_LOCALES,
@@ -42,9 +42,9 @@ export default async function LocaleLayout({
   const locale: Locale = isValidLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
 
   return (
-    <SiteFrame locale={locale}>
+    <LocalizedSiteFrame locale={locale}>
       <HtmlLangSync locale={locale} />
       {children}
-    </SiteFrame>
+    </LocalizedSiteFrame>
   );
 }

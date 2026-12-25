@@ -27,7 +27,7 @@ export default function GlossaryIndexContent({ locale }: { locale: Locale }) {
       <JsonLd data={itemListSchema(title, items)} />
 
       <nav className="mb-5 text-sm text-slate-500">
-        <Link href={localizedPath(locale)} className="hover:text-teal-700">{isZh ? "首页" : "Home"}</Link>
+        <Link prefetch={false} href={localizedPath(locale)} className="hover:text-teal-700">{isZh ? "首页" : "Home"}</Link>
         <span className="mx-2">/</span>
         <span className="font-medium text-slate-700">{isZh ? "学习" : "Learn"}</span>
       </nav>
@@ -37,7 +37,7 @@ export default function GlossaryIndexContent({ locale }: { locale: Locale }) {
 
       <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2">
         {GLOSSARY.map((g) => (
-          <Link
+          <Link prefetch={false}
             key={g.slug}
             href={localizedPath(locale, `/learn/${g.slug}/`)}
             className="group rounded border border-slate-200 bg-white p-4 transition hover:border-teal-300 hover:bg-teal-50/50"

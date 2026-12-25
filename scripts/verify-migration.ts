@@ -12,6 +12,7 @@ import { isMigratedQrTool } from "../lib/qr-processing";
 import { isUnitConverterSlug } from "../lib/unit-conversions";
 import { isMigratedWebTool, remoteCheckForToolSlug } from "../lib/web-processing";
 import { LOCALES, absoluteLocalizedUrl, type Locale } from "../lib/locale";
+import { WHITELIST_63 } from "../data/routing-whitelist";
 
 const ROOT = path.resolve(__dirname, "..");
 const WORKSPACE = path.resolve(ROOT, "..");
@@ -175,18 +176,13 @@ function verifyRegistry(rows: MatrixRow[]) {
 }
 
 function verifySitemaps() {
-  const sitemapFiles = ["sitemap.xml", "sitemap-pages.xml", "sitemap-categories.xml", "sitemap-tools.xml", "sitemap-au.xml"];
-  for (const file of sitemapFiles) assert(existsSync(path.join(ROOT, "public", file)), `Missing ${file}`);
-  const toolsXml = readFileSync(path.join(ROOT, "public", "sitemap-tools.xml"), "utf8");
-  const allSitemapXml = sitemapFiles.map((file) => readFileSync(path.join(ROOT, "public", file), "utf8")).join("\n");
-  assert(!allSitemapXml.includes("https://toolconv.com/en/"), "Sitemap must not include /en/ URLs.");
-  assert(allSitemapXml.includes("<lastmod>"), "Sitemaps must include lastmod.");
-  assert(toolsXml.includes('hreflang="en"') && toolsXml.includes('hreflang="zh"') && toolsXml.includes('hreflang="x-default"'), "Tool sitemap must include hreflang alternates.");
-
-  for (const tool of ALL_TOOLS) {
-    for (const locale of LOCALES) {
-      assert(toolsXml.includes(`<loc>${absoluteLocalizedUrl(locale, `/tools/${tool.slug}/`)}</loc>`), `Missing sitemap URL for ${locale}:${tool.slug}`);
-    }
+  const sitemap = readFileSync(path.join(ROOT, "public", "sitemap.xml"), "utf8");
+  const locs = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), (match) => match[1]);
+  assert(locs.length === WHITELIST_63.length, `sitemap.xml must contain ${WHITELIST_63.length} locs, got ${locs.length}.`);
+  assert(!sitemap.includes("https://toolconv.com/en/"), "Sitemap must not include /en/ URLs.");
+  assert(sitemap.includes("<lastmod>"), "Sitemap must include lastmod.");
+  for (const pathname of WHITELIST_63) {
+    assert(locs.includes(`https://toolconv.com${pathname}`), `Missing sitemap URL for ${pathname}`);
   }
 }
 

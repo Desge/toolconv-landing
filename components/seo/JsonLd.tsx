@@ -1,4 +1,4 @@
-import { absoluteLocalizedUrl, localizedPath } from "@/lib/locale";
+import { absoluteLocalizedUrl } from "@/lib/locale";
 import type { Locale } from "@/lib/locale";
 
 export function JsonLd({ data }: { data: object }) {
@@ -16,12 +16,7 @@ export function websiteSchema(locale: Locale) {
     "@type": "WebSite",
     name: "toolconv",
     url: absoluteLocalizedUrl(locale),
-    description: locale === "zh" ? "免费在线工具和计算器" : "Free Online Tools & Calculators",
-    potentialAction: {
-      "@type": "SearchAction",
-      target: `https://toolconv.com${localizedPath(locale, "/tools/")}?q={search_term_string}`,
-      "query-input": "required name=search_term_string",
-    },
+    description: locale === "zh" ? "免费在线工具和计算器" : "Free browser-based tools for PDF, image, data, and developer tasks",
   };
 }
 

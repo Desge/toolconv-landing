@@ -40,12 +40,10 @@ export function absoluteLocalizedUrl(locale: Locale, pathname = "/"): string {
   return `${SITE_URL}${localizedPath(locale, pathname)}`;
 }
 
+// 排毒恢复期 main domain 仅保留英文白名单页面：不再输出指向 /zh/（已 410）的 hreflang。
 export function localizedAlternates(pathname = "/"): Record<string, string> {
-  const languages = Object.fromEntries(
-    LOCALES.map((locale) => [locale, absoluteLocalizedUrl(locale, pathname)])
-  );
   return {
-    ...languages,
+    en: absoluteLocalizedUrl(DEFAULT_LOCALE, pathname),
     "x-default": absoluteLocalizedUrl(DEFAULT_LOCALE, pathname),
   };
 }
