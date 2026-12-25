@@ -97,15 +97,19 @@ export function FilePicker({
   accept,
   multiple,
   labelText,
+  maxSizeMB,
+  locale,
   onFiles,
 }: {
   accept: string;
   multiple: boolean;
   labelText: string;
+  maxSizeMB?: number;
+  locale?: Locale;
   onFiles: (files: File[]) => void;
 }) {
   return (
-    <FileDropzone accept={accept} multiple={multiple} labelText={labelText} onFiles={onFiles} />
+    <FileDropzone accept={accept} multiple={multiple} labelText={labelText} maxSizeMB={maxSizeMB} locale={locale} onFiles={onFiles} />
   );
 }
 

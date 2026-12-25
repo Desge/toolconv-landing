@@ -120,6 +120,8 @@ export default function ImageCollageTool({
           <FileDropzone
             accept="image/*"
             multiple
+            maxSizeMB={50}
+            locale={locale}
             labelText={isZh ? "拖放或选择多张图片" : "Drop or choose multiple images"}
             helperText={isZh ? "图片会在浏览器本地拼接，不上传服务器。" : "Images are combined locally in this browser."}
             onFiles={(files) => void handleCollageFiles(files)}

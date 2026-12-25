@@ -168,8 +168,8 @@ function useMediaWorker() {
   return { loaded, loading, progress, error, load, runCommand, cancel };
 }
 
-function FilePicker({ accept, multiple, labelText, onFiles }: { accept: string; multiple: boolean; labelText: string; onFiles: (files: File[]) => void }) {
-  return <FileDropzone accept={accept} multiple={multiple} labelText={labelText} onFiles={onFiles} />;
+function FilePicker({ accept, multiple, labelText, locale, maxSizeMB, onFiles }: { accept: string; multiple: boolean; labelText: string; locale: Locale; maxSizeMB?: number; onFiles: (files: File[]) => void }) {
+  return <FileDropzone accept={accept} multiple={multiple} labelText={labelText} locale={locale} maxSizeMB={maxSizeMB} onFiles={onFiles} />;
 }
 
 function toolTitle(locale: Locale, slug: MediaToolSlug): string {
@@ -403,9 +403,9 @@ export default function MediaToolWorkspace({ toolSlug, locale }: { toolSlug: Med
 
       <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
         <div className="space-y-4 rounded border border-slate-200 bg-slate-50 p-4">
-          <FilePicker accept={acceptForTool(toolSlug)} multiple={canUseMultiple(toolSlug)} labelText={label(locale, "Choose media files", "选择媒体文件")} onFiles={chooseFiles} />
+          <FilePicker accept={acceptForTool(toolSlug)} multiple={canUseMultiple(toolSlug)} locale={locale} maxSizeMB={200} labelText={label(locale, "Choose media files", "选择媒体文件")} onFiles={chooseFiles} />
           {toolSlug === "video-subtitles" ? (
-            <FilePicker accept=".srt,text/plain" multiple={false} labelText={label(locale, "Choose SRT subtitle file", "选择 SRT 字幕文件")} onFiles={(items) => setSubtitleFile(items[0] || null)} />
+            <FilePicker accept=".srt,text/plain" multiple={false} locale={locale} maxSizeMB={10} labelText={label(locale, "Choose SRT subtitle file", "选择 SRT 字幕文件")} onFiles={(items) => setSubtitleFile(items[0] || null)} />
           ) : null}
 
           {files.length ? (
@@ -568,7 +568,7 @@ export default function MediaToolWorkspace({ toolSlug, locale }: { toolSlug: Med
           ) : null}
 
           <p className="text-xs leading-5 text-slate-500">
-            {label(locale, "Recommended browser-side limit: short clips or files under 500 MB. Large files can exhaust memory on mobile devices.", "浏览器端建议处理短片段或 500 MB 以下文件。移动设备处理大文件可能内存不足。")}
+            {label(locale, "Recommended browser-side limit: short clips or files under 200 MB. Large files can exhaust memory on mobile devices.", "浏览器端建议处理短片段或 200 MB 以下文件。移动设备处理大文件可能内存不足。")}
           </p>
           {loadError ? <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{loadError}</p> : null}
           {error ? <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}

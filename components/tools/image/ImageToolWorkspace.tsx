@@ -373,12 +373,14 @@ export default function ImageToolWorkspace({
           <FileDropzone
             accept={fileAccept}
             multiple={false}
+            maxSizeMB={toolSlug === "favicon-generator" ? 20 : toolSlug === "screenshot-beautify" ? 30 : 50}
+            locale={locale}
             labelText={["image-base64", "favicon-generator"].includes(toolSlug)
               ? (isZh ? "拖放或选择图片文件" : "Drop or choose an image file")
               : (isZh ? "拖放或选择 JPG、PNG、WebP 图片" : "Drop or choose a JPG, PNG, or WebP image")}
             helperText={isZh
-              ? "所有处理都在当前浏览器完成。建议单张图片不超过 50 MB。"
-              : "All processing happens in this browser. Recommended limit: images under 50 MB."}
+              ? "所有处理都在当前浏览器完成。"
+              : "All processing happens in this browser."}
             onFiles={(files) => handleFile(files[0])}
           />
         </div>
