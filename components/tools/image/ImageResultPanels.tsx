@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+import { buildFaviconZipBytes, buildGridZipBytes } from "@/lib/favicon-pack";
 import {
   downloadBlob,
   formatFileSize,
@@ -52,6 +54,44 @@ export function ImageResultPanels({
   copiedValue: string;
   copyText: (value: string, label: string) => Promise<void>;
 }) {
+  const [isZippingFavicons, setIsZippingFavicons] = useState(false);
+  const [isZippingGrid, setIsZippingGrid] = useState(false);
+
+  const downloadFaviconPack = async () => {
+    if (!favicons.length || isZippingFavicons) return;
+    setIsZippingFavicons(true);
+    try {
+      const entries = await Promise.all(
+        favicons.map(async (icon) => ({
+          size: icon.size,
+          filename: icon.filename,
+          bytes: new Uint8Array(await icon.blob.arrayBuffer()),
+        })),
+      );
+      const zipBytes = await buildFaviconZipBytes(entries, file.name.replace(/\.[^.]+$/, "") || "My Website");
+      downloadBlob(new Blob([zipBytes as unknown as BlobPart], { type: "application/zip" }), "favicon-pack.zip");
+    } finally {
+      setIsZippingFavicons(false);
+    }
+  };
+
+  const downloadGridPack = async () => {
+    if (!gridTiles.length || isZippingGrid) return;
+    setIsZippingGrid(true);
+    try {
+      const entries = await Promise.all(
+        gridTiles.map(async (tile) => ({
+          filename: tile.filename,
+          bytes: new Uint8Array(await tile.blob.arrayBuffer()),
+        })),
+      );
+      const zipBytes = await buildGridZipBytes(entries);
+      downloadBlob(new Blob([zipBytes as unknown as BlobPart], { type: "application/zip" }), "instagram-grid.zip");
+    } finally {
+      setIsZippingGrid(false);
+    }
+  };
+
   return (
     <>
       {paletteColors.length > 0 && (
@@ -161,16 +201,26 @@ export function ImageResultPanels({
             <div>
               <p className="text-sm font-black text-slate-950">{isZh ? "生成的图标" : "Generated icons"}</p>
               <p className="mt-1 text-sm text-slate-600">
-                {favicons.length} {isZh ? "个常用尺寸，点击任意尺寸下载。" : "common sizes. Click any size to download."}
+                {favicons.length} {isZh ? "个 PNG 尺寸 + favicon.ico + site.webmanifest。" : "PNG sizes + favicon.ico + site.webmanifest."}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => copyText(faviconHtmlSnippet, "HTML")}
-              className="rounded bg-slate-950 px-4 py-2 text-sm font-bold text-white hover:bg-slate-800"
-            >
-              {isZh ? "复制 head 代码" : "Copy head code"}
-            </button>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                disabled={isZippingFavicons}
+                onClick={() => void downloadFaviconPack()}
+                className="rounded bg-teal-700 px-4 py-2 text-sm font-bold text-white hover:bg-teal-800 disabled:opacity-60"
+              >
+                {isZippingFavicons ? (isZh ? "打包中..." : "Zipping...") : (isZh ? "打包下载 ZIP" : "Download ZIP")}
+              </button>
+              <button
+                type="button"
+                onClick={() => copyText(faviconHtmlSnippet, "HTML")}
+                className="rounded bg-slate-950 px-4 py-2 text-sm font-bold text-white hover:bg-slate-800"
+              >
+                {isZh ? "复制 head 代码" : "Copy head code"}
+              </button>
+            </div>
           </div>
           {copiedValue && (
             <p className="mt-3 text-xs font-semibold text-teal-700">
@@ -206,6 +256,14 @@ export function ImageResultPanels({
                 {gridTiles.length} {isZh ? "张切片，建议按编号顺序发布。" : "tiles. Post in numeric order."}
               </p>
             </div>
+            <button
+              type="button"
+              disabled={isZippingGrid}
+              onClick={() => void downloadGridPack()}
+              className="rounded bg-teal-700 px-4 py-2 text-sm font-bold text-white hover:bg-teal-800 disabled:opacity-60"
+            >
+              {isZippingGrid ? (isZh ? "打包中..." : "Zipping...") : (isZh ? "打包下载 ZIP" : "Download ZIP")}
+            </button>
           </div>
           <div
             className="mt-4 grid max-w-xl gap-2"

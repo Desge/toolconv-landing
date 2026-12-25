@@ -17,7 +17,16 @@ import {
 import type { PdfOutputFile, PdfProcessResult } from "./pdf-processing";
 
 export type PdfImageFormat = "jpg" | "png";
+export type HeicOutputEncoding = "jpeg" | "png";
 export type PdfCompressionLevel = "light" | "standard" | "maximum";
+
+export function resolveHeicEncoding(encoding: HeicOutputEncoding = "jpeg", quality = 0.85) {
+  if (encoding === "png") {
+    return { mime: "image/png" as const, extension: ".png" as const, quality: undefined };
+  }
+  const safeQuality = Math.max(0.4, Math.min(1, quality));
+  return { mime: "image/jpeg" as const, extension: ".jpg" as const, quality: safeQuality };
+}
 
 /**
  * 计算 PDF 压缩前后的真实体积变化，不再将变大情况截断为 0%。
@@ -292,22 +301,29 @@ export async function convertHeicFilesToPdf(
     pageSize: ImagePdfPageSize;
     orientation: ImagePdfOrientation;
     margin: ImagePdfMargin;
+    encoding?: HeicOutputEncoding;
+    quality?: number;
     onProgress?: (message: string) => void;
   },
 ): Promise<PdfProcessResult> {
   if (!files.length) throw new Error("Select at least one HEIC or HEIF file.");
   const { default: heic2any } = await import("heic2any");
+  const target = resolveHeicEncoding(options.encoding, options.quality);
   const inputs: ImagePdfInput[] = [];
 
   for (const [index, file] of files.entries()) {
     options.onProgress?.(`Decoding ${file.name} (${index + 1}/${files.length})`);
-    const output = await heic2any({ blob: file, toType: "image/png" });
-    const pngBlob = Array.isArray(output) ? output[0] : output;
-    const { width, height } = await blobDimensions(pngBlob);
+    const output = await heic2any({
+      blob: file,
+      toType: target.mime,
+      ...(target.quality !== undefined ? { quality: target.quality } : {}),
+    });
+    const decodedBlob = Array.isArray(output) ? output[0] : output;
+    const { width, height } = await blobDimensions(decodedBlob);
     inputs.push({
-      bytes: await pngBlob.arrayBuffer(),
-      name: file.name.replace(/\.(heic|heif)$/i, ".png"),
-      mime: "image/png",
+      bytes: await decodedBlob.arrayBuffer(),
+      name: file.name.replace(/\.(heic|heif)$/i, target.extension),
+      mime: target.mime,
       width,
       height,
     });
@@ -319,12 +335,15 @@ export async function convertHeicFilesToPdf(
     orientation: options.orientation,
     margin: options.margin,
   });
+  const pdfFiles = result.files.map((file) => ({
+    ...file,
+    name: files.length === 1 ? files[0].name.replace(/\.(heic|heif)$/i, ".pdf") : "heic-images.pdf",
+  }));
+  const totalMb = pdfFiles.reduce((sum, file) => sum + file.data.byteLength, 0) / 1024 / 1024;
+  const formatLabel = target.mime === "image/png" ? "PNG (lossless)" : `JPG (${Math.round((target.quality ?? 0.85) * 100)}%)`;
   return {
-    message: `Converted ${files.length} HEIC/HEIF image${files.length === 1 ? "" : "s"} to PDF.`,
-    files: result.files.map((file) => ({
-      ...file,
-      name: files.length === 1 ? files[0].name.replace(/\.(heic|heif)$/i, ".pdf") : "heic-images.pdf",
-    })),
+    message: `Converted ${files.length} HEIC/HEIF image${files.length === 1 ? "" : "s"} to PDF using ${formatLabel} · ${totalMb.toFixed(2)} MB.`,
+    files: pdfFiles,
   };
 }
 

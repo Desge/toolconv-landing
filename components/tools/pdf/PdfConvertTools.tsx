@@ -15,7 +15,7 @@ import {
   textDocumentToPdf,
   wordDocumentToPdf,
 } from "@/lib/pdf-lazy";
-import type { PdfImageFormat, PdfOcrProgress } from "@/lib/pdf-rendering";
+import type { HeicOutputEncoding, PdfImageFormat, PdfOcrProgress } from "@/lib/pdf-rendering";
 import type {
   ImagePdfMargin,
   ImagePdfOrientation,
@@ -469,6 +469,7 @@ export function HeicToPdfTool({ locale }: { locale: Locale }) {
   const [pageSize, setPageSize] = useState<ImagePdfPageSize>("a4");
   const [orientation, setOrientation] = useState<ImagePdfOrientation>("auto");
   const [margin, setMargin] = useState<ImagePdfMargin>("small");
+  const [encoding, setEncoding] = useState<HeicOutputEncoding>("jpeg");
   const [progress, setProgress] = useState("");
   const [result, setResult] = useState<PdfProcessResult | null>(null);
   const [error, setError] = useState("");
@@ -491,11 +492,13 @@ export function HeicToPdfTool({ locale }: { locale: Locale }) {
     setError("");
     setResult(null);
     try {
-      // HEIC 解码依赖浏览器能力，先转换为 PNG 再复用现有图片转 PDF 流程。
+      // 默认使用 JPG（85%）大幅降低 PDF 体积，并保留无损 PNG 选项。
       setResult(await convertHeicFilesToPdf(files, {
         pageSize,
         orientation,
         margin,
+        encoding,
+        quality: 0.85,
         onProgress: setProgress,
       }));
     } catch (reason) {
@@ -504,12 +507,12 @@ export function HeicToPdfTool({ locale }: { locale: Locale }) {
       setIsProcessing(false);
       setProgress("");
     }
-  }, [files, locale, margin, orientation, pageSize]);
+  }, [encoding, files, locale, margin, orientation, pageSize]);
 
   return (
     <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
       <div className="space-y-4 rounded border border-slate-200 bg-slate-50 p-4">
-        <FilePicker accept={heicAccept} multiple labelText={label(locale, "Choose HEIC or HEIF images", "选择 HEIC 或 HEIF 图片")} onFiles={chooseFiles} />
+        <FilePicker accept={heicAccept} multiple maxSizeMB={100} locale={locale} labelText={label(locale, "Choose HEIC or HEIF images", "选择 HEIC 或 HEIF 图片")} onFiles={chooseFiles} />
         {files.length ? (
           <div className="divide-y divide-slate-200 rounded border border-slate-200 bg-white">
             {files.map((file, index) => (
@@ -551,6 +554,17 @@ export function HeicToPdfTool({ locale }: { locale: Locale }) {
               <option value="large">{label(locale, "Large", "大")}</option>
             </select>
           </label>
+        </div>
+        <div>
+          <p className="mb-2 text-sm font-bold text-slate-700">{label(locale, "Output encoding", "输出编码")}</p>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <button type="button" onClick={() => setEncoding("jpeg")} className={encoding === "jpeg" ? activeCompactButtonClass : compactButtonClass}>
+              {label(locale, "JPG 85% (Smaller PDF)", "JPG 85%（推荐，体积更小）")}
+            </button>
+            <button type="button" onClick={() => setEncoding("png")} className={encoding === "png" ? activeCompactButtonClass : compactButtonClass}>
+              {label(locale, "PNG (Lossless, larger)", "PNG（无损，体积较大）")}
+            </button>
+          </div>
         </div>
         <p className="text-xs leading-5 text-slate-500">
           {label(locale, "Large iPhone photos can take a while to decode. If one browser cannot read a file, try exporting it as JPG first.", "较大的 iPhone 照片解码可能需要一些时间。如果浏览器无法读取某个文件，可先导出为 JPG。")}

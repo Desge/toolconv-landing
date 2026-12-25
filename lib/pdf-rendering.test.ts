@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { PdfProcessingError } from "./pdf-processing";
-import { computePdfSizeChange, isEncryptedPdfError } from "./pdf-rendering";
+import { computePdfSizeChange, isEncryptedPdfError, resolveHeicEncoding } from "./pdf-rendering";
 
 test("computePdfSizeChange reports smaller files accurately", () => {
   const stats = computePdfSizeChange(1000, 400);
@@ -28,4 +28,10 @@ test("isEncryptedPdfError detects password and encryption errors", () => {
   assert.equal(isEncryptedPdfError(passwordErr), true);
   assert.equal(isEncryptedPdfError(new Error("Input document is encrypted")), true);
   assert.equal(isEncryptedPdfError(new Error("Canvas failed")), false);
+});
+
+test("resolveHeicEncoding defaults to JPG 85% and supports lossless PNG", () => {
+  assert.deepEqual(resolveHeicEncoding(), { mime: "image/jpeg", extension: ".jpg", quality: 0.85 });
+  assert.deepEqual(resolveHeicEncoding("jpeg", 0.9), { mime: "image/jpeg", extension: ".jpg", quality: 0.9 });
+  assert.deepEqual(resolveHeicEncoding("png"), { mime: "image/png", extension: ".png", quality: undefined });
 });

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
+import { buildFaviconHtmlSnippet } from "@/lib/favicon-pack";
 import type { Locale } from "@/lib/locale";
 import FileDropzone from "@/components/tools/FileDropzone";
 import {
@@ -293,14 +294,7 @@ export default function ImageToolWorkspace({
   const base64Overhead = file && base64Text ? Math.max(0, Math.round((base64Text.length / file.size - 1) * 100)) : 0;
   const htmlSnippet = file && base64Text ? `<img src="${base64Text}" alt="${file.name}" />` : "";
   const cssSnippet = base64Text ? `background-image: url("${base64Text}");` : "";
-  const faviconHtmlSnippet = favicons.length > 0
-    ? [
-      '<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">',
-      '<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">',
-      '<link rel="apple-touch-icon" sizes="180x180" href="/favicon-180x180.png">',
-      '<link rel="manifest" href="/site.webmanifest">',
-    ].join("\n")
-    : "";
+  const faviconHtmlSnippet = favicons.length > 0 ? buildFaviconHtmlSnippet() : "";
 
   const copyText = useCallback(async (value: string, label: string) => {
     await navigator.clipboard?.writeText(value);
