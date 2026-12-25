@@ -64,7 +64,7 @@ function QrContentFields({
           <Field label={fieldLabel(locale, "logo")} htmlFor="qr-logo" error={fieldError("logo")}>
             <div className="flex flex-col gap-3 rounded border border-dashed border-slate-300 bg-white p-3">
               {logoDataUrl && <img src={logoDataUrl} alt={tr(locale, "Uploaded logo preview", "已上传 Logo 预览")} className="h-16 w-16 rounded object-contain" />}
-              <input id="qr-logo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={onLogo} className="text-sm text-slate-700" />
+              <input id="qr-logo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={onLogo} className="w-full min-w-0 text-sm text-slate-700" />
               <span className="text-xs text-slate-500">{tr(locale, "PNG, JPEG, WebP, or SVG under 2 MB.", "支持 2 MB 以内 PNG、JPEG、WebP 或 SVG。")}</span>
             </div>
           </Field>
@@ -332,7 +332,7 @@ export default function QrGeneratorTool({ toolSlug, locale }: { toolSlug: QrGene
       locale={locale}
     >
       <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           <div className="space-y-4 rounded border border-slate-200 bg-slate-50 p-4">
             <div className="flex items-center justify-between gap-3">
               <p className="text-sm font-black text-slate-950">{tr(locale, "Content", "内容")}</p>
@@ -354,7 +354,7 @@ export default function QrGeneratorTool({ toolSlug, locale }: { toolSlug: QrGene
           <DesignControls locale={locale} design={design} setDesign={setDesign} hasLogo={toolSlug === "qr-code-with-logo" && Boolean(logoDataUrl)} />
         </div>
 
-        <div className="space-y-4 rounded border border-slate-200 bg-white p-4">
+        <div className="min-w-0 space-y-4 rounded border border-slate-200 bg-white p-4">
           <p className="text-sm font-black text-slate-950">{tr(locale, "Preview", "预览")}</p>
           <div className="grid aspect-square place-items-center rounded border border-slate-200 bg-slate-50 p-4">
             {result ? (

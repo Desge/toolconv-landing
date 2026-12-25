@@ -82,7 +82,7 @@ export default function ToolDetailPageContent({ tool, locale }: { tool: ToolInde
       </nav>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <section>
+        <section className="min-w-0">
           <div className="rounded border border-slate-200 bg-white p-5 md:p-6">
             <p className="text-sm font-bold uppercase tracking-wide text-teal-700">
               {category?.name[locale] || tool.category}
