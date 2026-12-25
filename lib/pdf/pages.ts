@@ -1,4 +1,5 @@
 import { PDFDocument, degrees } from "pdf-lib";
+import { buildEveryNRanges, normalizeRotation } from "./geometry";
 import {
   MARGINS,
   PAGE_SIZES,
@@ -97,7 +98,10 @@ async function copyRange(source: PDFDocument, start: number, end: number): Promi
   return doc.save();
 }
 
-export async function splitPdfFile(input: ArrayBuffer, options: { mode: PdfSplitMode; ranges?: string; pages?: string; baseName?: string }): Promise<PdfProcessResult> {
+export async function splitPdfFile(
+  input: ArrayBuffer,
+  options: { mode: PdfSplitMode; ranges?: string; pages?: string; everyN?: number; baseName?: string },
+): Promise<PdfProcessResult> {
   const source = await PDFDocument.load(input);
   const total = source.getPageCount();
   const baseName = options.baseName?.replace(/\.pdf$/i, "") || "split";
@@ -112,6 +116,22 @@ export async function splitPdfFile(input: ArrayBuffer, options: { mode: PdfSplit
       });
     }
     return { message: `Split ${total} pages into individual PDFs.`, files };
+  }
+
+  if (options.mode === "every-n") {
+    const ranges = buildEveryNRanges(total, options.everyN ?? 1);
+    const files: PdfOutputFile[] = [];
+    for (const [index, range] of ranges.entries()) {
+      files.push({
+        name: `${baseName}_part_${index + 1}_p${range.start}-${range.end}.pdf`,
+        data: await copyRange(source, range.start, range.end),
+        mime: "application/pdf",
+      });
+    }
+    return {
+      message: `Split ${total} pages into ${files.length} PDF part${files.length === 1 ? "" : "s"} (${options.everyN} pages each).`,
+      files,
+    };
   }
 
   if (options.mode === "by-range") {
@@ -140,13 +160,24 @@ export async function splitPdfFile(input: ArrayBuffer, options: { mode: PdfSplit
   };
 }
 
-export async function organizePdfFile(input: ArrayBuffer, options: { pageOrder: string; baseName?: string }): Promise<PdfProcessResult> {
+export async function organizePdfFile(
+  input: ArrayBuffer,
+  options: { pageOrder: string; pageRotations?: Record<number, number>; baseName?: string },
+): Promise<PdfProcessResult> {
   const source = await PDFDocument.load(input);
   const total = source.getPageCount();
   const pageOrder = parsePdfPageSequence(options.pageOrder, total);
   const doc = await PDFDocument.create();
   const copied = await doc.copyPages(source, pageOrder.map((page) => page - 1));
-  copied.forEach((page) => doc.addPage(page));
+  copied.forEach((page, idx) => {
+    const sourcePageNumber = pageOrder[idx];
+    const extra = options.pageRotations?.[sourcePageNumber] || 0;
+    if (extra) {
+      const current = page.getRotation().angle;
+      page.setRotation(degrees(normalizeRotation(current + extra)));
+    }
+    doc.addPage(page);
+  });
   const baseName = options.baseName?.replace(/\.pdf$/i, "") || "document";
 
   return {
@@ -163,8 +194,20 @@ export async function cropPdfFile(input: ArrayBuffer, options: PdfCropMargins): 
     bottom: Math.max(0, options.bottom || 0),
     left: Math.max(0, options.left || 0),
   };
+  const pages = doc.getPages();
+  let targetIndexes: number[];
+  if (options.pageNumber !== undefined) {
+    const pageNum = Math.trunc(options.pageNumber);
+    if (pageNum < 1 || pageNum > pages.length) {
+      throw new PdfProcessingError(`Page ${options.pageNumber} is outside the PDF page range.`, "page-out-of-range");
+    }
+    targetIndexes = [pageNum - 1];
+  } else {
+    targetIndexes = pages.map((_, index) => index);
+  }
 
-  doc.getPages().forEach((page, index) => {
+  targetIndexes.forEach((index) => {
+    const page = pages[index];
     const { width, height } = page.getSize();
     const cropWidth = width - margins.left - margins.right;
     const cropHeight = height - margins.top - margins.bottom;
@@ -176,8 +219,9 @@ export async function cropPdfFile(input: ArrayBuffer, options: PdfCropMargins): 
   });
 
   const baseName = options.baseName?.replace(/\.pdf$/i, "") || "document";
+  const count = targetIndexes.length;
   return {
-    message: `Cropped ${doc.getPageCount()} page${doc.getPageCount() === 1 ? "" : "s"}.`,
+    message: `Cropped ${count} page${count === 1 ? "" : "s"}.`,
     files: [{ name: `${baseName}_cropped.pdf`, data: await doc.save(), mime: "application/pdf" }],
   };
 }

@@ -38,10 +38,13 @@ export const unlockPdfFile: SameFn<typeof PdfProcessing.unlockPdfFile> = async (
 
 // 来自 lib/pdf-rendering.ts
 export const compressPdfByRasterizing: SameFn<typeof PdfRendering.compressPdfByRasterizing> = async (...args) => (await loadPdfLibs()).compressPdfByRasterizing(...args);
+export const compressPdfToTargetSize: SameFn<typeof PdfRendering.compressPdfToTargetSize> = async (...args) => (await loadPdfLibs()).compressPdfToTargetSize(...args);
 export const convertHeicFilesToPdf: SameFn<typeof PdfRendering.convertHeicFilesToPdf> = async (...args) => (await loadPdfLibs()).convertHeicFilesToPdf(...args);
 export const convertPdfToExcel: SameFn<typeof PdfRendering.convertPdfToExcel> = async (...args) => (await loadPdfLibs()).convertPdfToExcel(...args);
 export const convertPdfToPowerPoint: SameFn<typeof PdfRendering.convertPdfToPowerPoint> = async (...args) => (await loadPdfLibs()).convertPdfToPowerPoint(...args);
 export const convertPdfToWord: SameFn<typeof PdfRendering.convertPdfToWord> = async (...args) => (await loadPdfLibs()).convertPdfToWord(...args);
 export const extractTextFromPdf: SameFn<typeof PdfRendering.extractTextFromPdf> = async (...args) => (await loadPdfLibs()).extractTextFromPdf(...args);
+export const loadPdfPreviewDocument: SameFn<typeof PdfRendering.loadPdfPreviewDocument> = async (...args) => (await loadPdfLibs()).loadPdfPreviewDocument(...args);
+export const ocrImageToText: SameFn<typeof PdfRendering.ocrImageToText> = async (...args) => (await loadPdfLibs()).ocrImageToText(...args);
 export const ocrPdfToText: SameFn<typeof PdfRendering.ocrPdfToText> = async (...args) => (await loadPdfLibs()).ocrPdfToText(...args);
 export const renderPdfPagesToImages: SameFn<typeof PdfRendering.renderPdfPagesToImages> = async (...args) => (await loadPdfLibs()).renderPdfPagesToImages(...args);

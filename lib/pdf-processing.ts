@@ -13,6 +13,7 @@ export {
   type PdfExcelRowMode,
   type PdfOcrLanguage,
   type PdfOutputFile,
+  type PdfOverlayImageInput,
   type PdfPageNumberFormat,
   type PdfPageNumberOptions,
   type PdfPageNumberPosition,
@@ -21,11 +22,15 @@ export {
   type PdfProtectOptions,
   type PdfProtectionAlgorithm,
   type PdfRotationAngle,
+  type PdfSignatureFontStyle,
   type PdfSignatureImageInput,
   type PdfSignatureOptions,
+  type PdfSignaturePlacement,
   type PdfSignaturePosition,
   type PdfSizeStats,
   type PdfSplitMode,
+  type PdfTargetSizeStats,
+  type PdfTextAnnotationItem,
   type PdfTextAnnotationOptions,
   type PdfToolSlug,
   type PdfUnlockOptions,
@@ -69,3 +74,36 @@ export {
 } from "./pdf/office";
 export { protectPdfFile, unlockPdfFile } from "./pdf/security";
 export { assertWinAnsiText, findNonWinAnsiChars, isWinAnsiChar } from "./pdf/utils";
+export {
+  buildEveryNRanges,
+  canvasPointToPdfPoint,
+  canvasRectToCropMargins,
+  canvasRectToPdfRect,
+  cropMarginsToCanvasRect,
+  formatPageOrderExpression,
+  moveArrayItem,
+  normalizeRotation,
+  parseOptionalPageFilter,
+  pdfPointToCanvasPoint,
+  pdfRectToCanvasRect,
+  reorderArray,
+  resolvePageNumberText,
+  updateCropRect,
+  type CropHandle,
+  type PdfMargins,
+  type Rect,
+} from "./pdf/geometry";
+export {
+  paramsForCompressionRatio,
+  parseTargetSizeMB,
+  searchTargetCompressedPdf,
+  type TargetCompressAttempt,
+  type TargetCompressParams,
+  type TargetCompressSearchResult,
+} from "./pdf/compress-target";
+export {
+  SIGNATURE_FONT_STACKS,
+  renderSignatureOverlayPng,
+  renderTextOverlayPng,
+  renderWatermarkOverlayPng,
+} from "./pdf/overlay";

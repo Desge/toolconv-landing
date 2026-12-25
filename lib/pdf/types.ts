@@ -26,7 +26,7 @@ export type PdfToolSlug =
   | "heic-to-pdf"
   | "ocr-pdf";
 
-export type PdfSplitMode = "every-page" | "by-range" | "extract-pages";
+export type PdfSplitMode = "every-page" | "every-n" | "by-range" | "extract-pages";
 export type ImagePdfPageSize = "original" | "a4" | "letter";
 export type ImagePdfOrientation = "auto" | "portrait" | "landscape";
 export type ImagePdfMargin = "none" | "small" | "medium" | "large";
@@ -50,6 +50,7 @@ export type TextPdfMargin = "narrow" | "medium" | "wide";
 export type PdfWordPageSeparator = "page-break" | "continuous";
 export type PdfExcelRowMode = "page" | "line";
 export type PdfSignaturePosition = "bottom-right" | "bottom-left" | "top-right" | "top-left" | "center";
+export type PdfSignatureFontStyle = "cursive" | "handwriting" | "elegant" | "simple";
 export type PdfProtectionAlgorithm = "AES-256" | "RC4";
 export type PdfOcrLanguage = "eng" | "chi_sim+eng" | "jpn+eng";
 
@@ -67,11 +68,31 @@ export interface PdfSizeStats {
   isLarger: boolean;
 }
 
+export interface PdfTargetSizeStats {
+  targetBytes: number;
+  outputBytes: number;
+  iterations: number;
+  maxIterations: number;
+  reachedTarget: boolean;
+  scale: number;
+  quality: number;
+}
+
 export interface PdfProcessResult {
   message: string;
   files: PdfOutputFile[];
   warning?: string;
   sizeStats?: PdfSizeStats;
+  targetStats?: PdfTargetSizeStats;
+  /** 标记是否使用了透明 PNG 贴图叠层写入非 WinAnsi/CJK 文字。 */
+  usedRasterOverlay?: boolean;
+}
+
+export interface PdfOverlayImageInput {
+  bytes: ArrayBuffer;
+  widthPts: number;
+  heightPts: number;
+  mime?: string;
 }
 
 export interface ImagePdfInput {
@@ -97,6 +118,8 @@ export interface PdfWatermarkOptions {
   position: PdfWatermarkPosition;
   color: string;
   baseName?: string;
+  /** 预渲染的非 WinAnsi 文字透明图（按单页或平铺单元复用）。 */
+  overlayImage?: PdfOverlayImageInput;
 }
 
 export interface PdfPageNumberOptions {
@@ -105,7 +128,12 @@ export interface PdfPageNumberOptions {
   fontSize: number;
   format: PdfPageNumberFormat;
   color: string;
+  skipFirstPage?: boolean;
+  /** 从第几页开始添加页码（1-indexed）；优先于 skipFirstPage。 */
+  startPage?: number;
   baseName?: string;
+  /** 当页码包含非 WinAnsi 字符时，可由调用方提供逐页透明图渲染器。 */
+  renderOverlay?: (text: string, fontSize: number, color: string) => PdfOverlayImageInput | null;
 }
 
 export interface PdfCropMargins {
@@ -113,6 +141,8 @@ export interface PdfCropMargins {
   right: number;
   bottom: number;
   left: number;
+  /** 指定页码（1-indexed）时仅裁剪该页；留空则应用到全部页面。 */
+  pageNumber?: number;
   baseName?: string;
 }
 
@@ -158,6 +188,16 @@ export interface ExcelPdfOptions {
   includeEmptyRows: boolean;
 }
 
+export interface PdfTextAnnotationItem {
+  text: string;
+  pageNumber?: number;
+  xPercent: number;
+  yPercent: number;
+  fontSize: number;
+  color: string;
+  overlayImage?: PdfOverlayImageInput;
+}
+
 export interface PdfTextAnnotationOptions {
   text: string;
   pageNumber?: number;
@@ -166,11 +206,22 @@ export interface PdfTextAnnotationOptions {
   fontSize: number;
   color: string;
   baseName?: string;
+  overlayImage?: PdfOverlayImageInput;
+  /** 批量标注列表；传入时优先写入全部条目（支持撤销/重做与多处点击放置）。 */
+  annotations?: PdfTextAnnotationItem[];
 }
 
 export interface PdfSignatureImageInput {
   bytes: ArrayBuffer;
   mime: string;
+}
+
+export interface PdfSignaturePlacement {
+  /** PDF 坐标（左下角原点，单位 points）。 */
+  x: number;
+  y: number;
+  width: number;
+  height: number;
 }
 
 export interface PdfSignatureOptions {
@@ -184,6 +235,11 @@ export interface PdfSignatureOptions {
   imageWidthPercent: number;
   includeDate?: boolean;
   dateText?: string;
+  /** 自定义拖拽位置（PDF points，左下角原点）；传入时覆盖预设 position。 */
+  placement?: PdfSignaturePlacement;
+  textFontFamily?: PdfSignatureFontStyle;
+  /** 预渲染的非 WinAnsi 文字签名透明图。 */
+  overlayImage?: PdfOverlayImageInput;
   baseName?: string;
 }
 
