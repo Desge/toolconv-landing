@@ -3,25 +3,17 @@
 import { useCallback, useState } from "react";
 import type { Locale } from "@/lib/locale";
 import {
-  convertHeicFilesToPdf,
   convertPdfToExcel,
   convertPdfToPowerPoint,
   convertPdfToWord,
   excelWorkbookToPdf,
   extractTextFromPdf,
   getPdfPageCount,
-  ocrPdfToText,
-  renderPdfPagesToImages,
   textDocumentToPdf,
   wordDocumentToPdf,
 } from "@/lib/pdf-lazy";
-import type { HeicOutputEncoding, PdfImageFormat, PdfOcrProgress } from "@/lib/pdf-rendering";
 import type {
-  ImagePdfMargin,
-  ImagePdfOrientation,
-  ImagePdfPageSize,
   PdfExcelRowMode,
-  PdfOcrLanguage,
   PdfOutputFile,
   PdfProcessResult,
   PdfWordPageSeparator,
@@ -29,6 +21,7 @@ import type {
   TextPdfPageSize,
   TextPdfSource,
 } from "@/lib/pdf-processing";
+import { PdfTextResultPanel } from "./PdfImageOcrTools";
 import {
   FilePicker,
   PdfFileList,
@@ -36,159 +29,24 @@ import {
   activeCompactButtonClass,
   compactButtonClass,
   createPdfInput,
-  downloadOutput,
   excelRowModeLabel,
   findPdf,
-  formatFileSize,
-  heicAccept,
   inputClass,
   label,
-  ocrLanguageLabel,
   pdfAccept,
   primaryButtonClass,
-  renderScaleLabel,
   safePdfName,
-  secondaryButtonClass,
   textPdfMarginLabel,
   wordPageSeparatorLabel,
   type PdfInputFile,
 } from "./shared";
 
-const renderScales = [1, 1.5, 2, 3];
+export { HeicToPdfTool, OcrPdfTool, PdfToImageTool } from "./PdfImageOcrTools";
+
 const wordPageSeparators: PdfWordPageSeparator[] = ["page-break", "continuous"];
 const excelRowModes: PdfExcelRowMode[] = ["page", "line"];
-const ocrLanguages: PdfOcrLanguage[] = ["eng", "chi_sim+eng", "jpn+eng"];
 const textPdfPageSizes: TextPdfPageSize[] = ["a4", "letter"];
 const textPdfMargins: TextPdfMargin[] = ["narrow", "medium", "wide"];
-
-export function PdfToImageTool({ locale, fixedFormat }: { locale: Locale; fixedFormat?: PdfImageFormat }) {
-  const [file, setFile] = useState<PdfInputFile | null>(null);
-  const [format, setFormat] = useState<PdfImageFormat>(fixedFormat || "jpg");
-  const [scale, setScale] = useState(2);
-  const [quality, setQuality] = useState(0.9);
-  const [progress, setProgress] = useState("");
-  const [result, setResult] = useState<PdfProcessResult | null>(null);
-  const [error, setError] = useState("");
-  const [isProcessing, setIsProcessing] = useState(false);
-  const allowFormatChoice = !fixedFormat;
-  const extension = format === "jpg" ? "JPG" : "PNG";
-
-  const chooseFile = useCallback((newFiles: File[]) => {
-    const selected = findPdf(newFiles);
-    if (!selected) return;
-    const item = createPdfInput(selected);
-    setFile(item);
-    setResult(null);
-    setError("");
-    setProgress("");
-    void selected.arrayBuffer()
-      .then((buffer) => getPdfPageCount(buffer))
-      .then((pageCount) => setFile({ ...item, status: "ready", pageCount }))
-      .catch(() => setFile({ ...item, status: "error" }));
-  }, []);
-
-  const run = useCallback(async () => {
-    if (!file) return;
-    setIsProcessing(true);
-    setError("");
-    setResult(null);
-    try {
-      setResult(await renderPdfPagesToImages(await file.file.arrayBuffer(), {
-        format,
-        scale,
-        quality,
-        baseName: safePdfName(file.file),
-        onProgress: setProgress,
-      }));
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : label(locale, `PDF to ${extension} failed.`, `PDF 转 ${extension} 失败。`));
-    } finally {
-      setIsProcessing(false);
-      setProgress("");
-    }
-  }, [extension, file, format, locale, quality, scale]);
-
-  return (
-    <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
-      <div className="space-y-4 rounded border border-slate-200 bg-slate-50 p-4">
-        {!file ? <FilePicker accept={pdfAccept} multiple={false} labelText={label(locale, "Choose one PDF", "选择一个 PDF")} onFiles={chooseFile} /> : null}
-        {file ? <PdfFileList files={[file]} locale={locale} onRemove={() => { setFile(null); setResult(null); }} /> : null}
-        {allowFormatChoice ? (
-          <div>
-            <p className="mb-2 text-sm font-bold text-slate-700">{label(locale, "Output format", "输出格式")}</p>
-            <div className="grid gap-2 sm:grid-cols-2">
-              {(["jpg", "png"] as PdfImageFormat[]).map((item) => (
-                <button key={item} type="button" onClick={() => setFormat(item)} className={format === item ? activeCompactButtonClass : compactButtonClass}>
-                  {item.toUpperCase()}
-                </button>
-              ))}
-            </div>
-          </div>
-        ) : null}
-        <div>
-          <p className="mb-2 text-sm font-bold text-slate-700">{label(locale, "Resolution", "分辨率")}</p>
-          <div className="grid gap-2 sm:grid-cols-4">
-            {renderScales.map((item) => (
-              <button key={item} type="button" onClick={() => setScale(item)} className={scale === item ? activeCompactButtonClass : compactButtonClass}>
-                {renderScaleLabel(item)}
-              </button>
-            ))}
-          </div>
-        </div>
-        {format === "jpg" ? (
-          <label className="block">
-            <span className="mb-2 block text-sm font-bold text-slate-700">{label(locale, "JPG quality", "JPG 质量")} · {Math.round(quality * 100)}%</span>
-            <input className="w-full accent-teal-600" type="range" min={0.3} max={1} step={0.05} value={quality} onChange={(event) => setQuality(Number(event.target.value))} />
-          </label>
-        ) : null}
-        {progress ? <p className="rounded border border-teal-200 bg-teal-50 px-3 py-2 text-sm font-semibold text-teal-800">{progress}</p> : null}
-        {error ? <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
-        <button type="button" disabled={!file || isProcessing} onClick={() => void run()} className={primaryButtonClass}>
-          {isProcessing ? label(locale, "Rendering pages...", "正在渲染页面...") : label(locale, `Convert to ${extension}`, `转换为 ${extension}`)}
-        </button>
-      </div>
-      <ResultPanel result={result} locale={locale} zipName={`${file ? safePdfName(file.file) : `pdf-${format}`}-${format}.zip`} />
-    </div>
-  );
-}
-
-function PdfTextResultPanel({ result, locale }: { result: { text: string; pageCount: number; file: PdfOutputFile } | null; locale: Locale }) {
-  const [copied, setCopied] = useState(false);
-  if (!result) {
-    return (
-      <p className="rounded border border-slate-200 bg-slate-50 px-3 py-8 text-center text-sm text-slate-600">
-        {label(locale, "Extract text to preview, copy text, or download TXT.", "提取文本后即可预览、复制文本或下载 TXT。")}
-      </p>
-    );
-  }
-
-  const copyText = async () => {
-    await navigator.clipboard.writeText(result.text);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1200);
-  };
-
-  return (
-    <div className="rounded border border-emerald-200 bg-emerald-50 p-4">
-      <p className="text-sm font-black text-emerald-900">
-        {label(locale, `Extracted text from ${result.pageCount} pages.`, `已从 ${result.pageCount} 页提取文本。`)}
-      </p>
-      <div className="mt-3 flex flex-wrap gap-2">
-        <button type="button" onClick={() => void copyText()} className="rounded bg-emerald-700 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-800">
-          {copied ? label(locale, "Copied", "已复制") : label(locale, "Copy text", "复制文本")}
-        </button>
-        <button type="button" onClick={() => downloadOutput(result.file)} className="rounded border border-emerald-300 bg-white px-4 py-2 text-sm font-bold text-emerald-800 hover:bg-emerald-100">
-          {label(locale, "Download TXT", "下载 TXT")}
-        </button>
-      </div>
-      <textarea
-        readOnly
-        value={result.text}
-        className="mt-3 h-80 w-full rounded border border-emerald-200 bg-white p-3 font-mono text-xs leading-5 text-slate-800"
-      />
-    </div>
-  );
-}
 
 export function PdfToTextTool({ locale }: { locale: Locale }) {
   const [file, setFile] = useState<PdfInputFile | null>(null);
@@ -460,196 +318,6 @@ export function PdfToPowerPointTool({ locale }: { locale: Locale }) {
         </button>
       </div>
       <ResultPanel result={result} locale={locale} zipName={`${file ? safePdfName(file.file) : "pdf-to-ppt"}.zip`} />
-    </div>
-  );
-}
-
-export function HeicToPdfTool({ locale }: { locale: Locale }) {
-  const [files, setFiles] = useState<File[]>([]);
-  const [pageSize, setPageSize] = useState<ImagePdfPageSize>("a4");
-  const [orientation, setOrientation] = useState<ImagePdfOrientation>("auto");
-  const [margin, setMargin] = useState<ImagePdfMargin>("small");
-  const [encoding, setEncoding] = useState<HeicOutputEncoding>("jpeg");
-  const [progress, setProgress] = useState("");
-  const [result, setResult] = useState<PdfProcessResult | null>(null);
-  const [error, setError] = useState("");
-  const [isProcessing, setIsProcessing] = useState(false);
-
-  const chooseFiles = useCallback((newFiles: File[]) => {
-    const supported = newFiles.filter((file) => /image\/hei[cf]/i.test(file.type) || /\.(heic|heif)$/i.test(file.name));
-    setResult(null);
-    setProgress("");
-    if (!supported.length) {
-      setError(label(locale, "Choose at least one HEIC or HEIF image.", "请至少选择一张 HEIC 或 HEIF 图片。"));
-      return;
-    }
-    setError("");
-    setFiles((current) => [...current, ...supported]);
-  }, [locale]);
-
-  const run = useCallback(async () => {
-    setIsProcessing(true);
-    setError("");
-    setResult(null);
-    try {
-      // 默认使用 JPG（85%）大幅降低 PDF 体积，并保留无损 PNG 选项。
-      setResult(await convertHeicFilesToPdf(files, {
-        pageSize,
-        orientation,
-        margin,
-        encoding,
-        quality: 0.85,
-        onProgress: setProgress,
-      }));
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : label(locale, "HEIC to PDF conversion failed.", "HEIC 转 PDF 失败。"));
-    } finally {
-      setIsProcessing(false);
-      setProgress("");
-    }
-  }, [encoding, files, locale, margin, orientation, pageSize]);
-
-  return (
-    <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
-      <div className="space-y-4 rounded border border-slate-200 bg-slate-50 p-4">
-        <FilePicker accept={heicAccept} multiple maxSizeMB={100} locale={locale} labelText={label(locale, "Choose HEIC or HEIF images", "选择 HEIC 或 HEIF 图片")} onFiles={chooseFiles} />
-        {files.length ? (
-          <div className="divide-y divide-slate-200 rounded border border-slate-200 bg-white">
-            {files.map((file, index) => (
-              <div key={`${file.name}-${file.lastModified}-${index}`} className="grid gap-3 px-3 py-3 text-sm md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
-                <div className="min-w-0">
-                  <p className="truncate font-black text-slate-950">{file.name}</p>
-                  <p className="mt-1 text-xs text-slate-500">{formatFileSize(file.size, locale)}</p>
-                </div>
-                <button type="button" onClick={() => setFiles((current) => current.filter((_, fileIndex) => fileIndex !== index))} className={secondaryButtonClass}>
-                  {label(locale, "Remove", "移除")}
-                </button>
-              </div>
-            ))}
-          </div>
-        ) : null}
-        <div className="grid gap-4 md:grid-cols-3">
-          <label>
-            <span className="mb-2 block text-sm font-bold text-slate-700">{label(locale, "Page size", "页面尺寸")}</span>
-            <select className={inputClass} value={pageSize} onChange={(event) => setPageSize(event.target.value as ImagePdfPageSize)}>
-              <option value="a4">A4</option>
-              <option value="letter">Letter</option>
-              <option value="original">{label(locale, "Original image", "原图尺寸")}</option>
-            </select>
-          </label>
-          <label>
-            <span className="mb-2 block text-sm font-bold text-slate-700">{label(locale, "Orientation", "方向")}</span>
-            <select className={inputClass} value={orientation} onChange={(event) => setOrientation(event.target.value as ImagePdfOrientation)}>
-              <option value="auto">{label(locale, "Auto", "自动")}</option>
-              <option value="portrait">{label(locale, "Portrait", "竖向")}</option>
-              <option value="landscape">{label(locale, "Landscape", "横向")}</option>
-            </select>
-          </label>
-          <label>
-            <span className="mb-2 block text-sm font-bold text-slate-700">{label(locale, "Margin", "边距")}</span>
-            <select className={inputClass} value={margin} onChange={(event) => setMargin(event.target.value as ImagePdfMargin)}>
-              <option value="none">{label(locale, "None", "无")}</option>
-              <option value="small">{label(locale, "Small", "小")}</option>
-              <option value="medium">{label(locale, "Medium", "中")}</option>
-              <option value="large">{label(locale, "Large", "大")}</option>
-            </select>
-          </label>
-        </div>
-        <div>
-          <p className="mb-2 text-sm font-bold text-slate-700">{label(locale, "Output encoding", "输出编码")}</p>
-          <div className="grid gap-2 sm:grid-cols-2">
-            <button type="button" onClick={() => setEncoding("jpeg")} className={encoding === "jpeg" ? activeCompactButtonClass : compactButtonClass}>
-              {label(locale, "JPG 85% (Smaller PDF)", "JPG 85%（推荐，体积更小）")}
-            </button>
-            <button type="button" onClick={() => setEncoding("png")} className={encoding === "png" ? activeCompactButtonClass : compactButtonClass}>
-              {label(locale, "PNG (Lossless, larger)", "PNG（无损，体积较大）")}
-            </button>
-          </div>
-        </div>
-        <p className="text-xs leading-5 text-slate-500">
-          {label(locale, "Large iPhone photos can take a while to decode. If one browser cannot read a file, try exporting it as JPG first.", "较大的 iPhone 照片解码可能需要一些时间。如果浏览器无法读取某个文件，可先导出为 JPG。")}
-        </p>
-        {progress ? <p className="rounded border border-teal-200 bg-teal-50 px-3 py-2 text-sm font-semibold text-teal-800">{progress}</p> : null}
-        {error ? <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
-        <button type="button" disabled={!files.length || isProcessing} onClick={() => void run()} className={primaryButtonClass}>
-          {isProcessing ? label(locale, "Converting HEIC to PDF...", "正在转换 HEIC 为 PDF...") : label(locale, "Convert HEIC to PDF", "HEIC 转 PDF")}
-        </button>
-      </div>
-      <ResultPanel result={result} locale={locale} zipName="heic-to-pdf.zip" />
-    </div>
-  );
-}
-
-export function OcrPdfTool({ locale }: { locale: Locale }) {
-  const [file, setFile] = useState<PdfInputFile | null>(null);
-  const [language, setLanguage] = useState<PdfOcrLanguage>("eng");
-  const [progress, setProgress] = useState<PdfOcrProgress | null>(null);
-  const [result, setResult] = useState<{ text: string; pageCount: number; file: PdfOutputFile } | null>(null);
-  const [error, setError] = useState("");
-  const [isProcessing, setIsProcessing] = useState(false);
-
-  const chooseFile = useCallback((newFiles: File[]) => {
-    const selected = findPdf(newFiles);
-    if (!selected) return;
-    const item = createPdfInput(selected);
-    setFile(item);
-    setResult(null);
-    setError("");
-    setProgress(null);
-    void selected.arrayBuffer()
-      .then((buffer) => getPdfPageCount(buffer))
-      .then((pageCount) => setFile({ ...item, status: "ready", pageCount }))
-      .catch(() => setFile({ ...item, status: "error" }));
-  }, []);
-
-  const run = useCallback(async () => {
-    if (!file) return;
-    setIsProcessing(true);
-    setError("");
-    setResult(null);
-    try {
-      // OCR 会逐页渲染扫描 PDF，再把 Canvas 交给 Tesseract.js 识别。
-      setResult(await ocrPdfToText(await file.file.arrayBuffer(), {
-        language,
-        baseName: safePdfName(file.file),
-        onProgress: setProgress,
-      }));
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : label(locale, "OCR failed for this PDF.", "此 PDF 的 OCR 识别失败。"));
-    } finally {
-      setIsProcessing(false);
-    }
-  }, [file, language, locale]);
-
-  const progressText = progress
-    ? `${progress.status} · ${progress.page}/${progress.totalPages}${progress.percent || progress.percent === 0 ? ` · ${progress.percent}%` : ""}`
-    : "";
-
-  return (
-    <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
-      <div className="space-y-4 rounded border border-slate-200 bg-slate-50 p-4">
-        {!file ? <FilePicker accept={pdfAccept} multiple={false} labelText={label(locale, "Choose a scanned PDF", "选择扫描版 PDF")} onFiles={chooseFile} /> : null}
-        {file ? <PdfFileList files={[file]} locale={locale} onRemove={() => { setFile(null); setResult(null); setProgress(null); }} /> : null}
-        <div>
-          <p className="mb-2 text-sm font-bold text-slate-700">{label(locale, "OCR language", "OCR 语言")}</p>
-          <div className="grid gap-2 sm:grid-cols-3">
-            {ocrLanguages.map((item) => (
-              <button key={item} type="button" onClick={() => setLanguage(item)} className={language === item ? activeCompactButtonClass : compactButtonClass}>
-                {ocrLanguageLabel(locale, item)}
-              </button>
-            ))}
-          </div>
-        </div>
-        <p className="text-xs leading-5 text-slate-500">
-          {label(locale, "OCR is for scanned image-only PDFs. Selectable PDFs are faster with the PDF to Text tool.", "OCR 适用于扫描图片型 PDF。可选择文字的 PDF 使用 PDF 转文本会更快。")}
-        </p>
-        {progressText && isProcessing ? <p className="rounded border border-teal-200 bg-teal-50 px-3 py-2 text-sm font-semibold text-teal-800">{progressText}</p> : null}
-        {error ? <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
-        <button type="button" disabled={!file || isProcessing} onClick={() => void run()} className={primaryButtonClass}>
-          {isProcessing ? label(locale, "Running OCR...", "正在运行 OCR...") : label(locale, "Run OCR", "运行 OCR")}
-        </button>
-      </div>
-      <PdfTextResultPanel result={result} locale={locale} />
     </div>
   );
 }
