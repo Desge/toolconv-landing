@@ -68,6 +68,212 @@ export interface JwtDecodeResult {
   expired: boolean;
 }
 
+export interface JwtClaimInfo {
+  key: string;
+  label: { en: string; zh: string };
+  description: { en: string; zh: string };
+}
+
+export type JwtTimeStatus = "valid" | "expired" | "not-yet-valid";
+
+export interface JwtTimeClaimSummary {
+  key: "iat" | "nbf" | "exp";
+  unixSeconds: number;
+  iso: string;
+  status: JwtTimeStatus;
+  deltaMs: number;
+}
+
+export interface JwtTimestampsInspection {
+  claims: JwtTimeClaimSummary[];
+  overallStatus: "valid" | "expired" | "not-yet-valid" | "no-expiry";
+  expiresInMs: number | null;
+  notBeforeInMs: number | null;
+}
+
+export const STANDARD_JWT_CLAIMS: Record<string, JwtClaimInfo> = {
+  iss: {
+    key: "iss",
+    label: { en: "Issuer", zh: "签发方" },
+    description: { en: "Principal that issued the JWT.", zh: "签发该令牌的服务或机构。" },
+  },
+  sub: {
+    key: "sub",
+    label: { en: "Subject", zh: "主题（用户 ID）" },
+    description: { en: "Subject (usually user ID) the token refers to.", zh: "令牌所代表的主体，通常为用户唯一标识。" },
+  },
+  aud: {
+    key: "aud",
+    label: { en: "Audience", zh: "受众" },
+    description: { en: "Intended recipients of the token.", zh: "预期接收并使用该令牌的目标服务。" },
+  },
+  exp: {
+    key: "exp",
+    label: { en: "Expiration Time", zh: "过期时间" },
+    description: { en: "Unix timestamp (seconds) after which the token expires.", zh: "令牌失效的 Unix 时间戳（秒）。" },
+  },
+  nbf: {
+    key: "nbf",
+    label: { en: "Not Before", zh: "生效时间" },
+    description: { en: "Unix timestamp (seconds) before which the token is not valid.", zh: "令牌在此 Unix 时间戳（秒）之前不可用。" },
+  },
+  iat: {
+    key: "iat",
+    label: { en: "Issued At", zh: "签发时间" },
+    description: { en: "Unix timestamp (seconds) when the token was issued.", zh: "令牌签发时的 Unix 时间戳（秒）。" },
+  },
+  jti: {
+    key: "jti",
+    label: { en: "JWT ID", zh: "令牌唯一 ID" },
+    description: { en: "Unique identifier to help prevent token replay.", zh: "令牌唯一编号，常用于防止重放攻击。" },
+  },
+  azp: {
+    key: "azp",
+    label: { en: "Authorized Party", zh: "授权方" },
+    description: { en: "Client ID to which the token was issued.", zh: "获发该令牌的客户端标识。" },
+  },
+  scope: {
+    key: "scope",
+    label: { en: "Scope", zh: "权限范围" },
+    description: { en: "Space-delimited OAuth permission scopes.", zh: "以空格分隔的 OAuth 授权范围。" },
+  },
+  name: {
+    key: "name",
+    label: { en: "Full Name", zh: "姓名" },
+    description: { en: "Display name of the authenticated user.", zh: "已认证用户的显示名称。" },
+  },
+  email: {
+    key: "email",
+    label: { en: "Email", zh: "邮箱" },
+    description: { en: "Email address associated with the user.", zh: "用户关联的电子邮箱地址。" },
+  },
+  preferred_username: {
+    key: "preferred_username",
+    label: { en: "Username", zh: "用户名" },
+    description: { en: "Shorthand name the user prefers to be referred by.", zh: "用户偏好的登录或展示用户名。" },
+  },
+  roles: {
+    key: "roles",
+    label: { en: "Roles", zh: "角色列表" },
+    description: { en: "Authorization roles granted to the subject.", zh: "授予当前主体的访问控制角色。" },
+  },
+  nonce: {
+    key: "nonce",
+    label: { en: "Nonce", zh: "一次性随机串" },
+    description: { en: "Value associating a client session with an ID token.", zh: "用于关联客户端会话与 ID 令牌以防重放。" },
+  },
+  sid: {
+    key: "sid",
+    label: { en: "Session ID", zh: "会话 ID" },
+    description: { en: "Identifier for the user session.", zh: "当前用户会话的唯一标识。" },
+  },
+};
+
+export function getJwtClaimInfo(key: string): JwtClaimInfo | null {
+  return STANDARD_JWT_CLAIMS[key] ?? null;
+}
+
+/**
+ * 解析 JWT payload 中的 iat/nbf/exp 时间声明并计算与当前时间的差值及生效状态。
+ */
+export function inspectJwtTimestamps(
+  payload: Record<string, unknown>,
+  nowMs: number = Date.now(),
+): JwtTimestampsInspection {
+  const claims: JwtTimeClaimSummary[] = [];
+  let expiresInMs: number | null = null;
+  let notBeforeInMs: number | null = null;
+
+  for (const key of ["iat", "nbf", "exp"] as const) {
+    const raw = payload[key];
+    if (typeof raw !== "number" || !Number.isFinite(raw)) continue;
+    const ms = raw * 1000;
+    const date = new Date(ms);
+    if (Number.isNaN(date.getTime())) continue;
+
+    const deltaMs = ms - nowMs;
+    let status: JwtTimeStatus = "valid";
+
+    if (key === "exp") {
+      expiresInMs = deltaMs;
+      status = deltaMs <= 0 ? "expired" : "valid";
+    } else if (key === "nbf") {
+      notBeforeInMs = deltaMs;
+      status = deltaMs > 0 ? "not-yet-valid" : "valid";
+    } else {
+      status = "valid";
+    }
+
+    claims.push({
+      key,
+      unixSeconds: raw,
+      iso: date.toISOString(),
+      status,
+      deltaMs,
+    });
+  }
+
+  let overallStatus: JwtTimestampsInspection["overallStatus"] = "no-expiry";
+  if (expiresInMs !== null && expiresInMs <= 0) {
+    overallStatus = "expired";
+  } else if (notBeforeInMs !== null && notBeforeInMs > 0) {
+    overallStatus = "not-yet-valid";
+  } else if (expiresInMs !== null) {
+    overallStatus = "valid";
+  }
+
+  return { claims, overallStatus, expiresInMs, notBeforeInMs };
+}
+
+/**
+ * 将毫秒差值格式化为易读的倒计时或已过去时长（双语）。
+ */
+export function formatDurationCountdown(deltaMs: number, locale: "en" | "zh"): string {
+  const totalSeconds = Math.floor(Math.abs(deltaMs) / 1000);
+  const days = Math.floor(totalSeconds / 86400);
+  const hours = Math.floor((totalSeconds % 86400) / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+
+  if (locale === "zh") {
+    const parts: string[] = [];
+    if (days > 0) parts.push(`${days}天`);
+    if (hours > 0 || days > 0) parts.push(`${hours}小时`);
+    if (minutes > 0 || hours > 0 || days > 0) parts.push(`${minutes}分`);
+    parts.push(`${seconds}秒`);
+    return parts.join(" ");
+  }
+
+  const parts: string[] = [];
+  if (days > 0) parts.push(`${days}d`);
+  if (hours > 0 || days > 0) parts.push(`${hours}h`);
+  if (minutes > 0 || hours > 0 || days > 0) parts.push(`${minutes}m`);
+  parts.push(`${seconds}s`);
+  return parts.join(" ");
+}
+
+/**
+ * 将 Unix 秒级时间戳格式化为带时区名称的本地可读时间。
+ */
+export function formatLocalDateTime(unixSeconds: number, locale: "en" | "zh"): string {
+  const date = new Date(unixSeconds * 1000);
+  if (Number.isNaN(date.getTime())) return String(unixSeconds);
+  try {
+    return new Intl.DateTimeFormat(locale === "zh" ? "zh-CN" : "en-US", {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false,
+      timeZoneName: "short",
+    }).format(date);
+  } catch {
+    return date.toISOString();
+  }
+}
+
 export class WebProcessingError extends Error {
   constructor(message: string, public code = "web-processing-error") {
     super(message);

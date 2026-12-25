@@ -3,7 +3,9 @@ import test from "node:test";
 import bwipjs from "bwip-js/node";
 import {
   BARCODE_FORMATS,
+  BULK_QR_PNG_SIZES,
   DEFAULT_QR_DESIGN,
+  QR_PNG_SIZES,
   barcodeEncoder,
   barcodeRenderOptions,
   buildQrPayload,
@@ -13,6 +15,7 @@ import {
   gs1CheckDigit,
   isMigratedQrTool,
   normalizeBarcode,
+  normalizeBulkQrFileContent,
   parseBulkQrInput,
   parseBarcodeLabelRows,
   renderQrSvg,
@@ -91,6 +94,29 @@ test("renderQrSvg renders standalone SVG output", () => {
   assert.match(result.svg, /^<svg[^>]+xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
   assert.match(result.dataUrl, /^data:image\/svg\+xml;charset=utf-8,/);
   assert.ok(result.moduleCount >= 21);
+});
+
+test("renderQrSvg uses design background for logo backdrop and warns below H", () => {
+  assert.deepEqual(QR_PNG_SIZES, [512, 1024, 2048]);
+  const logo = "data:image/png;base64,AAAA";
+  const darkLowEcc = renderQrSvg(
+    "qr-code-with-logo",
+    { url: "https://toolconv.com" },
+    { ...DEFAULT_QR_DESIGN, foreground: "#ffffff", background: "#0f172a", errorCorrectionLevel: "M" },
+    logo,
+  );
+  assert.match(darkLowEcc.svg, /rx="2" fill="#0f172a"/);
+  assert.doesNotMatch(darkLowEcc.svg, /rx="2" fill="#fff"/);
+  assert.ok(darkLowEcc.warnings.some((w) => /below H/i.test(w)));
+
+  const highEcc = renderQrSvg(
+    "qr-code-with-logo",
+    { url: "https://toolconv.com" },
+    { ...DEFAULT_QR_DESIGN, background: "#112233", errorCorrectionLevel: "H" },
+    logo,
+  );
+  assert.match(highEcc.svg, /rx="2" fill="#112233"/);
+  assert.ok(!highEcc.warnings.some((w) => /below H/i.test(w)));
 });
 
 test("contrastRatio reports high contrast for black and white", () => {
@@ -181,6 +207,19 @@ test("parseBulkQrInput enforces limit and safe filenames", () => {
   assert.match(rows[2].error ?? "", /Batch limit/);
   assert.equal(safeQrFilename("Store / North", 0), "001-Store-North.svg");
   assert.equal(safeQrFilename("***", 9, "png"), "010-qr-code.png");
+});
+
+test("parseBulkQrInput handles UTF-8 BOM, Chinese headers, and bulk PNG sizes", () => {
+  assert.deepEqual(BULK_QR_PNG_SIZES, [512, 1024]);
+  const bomCsv = "\uFEFF名称,链接\n官网,https://toolconv.com\n\"Docs, main\",https://example.com/docs\n";
+  const normalized = normalizeBulkQrFileContent(bomCsv);
+  assert.ok(!normalized.startsWith("\uFEFF"));
+  const rows = parseBulkQrInput(bomCsv, 10);
+  assert.equal(rows.length, 2);
+  assert.equal(rows[0].valid, true);
+  assert.equal(rows[0].name, "官网");
+  assert.equal(rows[1].valid, true);
+  assert.equal(rows[1].name, "Docs, main");
 });
 
 test("classifyQrPayload identifies common decoded payloads", () => {

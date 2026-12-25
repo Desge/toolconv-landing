@@ -28,6 +28,7 @@ export const PDF_CONTENT: Record<string, ToolContent> = {
     ],
     features: [
       { en: "Three clear presets — Light (1.5x, Q72), Standard (1.5x, Q50), and Maximum (1.2x, Q28) — matched to real scale and JPEG quality settings.", zh: "三档清晰预设——轻度（1.5x, Q72）、标准（1.5x, Q50）、最大（1.2x, Q28）——直接对应真实缩放与 JPEG 质量参数。" },
+      { en: "Target file size (MB) mode with up to 6 binary-search rounds preserving page dimensions (pt) and a live Cancel button.", zh: "支持目标文件大小（MB）模式，最多 6 轮二分迭代自动匹配缩放与质量，保持原始页面尺寸（pt）并支持随时取消。" },
       { en: "Browser-local pdf.js rendering plus pdf-lib PDF assembly with zero server uploads and no account required.", zh: "使用 pdf.js 本地渲染加 pdf-lib 重建 PDF，全程零上传、无需注册。" },
       { en: "Works consistently on scanned and image-heavy PDFs across modern desktop and mobile browsers.", zh: "在现代桌面与移动浏览器中稳定处理扫描件与图片密集型 PDF。" },
       { en: "Live page-by-page progress plus an immediate size summary (original MB, output MB, and % smaller).", zh: "实时显示逐页进度，并在完成后给出原始体积、输出体积与缩减百分比。" },
@@ -86,7 +87,7 @@ export const PDF_CONTENT: Record<string, ToolContent> = {
   "split-pdf": {
     privacyMode: "local",
     inputFormats: ["pdf"],
-    outputFormats: ["pdf"],
+    outputFormats: ["pdf", "zip"],
     maxFileSize: "100MB",
     relatedSlugs: ["merge-pdf","organize-pdf","compress-pdf","pdf-to-jpg","rotate-pdf"],
     intro: {
@@ -188,10 +189,9 @@ export const PDF_CONTENT: Record<string, ToolContent> = {
       { en: "Assemble a clean exhibit bundle from a messy vendor proposal by deleting the marketing pages.", zh: "从杂乱的供应商提案里删除营销页，整理出干净的附件包。" },
     ],
     features: [
-      { en: "Free-form thumbnail canvas: drag, multi-select, rotate, duplicate, and delete at will.", zh: "自由缩略图画布：随意拖拽、多选、旋转、复制、删除。" },
-      { en: "Lossless page copying via pdf-lib — vectors, fonts, and images carry over byte-accurately.", zh: "基于 pdf-lib 的无损页面复制——矢量、字体、图像按字节搬运。" },
-      { en: "Bookmarks and internal links are rewritten to the new page numbers automatically.", zh: "书签与内部链接自动改写到新页码。" },
-      { en: "Insert pages from a second PDF mid-document without leaving the canvas.", zh: "可在文档中段插入第二份 PDF 的页面，不离开画布。" },
+      { en: "Visual thumbnail grid with drag-and-drop reordering, per-page rotation, and page deletion synced with the page-order expression.", zh: "可视化缩略图网格：支持拖拽排序、逐页旋转与删页，并与页码表达式实时同步。" },
+      { en: "Lossless page copying via pdf-lib — vectors, fonts, and images carry over without re-encoding.", zh: "基于 pdf-lib 的无损页面复制——矢量、字体、图像按字节搬运不重编码。" },
+      { en: "Quick presets: original order, reverse, odd pages only, or even pages only.", zh: "快捷预设：原始顺序、倒序、仅奇数页或仅偶数页。" },
       { en: "100% in-browser; large multi-exhibit files never touch a server.", zh: "100% 浏览器内运行；多附件大文件绝不触碰服务器。" },
     ],
     faq: [
@@ -228,11 +228,10 @@ export const PDF_CONTENT: Record<string, ToolContent> = {
       { en: "Stamp a DRAFT or CONFIDENTIAL label across every page of an internal report.", zh: "在内部报告每页加盖「草稿」或「机密」标记。" },
     ],
     features: [
-      { en: "Non-destructive annotation layer preserves the original selectable, searchable text underneath.", zh: "非破坏性批注层保留底层原始可选可搜的文字。" },
-      { en: "True redaction removes underlying text and graphics, not just a black rectangle on top.", zh: "真正涂黑——删除底层文字与图形，而非仅在顶上盖黑框。" },
-      { en: "Text tool inserts real PDF text objects: selectable, copyable, and screen-reader accessible.", zh: "文字工具插入真正的 PDF 文本对象：可选、可复制、可被屏幕阅读器读取。" },
-      { en: "Two export modes: flattened (baked-in) or with live, movable annotations.", zh: "两种导出模式：展平（烤入页面）或保留可移动的活批注。" },
-      { en: "Runs entirely in-browser; legal markups and PII never leave your device.", zh: "完全在浏览器内运行；法律标注与 PII 绝不离开你的设备。" },
+      { en: "Click-to-place text annotations with live PDF preview, undo/redo history, and non-destructive layering.", zh: "点击页面放置文字批注，支持实时预览、撤销/重做与非破坏性叠层。" },
+      { en: "Automatic transparent PNG overlay for non-Latin/CJK text so Chinese, Japanese, or Korean characters render cleanly (non-selectable overlay).", zh: "非 Latin/CJK 文字自动切换为透明 PNG 叠层写入，不破坏原正文（叠加文字不可选中）。" },
+      { en: "Customizable font size, color, font family, and target page number.", zh: "可自定义字号、颜色、字体与目标页码。" },
+      { en: "Runs entirely in-browser via pdf-lib; legal markups and PII never leave your device.", zh: "完全通过 pdf-lib 在浏览器内运行；法律标注与 PII 绝不离开你的设备。" },
     ],
     faq: [
       { q: { en: "Can I edit the existing text in a PDF, like fixing a typo?", zh: "我能像改错字那样编辑 PDF 里已有的文字吗？" }, a: { en: "Direct in-place text editing of existing glyphs is limited because a PDF stores text as positioned glyph instructions, not a flowing paragraph — there's no reliable way to reflow surrounding text. You can overlay corrected text on top, white out the old text first, or convert the PDF to Word for full reflow editing and re-export.", zh: "对已有字形做就地文字编辑能力有限，因为 PDF 把文字存为定位字形指令而非流动段落——无法可靠地重排周边文字。你可以把修正后的文字叠在上面、先把旧文字涂白、或把 PDF 转成 Word 做完整重排编辑再导出。" } },
@@ -268,10 +267,9 @@ export const PDF_CONTENT: Record<string, ToolContent> = {
       { en: "Watermark exam papers with the test-taker's name and ID to deter photo leaks during the exam.", zh: "在试卷上以考生姓名与考号加水印，防止考试中拍照外泄。" },
     ],
     features: [
-      { en: "Text watermarks embedded as selectable vector glyphs; image watermarks at full resolution.", zh: "文字水印作为可选矢量字形嵌入；图像水印全分辨率。" },
-      { en: "Tiled mode repeats the watermark in a faint grid for maximum deterrence.", zh: "平铺模式以淡网格重复水印，防扩散效果最强。" },
-      { en: "Per-page scope: all pages, a specific range, or first page only.", zh: "页面范围可选：全部、指定范围、或仅首页。" },
-      { en: "Layer order control — watermark behind content for subtlety, or on top as a visible stamp.", zh: "图层顺序可控——藏在内容之下更含蓄，或盖在顶上作显眼戳记。" },
+      { en: "Live debounced preview canvas over the rendered PDF page before exporting.", zh: "导出前在真实 PDF 页面上防抖实时预览水印效果。" },
+      { en: "Adjustable text, font, font size, rotation, opacity, color, and position (center, tiled grid, or corners).", zh: "可调文字、字体、字号、旋转、透明度、颜色与位置（居中、平铺网格或四角）。" },
+      { en: "Automatic transparent PNG overlay for non-Latin/CJK characters with an explicit non-selectable notice.", zh: "非 Latin/CJK 字符自动采用透明图叠层写入并提示叠加文字不可选中。" },
       { en: "In-browser processing via pdf-lib; NDA drafts and exam papers never leave your device.", zh: "通过 pdf-lib 在浏览器内处理；NDA 草稿与试卷绝不离开你的设备。" },
     ],
     faq: [
@@ -348,10 +346,10 @@ export const PDF_CONTENT: Record<string, ToolContent> = {
       { en: "Add top-right page numbers to a printed booklet for easy cross-referencing in meetings.", zh: "给印刷小册子加右上角页码，方便会议中交叉引用。" },
     ],
     features: [
+      { en: "Live debounced preview showing exact page-number placement before writing.", zh: "写入前提供防抖实时预览，直观确认页码位置。" },
       { en: "Numbers inserted as real PDF text — selectable, searchable, and screen-reader accessible.", zh: "页码作为真正 PDF 文本插入——可选、可搜、可被屏幕阅读器读取。" },
-      { en: "Token-based label format: {page}, {total}, or any literal text like 'Page 1 of 10'.", zh: "基于令牌的标签格式：{page}、{total}，或任意字面文本如「Page 1 of 10」。" },
-      { en: "Nine anchor positions plus font, size, color, and margin controls.", zh: "九个锚点位置，加字体、字号、颜色与页边距控制。" },
-      { en: "Skip front matter and set a custom starting number so numbering reflects logical pages, not physical ones.", zh: "可跳过前言、设自定义起始号，让页码反映逻辑页而非物理页。" },
+      { en: "Skip-first-page option and custom starting number/page for cover pages and front matter.", zh: "支持跳过首页以及自定义起始页与起始编号，适配封面与目录。" },
+      { en: "Multiple formats (digits, Page X, Page X of Y) and 9 anchor positions with font size and color controls.", zh: "支持多种格式（纯数字、Page X、Page X of Y）、9 个锚点位置及字号颜色设置。" },
       { en: "In-browser via pdf-lib; legal filings and privileged documents never leave your device.", zh: "通过 pdf-lib 浏览器内运行；法律文书与特权文档绝不离开你的设备。" },
     ],
     faq: [
@@ -388,9 +386,9 @@ export const PDF_CONTENT: Record<string, ToolContent> = {
       { en: "Extract just a figure and its caption from a full page to reuse in a presentation.", zh: "从整页里裁出一张图及其标题，复用到演示中。" },
     ],
     features: [
-      { en: "Sets the native /MediaBox and /CropBox — content outside the box is excluded from view and print.", zh: "设置原生 /MediaBox 与 /CropBox——框外内容在显示与打印时被排除。" },
-      { en: "Visual crop frame with live preview; drag edges to define the boundary.", zh: "带实时预览的可视裁剪框；拖拽边缘即可定义边界。" },
-      { en: "Uniform crop across a range, or per-page crops for mixed-orientation documents.", zh: "可对一段范围统一裁剪，也可为混合朝向文档逐页裁剪。" },
+      { en: "Sets the native /CropBox — content outside the box is excluded from view and print without re-encoding.", zh: "设置原生 /CropBox——框外内容在显示与打印时被排除，无需重新编码。" },
+      { en: "Interactive 8-handle visual crop frame on the live PDF preview plus exact pt margin inputs and quick presets.", zh: "可视化 8 手柄拖拽裁剪框，配合精确 pt 边距输入框与快捷预设。" },
+      { en: "Apply crop to all pages or to the current single page only.", zh: "支持应用到全部页面或仅当前单页。" },
       { en: "Original vector text, fonts, and image resolution are preserved unchanged.", zh: "原始矢量文字、字体与图像分辨率保持不变。" },
       { en: "In-browser via pdf-lib; scanned contracts and medical reports never leave your device.", zh: "通过 pdf-lib 浏览器内运行；扫描合同与医疗报告绝不离开你的设备。" },
     ],
@@ -428,11 +426,10 @@ export const PDF_CONTENT: Record<string, ToolContent> = {
       { en: "Counter-sign a freelance contract after the client has signed, and return it the same day.", zh: "在客户签署后对自由职业合同会签，当天返回。" },
     ],
     features: [
-      { en: "Three signature sources: trackpad drawing, typed name in a script font, or uploaded wet-ink image.", zh: "三种签名来源：触控板手绘、花体字键入姓名、或上传手写签名图片。" },
-      { en: "Digital signature mode signs the document hash via the Web Crypto API and embeds a PKCS#7 object.", zh: "数字签名模式通过 Web Crypto API 对文档哈希签名，并嵌入 PKCS#7 对象。" },
-      { en: "Drag-and-drop placement with resize and rotation on the signature line.", zh: "拖拽放置，签字线上可缩放可旋转。" },
-      { en: "Optional date stamp, typed name, and signing reason for a complete signature block.", zh: "可选日期戳、键入姓名与签署理由，组成完整签字块。" },
-      { en: "100% in-browser; your private key and the document never leave your device.", zh: "100% 浏览器内运行；私钥与文档绝不离开你的设备。" },
+      { en: "Three signature modes: freehand drawing pad, typed signature in 4 cursive/serif fonts, or uploaded PNG/JPG image.", zh: "三种签名方式：手写画板、4 款字体输入签名、或上传 PNG/JPG 签名图片。" },
+      { en: "Drag-and-drop placement directly over the live PDF page preview with adjustable width and target page.", zh: "在实时 PDF 页面预览上拖拽定位签名，可调宽度与目标页码。" },
+      { en: "Visual electronic signature embedded locally via pdf-lib (does not add a cryptographic PKCS#7 certificate).", zh: "通过 pdf-lib 本地嵌入可视电子签名（不生成密码学 PKCS#7 数字证书）。" },
+      { en: "100% in-browser; contracts and signature images never leave your device.", zh: "100% 浏览器内运行；合同与签名图片绝不离开你的设备。" },
     ],
     faq: [
       { q: { en: "What's the difference between a digital signature and an electronic signature?", zh: "数字签名和电子签名有什么区别？" }, a: { en: "An electronic signature is a visual mark — a drawn signature, typed name, or uploaded image — placed on a page to express signing intent. A digital signature is cryptographically backed: it hashes the document and signs the hash with a private key, embedding a PKCS#7 object that invalidates if any byte of the document changes. Electronic signatures carry intent; digital signatures carry tamper evidence. Our tool supports both modes.", zh: "电子签名是放在页面上的可视标记——手绘签名、键入姓名或上传图片——用以表达签署意图。数字签名则有密码学背书：它对文档取哈希并用私钥签名，嵌入一个 PKCS#7 对象，文档任何字节变化都会让签名失效。电子签名表达意图，数字签名提供篡改证据。本工具两种模式都支持。" } },
@@ -525,8 +522,8 @@ export const PDF_CONTENT: Record<string, ToolContent> = {
   },
   "ocr-pdf": {
     privacyMode: "local",
-    inputFormats: ["pdf","jpg","png"],
-    outputFormats: ["pdf"],
+    inputFormats: ["pdf", "jpg", "jpeg", "png", "webp"],
+    outputFormats: ["txt"],
     maxFileSize: "100MB",
     relatedSlugs: ["pdf-to-word","pdf-to-text","pdf-to-excel","edit-pdf","compress-pdf"],
     intro: {
@@ -549,10 +546,10 @@ export const PDF_CONTENT: Record<string, ToolContent> = {
     ],
     features: [
       { en: "Runs Tesseract.js (WebAssembly port of Tesseract) entirely in your browser — no uploads.", zh: "完全在浏览器内运行 Tesseract.js（Tesseract 的 WebAssembly 移植）——不上传。" },
-      { en: "Multi-language recognition in a single pass, including CJK (Chinese, Japanese, Korean).", zh: "单次运行多语言识别，含 CJK（中文、日文、韩文）。" },
-      { en: "Deskew and despeckle preprocessing recovers accuracy from skewed or noisy scans.", zh: "纠偏与去噪预处理，从倾斜或噪点扫描中挽回准确率。" },
-      { en: "Outputs a searchable PDF with an invisible text layer aligned over the page image.", zh: "输出可搜索 PDF，文字层不可见且与页面图像对齐。" },
-      { en: "Language data is fetched once and cached; subsequent runs are fast and offline-capable.", zh: "语言数据仅下载一次并缓存；后续运行更快且可离线。" },
+      { en: "Supports both scanned PDFs and direct image uploads (JPG, PNG, WebP) outputting clean plain text (.txt).", zh: "支持扫描 PDF 与图片直传（JPG、PNG、WebP），导出纯文本 .txt。" },
+      { en: "Visible Cancel button during recognition that aborts the job and releases OCR worker memory.", zh: "识别期间提供可见取消按钮，随时终止任务并释放 OCR 进程内存。" },
+      { en: "Multi-language recognition including English, Simplified/Traditional Chinese, Japanese, and Korean.", zh: "支持多语言识别，包含英语、简体/繁体中文、日文与韩文。" },
+      { en: "Language data is fetched once and cached; subsequent runs are faster locally.", zh: "语言数据仅下载一次并缓存；后续本地运行更快。" },
     ],
     faq: [
       { q: { en: "What OCR engine does the tool use, and how accurate is it?", zh: "工具用什么 OCR 引擎，准确率如何？" }, a: { en: "We use Tesseract.js, the WebAssembly port of the open-source Tesseract OCR engine, running entirely in your browser. For clean printed text at 200+ DPI, accuracy is typically 95–99% for Latin scripts and 90–95% for Chinese, Japanese, and Korean. Handwriting, low-resolution phone photos, and heavily skewed or stained scans reduce accuracy, though our deskew and despeckle preprocessing recovers what it can.", zh: "我们用 Tesseract.js——开源 Tesseract OCR 引擎的 WebAssembly 移植版——完全在浏览器内运行。对 200 DPI 以上的清晰印刷体，拉丁文准确率通常 95–99%，中日韩 90–95%。手写、低分辨率手机照片、严重倾斜或污渍扫描会降低准确率，但纠偏与去噪预处理会尽量挽回。" } },

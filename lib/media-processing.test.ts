@@ -7,9 +7,12 @@ import test from "node:test";
 import {
   atempoFilter,
   buildMediaCommand,
+  formatMediaTime,
   isMigratedAudioTool,
   isMigratedMediaTool,
   isMigratedVideoTool,
+  parseMediaTimeSeconds,
+  validateMediaTimeRange,
 } from "./media-processing";
 
 const hasFfmpeg = spawnSync("ffmpeg", ["-version"], { stdio: "ignore" }).status === 0
@@ -118,6 +121,16 @@ test("representative media commands produce valid downloadable formats with ffmp
     runFfmpeg(gifPlan.args, dir);
     assert.ok(existsSync(join(dir, gifPlan.outputName)));
     assert.match(readFileSync(join(dir, gifPlan.outputName)).subarray(0, 6).toString("ascii"), /^GIF8[79]a$/);
+
+    const hqGifPlan = buildMediaCommand("video-to-gif", ["input.mp4"], {
+      fps: 5,
+      gifWidth: 32,
+      highQualityPalette: true,
+      outputName: "video-output-hq.gif",
+    });
+    runFfmpeg(hqGifPlan.args, dir);
+    assert.ok(existsSync(join(dir, hqGifPlan.outputName)));
+    assert.match(readFileSync(join(dir, hqGifPlan.outputName)).subarray(0, 6).toString("ascii"), /^GIF8[79]a$/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -128,4 +141,49 @@ test("atempoFilter chains speeds outside one FFmpeg atempo range", () => {
   assert.equal(atempoFilter(4), "atempo=2,atempo=2");
   assert.equal(atempoFilter(0.25), "atempo=0.5,atempo=0.5");
   assert.throws(() => atempoFilter(0), /greater than zero/);
+});
+
+test("video-to-gif validates and applies optional start/end trim arguments", () => {
+  assert.equal(parseMediaTimeSeconds("12.5"), 12.5);
+  assert.equal(parseMediaTimeSeconds("01:05"), 65);
+  assert.equal(parseMediaTimeSeconds("00:02:10"), 130);
+  assert.equal(parseMediaTimeSeconds("00:75:00"), null);
+  assert.equal(parseMediaTimeSeconds("abc"), null);
+
+  assert.equal(validateMediaTimeRange("", "").valid, true);
+  assert.equal(validateMediaTimeRange("00:00:02", "00:00:07").valid, true);
+  assert.equal(validateMediaTimeRange("00:00:07", "00:00:02").valid, false);
+  assert.equal(validateMediaTimeRange("5", "5").valid, false);
+
+  const trimmed = buildMediaCommand("video-to-gif", ["clip.mp4"], {
+    startTime: "00:00:02",
+    endTime: "00:00:07",
+    fps: 10,
+    gifWidth: 320,
+  });
+  assert.deepEqual(trimmed.args.slice(0, 6), ["-ss", "00:00:02", "-to", "00:00:07", "-i", "clip.mp4"]);
+  assert.throws(() => buildMediaCommand("video-to-gif", ["clip.mp4"], { startTime: "10", endTime: "5" }), /greater than/);
+});
+
+test("video-to-gif supports high-quality palettegen/paletteuse filter graph and time formatting", () => {
+  assert.equal(formatMediaTime(0), "00:00:00");
+  assert.equal(formatMediaTime(5), "00:00:05");
+  assert.equal(formatMediaTime(65.4), "00:01:05.4");
+  assert.equal(formatMediaTime(3661.2), "01:01:01.2");
+  assert.equal(formatMediaTime(-3), "00:00:00");
+  assert.equal(parseMediaTimeSeconds(formatMediaTime(83.7)), 83.7);
+
+  const hq = buildMediaCommand("video-to-gif", ["clip.mp4"], {
+    startTime: "00:00:01",
+    endTime: "00:00:04",
+    fps: 12,
+    gifWidth: 480,
+    highQualityPalette: true,
+  });
+  assert.deepEqual(hq.args.slice(0, 6), ["-ss", "00:00:01", "-to", "00:00:04", "-i", "clip.mp4"]);
+  const vfIndex = hq.args.indexOf("-vf");
+  assert.ok(vfIndex !== -1);
+  assert.match(hq.args[vfIndex + 1], /fps=12,scale=480:-1:flags=lanczos/);
+  assert.match(hq.args[vfIndex + 1], /palettegen/);
+  assert.match(hq.args[vfIndex + 1], /paletteuse/);
 });

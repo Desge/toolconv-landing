@@ -2,13 +2,34 @@
 
 import { useCallback, useMemo, useState } from "react";
 import type { Locale } from "@/lib/locale";
+import FileDropzone from "@/components/tools/FileDropzone";
+import CsvDedupePanel from "./CsvDedupePanel";
+import CsvViewerPanel from "./CsvViewerPanel";
+import JsonDiffPanel from "./JsonDiffPanel";
+import RegexTesterPanel from "./RegexTesterPanel";
 import {
+  composeJsonDiffInput,
+  composeRegexTesterInput,
   getDataToolSample,
+  mergeCsvFileTexts,
   processDataTool,
+  supportsIndentOption,
   type DataProcessOptions,
   type DataProcessResult,
   type DataToolSlug,
 } from "@/lib/data-processing";
+
+interface UploadedCsvFile {
+  id: string;
+  name: string;
+  content: string;
+}
+
+const DEFAULT_JSON_LEFT = '{"name":"ToolConv","tools":107,"tags":["seo","tools"]}';
+const DEFAULT_JSON_RIGHT = '{"name":"ToolConv","tools":119,"tags":["seo","tools","data"]}';
+const DEFAULT_REGEX_PATTERN = "tool(conv)?";
+const DEFAULT_REGEX_FLAGS = "gi";
+const DEFAULT_REGEX_TEXT = "ToolConv ships converter tools. tool sites can migrate into ToolConv.";
 
 function downloadText(content: string, filename: string, mimeType: string) {
   const blob = new Blob([content], { type: `${mimeType};charset=utf-8` });
@@ -65,12 +86,24 @@ function actionLabel(slug: DataToolSlug, isZh: boolean): string {
   return isZh ? "转换为 JSON" : "Convert to JSON";
 }
 
+function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  return `${(bytes / 1024).toFixed(1)} KB`;
+}
+
 export default function DataToolWorkspace({ toolSlug, locale }: { toolSlug: DataToolSlug; locale: Locale }) {
   const isZh = locale === "zh";
   const [input, setInput] = useState(getDataToolSample(toolSlug));
+  const [jsonLeft, setJsonLeft] = useState(DEFAULT_JSON_LEFT);
+  const [jsonRight, setJsonRight] = useState(DEFAULT_JSON_RIGHT);
+  const [regexPattern, setRegexPattern] = useState(DEFAULT_REGEX_PATTERN);
+  const [regexFlags, setRegexFlags] = useState(DEFAULT_REGEX_FLAGS);
+  const [regexText, setRegexText] = useState(DEFAULT_REGEX_TEXT);
+  const [csvFiles, setCsvFiles] = useState<UploadedCsvFile[]>([]);
   const [result, setResult] = useState<DataProcessResult | null>(null);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
+  const [mdCopied, setMdCopied] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [options, setOptions] = useState<DataProcessOptions>({
     indent: 2,
@@ -85,7 +118,9 @@ export default function DataToolWorkspace({ toolSlug, locale }: { toolSlug: Data
 
   const title = useMemo(() => toolTitle(toolSlug, isZh), [isZh, toolSlug]);
   const isCsvTool = ["csv-to-json", "json-to-csv", "csv-viewer", "csv-split", "csv-merge", "csv-remove-duplicates"].includes(toolSlug);
+  const supportsCsvUpload = ["csv-viewer", "csv-merge", "csv-remove-duplicates"].includes(toolSlug);
   const isJsonFormatter = toolSlug === "json-formatter-validator";
+  const showIndent = supportsIndentOption(toolSlug);
 
   const run = useCallback(() => {
     setError("");
@@ -93,19 +128,121 @@ export default function DataToolWorkspace({ toolSlug, locale }: { toolSlug: Data
     setCopied(false);
     setIsProcessing(true);
     try {
-      setResult(processDataTool(toolSlug, input, options));
+      let payload = input;
+      if (toolSlug === "json-diff") {
+        payload = composeJsonDiffInput(jsonLeft, jsonRight);
+      } else if (toolSlug === "regex-tester") {
+        payload = composeRegexTesterInput(regexPattern, regexFlags, regexText);
+      } else if (toolSlug === "csv-merge" && csvFiles.length > 0) {
+        payload = mergeCsvFileTexts(csvFiles);
+      }
+      setResult(processDataTool(toolSlug, payload, options));
     } catch (value) {
       setError(value instanceof Error ? value.message : (isZh ? "处理失败，请检查输入。" : "Processing failed. Check the input."));
     } finally {
       setIsProcessing(false);
     }
-  }, [input, isZh, options, toolSlug]);
+  }, [csvFiles, input, isZh, jsonLeft, jsonRight, options, regexFlags, regexPattern, regexText, toolSlug]);
+
+  const handleCsvDrop = useCallback(
+    async (files: File[]) => {
+      if (!files.length) return;
+      setError("");
+      setResult(null);
+      try {
+        if (files[0].name.toLowerCase().endsWith(".tsv")) {
+          setOptions((current) => ({ ...current, delimiter: "\t" }));
+        }
+        if (toolSlug === "csv-merge") {
+          const loaded = await Promise.all(
+            files.map(async (file) => ({
+              id: `${file.name}-${file.lastModified}-${Math.random().toString(36).slice(2)}`,
+              name: file.name,
+              content: await file.text(),
+            })),
+          );
+          setCsvFiles((current) => {
+            const next = [...current, ...loaded];
+            setInput(mergeCsvFileTexts(next));
+            return next;
+          });
+          return;
+        }
+        const content = await files[0].text();
+        setInput(content);
+      } catch {
+        setError(isZh ? "无法读取所选 CSV 文件。" : "Could not read the selected CSV file.");
+      }
+    },
+    [isZh, toolSlug],
+  );
+
+  const removeCsvFile = useCallback((id: string) => {
+    setCsvFiles((current) => {
+      const next = current.filter((item) => item.id !== id);
+      setInput(next.length ? mergeCsvFileTexts(next) : "");
+      return next;
+    });
+    setResult(null);
+  }, []);
+
+  const loadSample = useCallback(() => {
+    setResult(null);
+    setError("");
+    setCsvFiles([]);
+    if (toolSlug === "json-diff") {
+      setJsonLeft(DEFAULT_JSON_LEFT);
+      setJsonRight(DEFAULT_JSON_RIGHT);
+    } else if (toolSlug === "regex-tester") {
+      setRegexPattern(DEFAULT_REGEX_PATTERN);
+      setRegexFlags(DEFAULT_REGEX_FLAGS);
+      setRegexText(DEFAULT_REGEX_TEXT);
+    } else {
+      setInput(getDataToolSample(toolSlug));
+    }
+  }, [toolSlug]);
+
+  const clearAll = useCallback(() => {
+    setResult(null);
+    setError("");
+    setCsvFiles([]);
+    if (toolSlug === "json-diff") {
+      setJsonLeft("");
+      setJsonRight("");
+    } else if (toolSlug === "regex-tester") {
+      setRegexPattern("");
+      setRegexFlags("g");
+      setRegexText("");
+    } else {
+      setInput("");
+    }
+  }, [toolSlug]);
 
   const copyResult = useCallback(async () => {
     if (!result) return;
     await navigator.clipboard?.writeText(result.output);
     setCopied(true);
   }, [result]);
+
+  const copyCsvMarkdown = useCallback(async () => {
+    try {
+      const md = processDataTool("csv-viewer", input, options);
+      await navigator.clipboard?.writeText(md.output);
+      setMdCopied(true);
+      window.setTimeout(() => setMdCopied(false), 1600);
+    } catch (value) {
+      setError(value instanceof Error ? value.message : (isZh ? "生成 Markdown 失败。" : "Failed to build Markdown."));
+    }
+  }, [input, isZh, options]);
+
+  const downloadCsvMarkdown = useCallback(() => {
+    try {
+      const md = processDataTool("csv-viewer", input, options);
+      downloadText(md.output, md.filename, md.mimeType);
+    } catch (value) {
+      setError(value instanceof Error ? value.message : (isZh ? "生成 Markdown 失败。" : "Failed to build Markdown."));
+    }
+  }, [input, isZh, options]);
 
   const updateOption = useCallback(<K extends keyof DataProcessOptions>(key: K, value: DataProcessOptions[K]) => {
     setOptions((current) => ({ ...current, [key]: value }));
@@ -126,22 +263,14 @@ export default function DataToolWorkspace({ toolSlug, locale }: { toolSlug: Data
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
-            onClick={() => {
-              setInput(getDataToolSample(toolSlug));
-              setResult(null);
-              setError("");
-            }}
+            onClick={loadSample}
             className="rounded border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:border-teal-300 hover:text-teal-700"
           >
             {isZh ? "填入示例" : "Load sample"}
           </button>
           <button
             type="button"
-            onClick={() => {
-              setInput("");
-              setResult(null);
-              setError("");
-            }}
+            onClick={clearAll}
             className="rounded border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:border-teal-300 hover:text-teal-700"
           >
             {isZh ? "清空" : "Clear"}
@@ -150,19 +279,163 @@ export default function DataToolWorkspace({ toolSlug, locale }: { toolSlug: Data
       </div>
 
       <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <div className="space-y-4">
-          <label className="block">
-            <span className="mb-2 block text-sm font-bold text-slate-700">{isZh ? "输入" : "Input"}</span>
-            <textarea
-              value={input}
-              onChange={(event) => setInput(event.target.value)}
-              rows={16}
-              spellCheck={false}
-              className="w-full rounded border border-slate-300 bg-white p-3 font-mono text-sm leading-6 text-slate-800 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-100"
-            />
-          </label>
+        <div className="min-w-0 space-y-4">
+          {supportsCsvUpload ? (
+            <div className="space-y-3">
+              <FileDropzone
+                accept=".csv,.tsv,text/csv,text/tab-separated-values,text/plain"
+                multiple={toolSlug === "csv-merge"}
+                maxSizeMB={toolSlug === "csv-viewer" ? 50 : 100}
+                locale={locale}
+                labelText={
+                  toolSlug === "csv-merge"
+                    ? (isZh ? "拖入或选择 2 个以上 CSV/TSV 文件合并" : "Drop or choose 2+ CSV/TSV files to merge")
+                    : (isZh ? "拖入或选择 CSV/TSV 文件导入" : "Drop or choose a CSV/TSV file to import")
+                }
+                helperText={
+                  toolSlug === "csv-merge"
+                    ? (isZh ? "支持一次拖入多个 CSV 文件，也可直接在下方文本框编辑。" : "Import multiple CSV files at once, or edit directly below.")
+                    : (isZh ? "导入后会自动填充到下方文本框。" : "Imported content fills the text box below.")
+                }
+                onFiles={(files) => void handleCsvDrop(files)}
+              />
+              {toolSlug === "csv-merge" && csvFiles.length > 0 ? (
+                <div className="divide-y divide-slate-200 rounded border border-slate-200 bg-white">
+                  {csvFiles.map((file) => (
+                    <div key={file.id} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
+                      <div className="min-w-0">
+                        <p className="truncate font-bold text-slate-900">{file.name}</p>
+                        <p className="text-xs text-slate-500">{formatBytes(new Blob([file.content]).size)}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => removeCsvFile(file.id)}
+                        className="rounded border border-slate-300 px-3 py-1 text-xs font-bold text-slate-700 hover:border-teal-300 hover:text-teal-700"
+                      >
+                        {isZh ? "移除" : "Remove"}
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+
+          {toolSlug === "json-diff" ? (
+            <div className="grid gap-4 md:grid-cols-2">
+              <label className="block">
+                <span className="mb-2 block text-sm font-bold text-slate-700">{isZh ? "左侧 JSON（原始）" : "Left JSON (Original)"}</span>
+                <textarea
+                  value={jsonLeft}
+                  onChange={(event) => setJsonLeft(event.target.value)}
+                  rows={14}
+                  spellCheck={false}
+                  className="w-full rounded border border-slate-300 bg-white p-3 font-mono text-sm leading-6 text-slate-800 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-100"
+                />
+              </label>
+              <label className="block">
+                <span className="mb-2 block text-sm font-bold text-slate-700">{isZh ? "右侧 JSON（新版）" : "Right JSON (Updated)"}</span>
+                <textarea
+                  value={jsonRight}
+                  onChange={(event) => setJsonRight(event.target.value)}
+                  rows={14}
+                  spellCheck={false}
+                  className="w-full rounded border border-slate-300 bg-white p-3 font-mono text-sm leading-6 text-slate-800 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-100"
+                />
+              </label>
+            </div>
+          ) : toolSlug === "regex-tester" ? (
+            <div className="space-y-4">
+              <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_120px]">
+                <label className="block">
+                  <span className="mb-2 block text-sm font-bold text-slate-700">{isZh ? "正则表达式（Pattern）" : "Pattern"}</span>
+                  <input
+                    type="text"
+                    value={regexPattern}
+                    onChange={(event) => setRegexPattern(event.target.value)}
+                    placeholder="tool(conv)?"
+                    spellCheck={false}
+                    className="w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-800 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-100"
+                  />
+                </label>
+                <label className="block">
+                  <span className="mb-2 block text-sm font-bold text-slate-700">{isZh ? "标志位（Flags）" : "Flags"}</span>
+                  <input
+                    type="text"
+                    value={regexFlags}
+                    onChange={(event) => setRegexFlags(event.target.value)}
+                    placeholder="gi"
+                    spellCheck={false}
+                    className="w-full rounded border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-800 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-100"
+                  />
+                </label>
+              </div>
+              <label className="block">
+                <span className="mb-2 block text-sm font-bold text-slate-700">{isZh ? "测试文本（Test string）" : "Test string"}</span>
+                <textarea
+                  value={regexText}
+                  onChange={(event) => setRegexText(event.target.value)}
+                  rows={10}
+                  spellCheck={false}
+                  className="w-full rounded border border-slate-300 bg-white p-3 font-mono text-sm leading-6 text-slate-800 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-100"
+                />
+              </label>
+            </div>
+          ) : (
+            <label className="block">
+              <span className="mb-2 block text-sm font-bold text-slate-700">{isZh ? "输入" : "Input"}</span>
+              <textarea
+                value={input}
+                onChange={(event) => setInput(event.target.value)}
+                rows={16}
+                spellCheck={false}
+                className="w-full rounded border border-slate-300 bg-white p-3 font-mono text-sm leading-6 text-slate-800 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-100"
+              />
+            </label>
+          )}
 
           {error && <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p>}
+
+          {toolSlug === "csv-viewer" && (
+            <CsvViewerPanel
+              input={input}
+              delimiter={options.delimiter ?? ","}
+              hasHeader={options.hasHeader ?? true}
+              locale={locale}
+              copied={mdCopied}
+              onCopyMarkdown={() => void copyCsvMarkdown()}
+              onDownloadMarkdown={downloadCsvMarkdown}
+            />
+          )}
+
+          {toolSlug === "csv-remove-duplicates" && (
+            <CsvDedupePanel
+              input={input}
+              delimiter={options.delimiter ?? ","}
+              hasHeader={options.hasHeader ?? true}
+              locale={locale}
+              onDownloadCsv={(csv) => downloadText(csv, "deduplicated.csv", "text/csv")}
+            />
+          )}
+
+          {toolSlug === "json-diff" && (
+            <JsonDiffPanel
+              left={jsonLeft}
+              right={jsonRight}
+              locale={locale}
+              onDownloadText={(content) => downloadText(content, "json-diff.txt", "text/plain")}
+            />
+          )}
+
+          {toolSlug === "regex-tester" && (
+            <RegexTesterPanel
+              pattern={regexPattern}
+              flags={regexFlags}
+              text={regexText}
+              locale={locale}
+              onDownloadText={(content) => downloadText(content, "regex-matches.txt", "text/plain")}
+            />
+          )}
 
           {result && (
             <div className="rounded border border-slate-200 bg-slate-50 p-4">
@@ -205,17 +478,19 @@ export default function DataToolWorkspace({ toolSlug, locale }: { toolSlug: Data
         </div>
 
         <div className="space-y-4 rounded border border-slate-200 bg-white p-4">
-          <label className="block">
-            <span className="mb-2 block text-sm font-bold text-slate-700">{isZh ? "缩进" : "Indent"}</span>
-            <select
-              value={options.indent}
-              onChange={(event) => updateOption("indent", Number(event.target.value))}
-              className="w-full rounded border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-800 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-100"
-            >
-              <option value={2}>2 spaces</option>
-              <option value={4}>4 spaces</option>
-            </select>
-          </label>
+          {showIndent ? (
+            <label className="block">
+              <span className="mb-2 block text-sm font-bold text-slate-700">{isZh ? "缩进" : "Indent"}</span>
+              <select
+                value={options.indent}
+                onChange={(event) => updateOption("indent", Number(event.target.value))}
+                className="w-full rounded border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-800 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-100"
+              >
+                <option value={2}>2 spaces</option>
+                <option value={4}>4 spaces</option>
+              </select>
+            </label>
+          ) : null}
 
           {isJsonFormatter && (
             <div className="space-y-3">
@@ -244,17 +519,17 @@ export default function DataToolWorkspace({ toolSlug, locale }: { toolSlug: Data
                   <option value="\t">Tab</option>
                 </select>
               </label>
+              {(toolSlug === "csv-to-json" || toolSlug === "csv-viewer" || toolSlug === "csv-remove-duplicates") && (
+                <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+                  <input type="checkbox" checked={Boolean(options.hasHeader)} onChange={(event) => updateOption("hasHeader", event.target.checked)} className="h-4 w-4 accent-teal-600" />
+                  {isZh ? "首行为表头" : "First row is header"}
+                </label>
+              )}
               {toolSlug === "csv-to-json" && (
-                <>
-                  <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
-                    <input type="checkbox" checked={Boolean(options.hasHeader)} onChange={(event) => updateOption("hasHeader", event.target.checked)} className="h-4 w-4 accent-teal-600" />
-                    {isZh ? "首行为表头" : "First row is header"}
-                  </label>
-                  <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
-                    <input type="checkbox" checked={Boolean(options.inferTypes)} onChange={(event) => updateOption("inferTypes", event.target.checked)} className="h-4 w-4 accent-teal-600" />
-                    {isZh ? "推断数字/布尔类型" : "Infer numbers and booleans"}
-                  </label>
-                </>
+                <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+                  <input type="checkbox" checked={Boolean(options.inferTypes)} onChange={(event) => updateOption("inferTypes", event.target.checked)} className="h-4 w-4 accent-teal-600" />
+                  {isZh ? "推断数字/布尔类型" : "Infer numbers and booleans"}
+                </label>
               )}
               {toolSlug === "csv-split" && (
                 <label className="block">

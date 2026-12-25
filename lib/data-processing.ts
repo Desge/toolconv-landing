@@ -58,7 +58,7 @@ function optionsWithDefaults(options: DataProcessOptions): Required<DataProcessO
   return { ...DEFAULT_OPTIONS, ...options };
 }
 
-function parseJson(input: string): unknown {
+export function parseJson(input: string): unknown {
   try {
     return JSON.parse(input);
   } catch (error) {
@@ -86,12 +86,12 @@ function splitTwoDocuments(input: string, code = "missing-separator"): [string, 
   return [parts[0].trim(), parts.slice(1).join("\n---\n").trim()];
 }
 
-function pathLabel(path: Array<string | number>): string {
+export function pathLabel(path: Array<string | number>): string {
   if (path.length === 0) return "$";
   return `$${path.map((item) => typeof item === "number" ? `[${item}]` : `.${item}`).join("")}`;
 }
 
-function stableStringify(value: unknown): string {
+export function stableStringify(value: unknown): string {
   return JSON.stringify(sortObjectKeys(value));
 }
 
@@ -121,7 +121,7 @@ function parseScalar(value: string): string | number | boolean | null {
   return value;
 }
 
-function parseCsv(input: string, delimiter: string): string[][] {
+export function parseCsv(input: string, delimiter: string): string[][] {
   const rows: string[][] = [];
   let row: string[] = [];
   let field = "";
@@ -173,7 +173,7 @@ function csvEscape(value: unknown, delimiter: string): string {
   return text;
 }
 
-function stringifyCsv(rows: unknown[][], delimiter: string): string {
+export function stringifyCsv(rows: unknown[][], delimiter: string): string {
   return rows.map((row) => row.map((cell) => csvEscape(cell, delimiter)).join(delimiter)).join("\n");
 }
 
@@ -775,6 +775,47 @@ export function isMigratedDataTool(slug: string): slug is DataToolSlug {
     "regex-tester",
     "unix-timestamp-converter",
   ].includes(slug);
+}
+
+const INDENT_ENABLED_TOOLS = new Set<DataToolSlug>([
+  "json-formatter-validator",
+  "json-to-xml",
+  "xml-to-json",
+  "csv-to-json",
+  "json-to-yaml",
+  "yaml-to-json",
+  "xml-formatter",
+  "yaml-validator",
+]);
+
+/**
+ * 仅在缩进参数确实会影响输出的工具中展示缩进选项。
+ */
+export function supportsIndentOption(slug: DataToolSlug): boolean {
+  return INDENT_ENABLED_TOOLS.has(slug);
+}
+
+export function composeJsonDiffInput(left: string, right: string): string {
+  if (!left.trim() || !right.trim()) {
+    throw new DataProcessingError("Enter JSON in both Left and Right panels.", "empty-input");
+  }
+  return `${left.trim()}\n---\n${right.trim()}`;
+}
+
+export function composeRegexTesterInput(pattern: string, flags: string, testString: string): string {
+  const trimmedPattern = pattern.trim();
+  if (!trimmedPattern) {
+    throw new DataProcessingError("Enter a regular expression pattern.", "invalid-regex");
+  }
+  const safeFlags = Array.from(new Set(flags.replace(/[^dgimsuvy]/g, "").split(""))).join("");
+  return `/${trimmedPattern}/${safeFlags}\n---\n${testString}`;
+}
+
+export function mergeCsvFileTexts(files: Array<{ content: string }>): string {
+  return files
+    .map((file) => file.content.trim())
+    .filter(Boolean)
+    .join("\n---\n");
 }
 
 export function getDataToolSample(slug: DataToolSlug): string {

@@ -159,7 +159,7 @@ export const DATA_VIDEO_CONTENT: Record<string, ToolContent> = {
   "json-diff": {
     privacyMode: "local",
     inputFormats: ["json"],
-    outputFormats: ["json","html"],
+    outputFormats: ["txt"],
     maxFileSize: "10MB",
     relatedSlugs: ["json-formatter-validator","json-to-csv","json-to-yaml","csv-viewer","sql-formatter"],
     intro: {
@@ -180,9 +180,9 @@ export const DATA_VIDEO_CONTENT: Record<string, ToolContent> = {
       { en: "Auditing config deltas between two environments (dev vs prod) for security-sensitive keys.", zh: "审计两个环境（开发与生产）的配置差异，重点看安全相关键。" },
     ],
     features: [
-      { en: "Recursive structural compare with JSON-path-precise change reporting.", zh: "递归结构化比较，按精确 JSON 路径报告变更。" },
-      { en: "LCS-based array alignment so insertions and deletions don't cascade into false edits.", zh: "基于最长公共子序列的数组对齐，新增/删除不会级联成伪改动。" },
-      { en: "Optional key-order and string-whitespace ignoring for semantically meaningful diffs.", zh: "可选忽略键顺序与字符串空白，得到语义层面有意义的差异。" },
+      { en: "Structured diff panel with color-coded red/green highlights for removed, added, and changed entries.", zh: "结构化差异面板，采用红绿高亮清晰区分删除、新增与修改项。" },
+      { en: "Summary counters showing exact totals of added, removed, and changed JSON paths.", zh: "内置汇总统计，直观展示新增、删除与修改的 JSON 路径数量。" },
+      { en: "Exact JSON-path reporting across nested objects and arrays.", zh: "跨嵌套对象与数组报告精确 JSON 路径。" },
       { en: "100% local — both documents stay in your browser, nothing is uploaded.", zh: "100% 本地处理，两份文档都留在浏览器内，不上传。" },
     ],
     faq: [
@@ -197,7 +197,7 @@ export const DATA_VIDEO_CONTENT: Record<string, ToolContent> = {
   "csv-viewer": {
     privacyMode: "local",
     inputFormats: ["csv","tsv"],
-    outputFormats: ["csv","json"],
+    outputFormats: ["md"],
     maxFileSize: "50MB",
     relatedSlugs: ["csv-to-json","json-to-csv","csv-split","csv-merge","csv-remove-duplicates"],
     intro: {
@@ -218,10 +218,10 @@ export const DATA_VIDEO_CONTENT: Record<string, ToolContent> = {
       { en: "Reviewing a GDPR-subject export locally instead of uploading it to a cloud spreadsheet.", zh: "在本地查看 GDPR 数据主体导出，而不是上传到云端表格。" },
     ],
     features: [
-      { en: "Virtualized grid — handles hundreds of thousands of rows without jank.", zh: "虚拟化网格，数十万行也不卡顿。" },
-      { en: "RFC 4180 state-machine parser — quoted fields and embedded newlines handled.", zh: "RFC 4180 状态机解析，正确处理引号字段与内嵌换行。" },
-      { en: "Sort, regex filter, freeze panes, and drag-to-reorder columns.", zh: "支持排序、正则过滤、冻结窗格、拖拽调整列顺序。" },
-      { en: "Raw cell value bar to defeat Excel's auto-coercion (0042, 1/2, +1 phone numbers).", zh: "原始值编辑栏，避免 Excel 自动转换 0042、1/2、+1 电话号等。" },
+      { en: "Interactive HTML table with instant keyword search across all columns.", zh: "交互式 HTML 表格，支持跨列即时关键词搜索。" },
+      { en: "Click column headers to sort numerically or alphabetically (empty cells kept last).", zh: "点击列头按数值或字典序排序（空值自动排后）。" },
+      { en: "Client-side pagination for smooth browsing of large CSV files.", zh: "前端分页浏览，轻松查看上万行 CSV 数据。" },
+      { en: "100% local parsing — CSV data never leaves your browser.", zh: "100% 本地解析，CSV 数据绝不离开浏览器。" },
     ],
     faq: [
       { q: { en: "How large a CSV can the viewer handle?", zh: "查看器能处理多大的 CSV？" }, a: { en: "Up to about 50 MB comfortably, which is roughly a million rows for a typical 10-column file. Because rendering is virtualized, scrolling stays smooth; only the initial parse takes a moment.", zh: "约 50MB 以内流畅，相当于典型 10 列文件约百万行。渲染是虚拟化的，滚动始终顺滑，只有初次解析需要片刻。" } },
@@ -332,10 +332,10 @@ export const DATA_VIDEO_CONTENT: Record<string, ToolContent> = {
       { en: "Deduplicating a merged CSV produced by concatenating several team exports.", zh: "对拼接多个团队导出得到的 CSV 去重。" },
     ],
     features: [
-      { en: "Match on full row or a chosen column subset as the identity key.", zh: "可按整行或指定列子集作为身份键匹配。" },
-      { en: "Configurable case sensitivity and whitespace trimming.", zh: "大小写敏感与空白裁剪可配置。" },
-      { en: "RFC 4180 field-level comparison — quoting differences do not hide duplicates.", zh: "RFC 4180 字段级比较，引号差异不会掩盖重复。" },
-      { en: "Streaming O(n) dedupe with a report of rows removed.", zh: "流式 O(n) 去重，并报告删除行数。" },
+      { en: "Match duplicates on the full row or on selected columns only.", zh: "支持按整行或指定勾选列去重。" },
+      { en: "Live duplicate-row statistics showing kept rows vs removed duplicate rows.", zh: "实时统计保留行数与已移除重复行数。" },
+      { en: "Inspect removed duplicate rows directly before downloading the clean CSV.", zh: "下载干净 CSV 前可直接在面板查看被移除的重复行详情。" },
+      { en: "100% local browser processing — safe for emails and PII.", zh: "100% 浏览器本地处理，适合处理邮箱与敏感名单。" },
     ],
     faq: [
       { q: { en: "Which duplicate is kept when there are multiple matches?", zh: "有多个匹配时保留哪一个？" }, a: { en: "The first occurrence is always kept, and subsequent matches are dropped. This is the 'first-wins' strategy, which is usually what you want for exports where the earliest row is the original record.", zh: "始终保留首次出现，后续匹配被丢弃。这是“先到先得”策略，对最早行即原始记录的导出通常最合适。" } },
@@ -464,6 +464,7 @@ export const DATA_VIDEO_CONTENT: Record<string, ToolContent> = {
     privacyMode: "local",
     inputFormats: ["text"],
     outputFormats: ["text"],
+    maxFileSize: "Text only",
     relatedSlugs: ["json-formatter-validator","sql-formatter","csv-viewer","unix-timestamp-converter","yaml-validator"],
     intro: {
       en: "Regex Tester evaluates JavaScript regular expressions against your sample text in real time, using the same V8 (or SpiderMonkey/JSC) regex engine your production code uses — not a reimplementation. That matters because regex syntax and behavior differ across engines: lookbehind support, named capture groups, Unicode property escapes (\\p{L}), and the semantics of greedy vs lazy quantifiers all vary between JavaScript, Python, and PCRE. Testing against the real engine guarantees the pattern that works here works in your code.\n\nThe tool shows match highlights, full match details (index, captured groups, named groups), and a side-by-side view of find-and-replace output. It exposes the flags that actually matter — g global, i case-insensitive, m multiline, s dotAll — plus u for Unicode mode, and explains each in plain language. Common pitfalls surface immediately: a pattern that catastrophically backtracks will visibly hang on adversarial input, so you catch it before shipping.\n\nEverything runs locally in your browser. There is no server to receive your test text, which matters because sample text is often real production data — emails, log lines, or user input you should not paste elsewhere.",
@@ -483,9 +484,9 @@ export const DATA_VIDEO_CONTENT: Record<string, ToolContent> = {
       { en: "Diagnosing why a pattern works on regex101 (PCRE) but fails in JavaScript.", zh: "排查模式在 regex101（PCRE）上能用、在 JavaScript 里却失败的原因。" },
     ],
     features: [
-      { en: "Real browser regex engine — behavior matches your production JavaScript exactly.", zh: "真实浏览器正则引擎，行为与生产 JavaScript 完全一致。" },
-      { en: "Live match highlighting with index, captured groups, and named groups.", zh: "实时匹配高亮，显示索引、捕获组、命名组。" },
-      { en: "Flag toggles (g, i, m, s, u) with plain-language explanations.", zh: "标志切换（g、i、m、s、u）附通俗解释。" },
+      { en: "Real browser JavaScript regex engine with safe match guards.", zh: "真实浏览器 JavaScript 正则引擎，带安全匹配上限保护。" },
+      { en: "Live inline match highlighting directly over the test text.", zh: "在测试文本上实时高亮显示所有匹配片段。" },
+      { en: "Detailed match list displaying indices, numbered capture groups, and named groups.", zh: "详尽匹配列表，展示索引、编号捕获组与命名捕获组。" },
       { en: "100% local — sample text never leaves your browser.", zh: "100% 本地处理，样例文本不离开浏览器。" },
     ],
     faq: [

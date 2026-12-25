@@ -1,9 +1,9 @@
 # toolconv.com 主站工具功能完善迭代计划
 
-> 文档状态：任务规划（只读调研产出，不含业务代码改动）  
-> 创建日期：2026-12-24  
-> 基准分支：`Desge/vodyanoy` @ `3f8c328`（最新生产分支链：`Desge/t1-3-gate` → `Desge/t2-2-content-polish` → `Desge/fusilier` → `Desge/vodyanoy`）  
-> 本分支：`Desge/frigatebird`（仅提交本计划文档与 `.agentdocs/index.md`）
+> 文档状态：P0 与 P1/P2 已完成（整合分支 `feat/toolconv-root-p1p2`，基于 `origin/feat/toolconv-root-p0` @ `cd87ad2`），待所有者决定是否开 PR 合入 `main` 与部署生产；现阶段**暂不考虑 AdSense 广告位**  
+> 创建日期：2026-12-24（P0 更新：2026-12-25；P1/P2 整合验收：2026-12-25）  
+> 基线提交：`origin/main` @ `e2146fc` → P0 `feat/toolconv-root-p0` @ `cd87ad2` → P1/P2 `feat/toolconv-root-p1p2`  
+> 分支状态：未开 PR、未合入 `main`、未部署生产
 
 ## 1. 背景、约束与避冲突说明
 
@@ -298,14 +298,121 @@
 
 ---
 
-## 7. 未能验证的缺口
+## 7. 未能验证的缺口（P0 执行后更新）
 
-以下内容因环境或数据限制未能实测验证，后续进入 P0 实施时需补齐：
+以下记录早期静态规划阶段的限制及后续仍待补齐项：
 
-1. **本地运行态与浏览器实测缺失**：`frigatebird` 工作区与主仓库 `toolconv-landing` 均未安装 `node_modules`，按只读研究约束未执行安装或改动兄弟工作区，因此未能本地起 `next dev` 实际点按走查 38 个工具、上传真实大文件测内存上限、或在真实移动设备上验证触摸拖拽与键盘焦点。
-2. **Lighthouse 性能实跑缺失**：未跑 `--no-proxy-server` 的 Lighthouse 分数；CWV 现状仅依赖 `3f8c328` 的代码改动描述。
+1. **已补齐（P0 阶段，见 §8）**：已完成依赖安装（`npm ci`）、`tsc --noEmit`、109/109 单测、`next build`、`verify:seo`、`verify:internal-links`、12 路由 headless Chrome 桌面/移动端（390px）实测与 3 路由 Lighthouse（`--no-proxy-server`）。
+2. **仍待实测**：真实大文件（50–200MB）内存峰值、真实 iOS/Android 触摸手写/拖拽与多款真机扫码验证（待 P1/P2 与实机测试补齐）。
 3. **部分历史仓库完整性限制**：
    - `unit-converters` 主目录无检出文件，仅通过 `git show HEAD:...` 读取核心 `ConverterTool.tsx`。
    - `audio-tools-recovered` 无 Next.js 源码，仅基于预构建产出与 README/修补脚本盘点。
    - 视频 / QR / SVG / 数据工具在 `orca repo list` 中无对应独立历史子域仓库，均标记「无历史参考」。
-4. **线上细粒度行为数据缺失**：现有 `261218` 流量报告为站点级聚合（按 10 取整），缺少主站 38 个工具页各自的工具完成率、报错率、设备占比与 GSC 逐页曝光/点击明细；P0 完成后建议结合站内既有 `components/monitoring/` 埋点口径（不收集文件内容/敏感数据）核对核心工具真实使用分布，再微调 P1/P2 顺序。
+4. **线上细粒度行为数据缺失**：现有 `261218` 流量报告为站点级聚合（按 10 取整），缺少主站 38 个工具页各自的工具完成率、报错率、设备占比与 GSC 逐页曝光/点击明细；P0 上线后建议结合站内既有 `components/monitoring/` 埋点口径（不收集文件内容/敏感数据）核对核心工具真实使用分布，再微调 P1/P2 顺序。
+
+---
+
+## 8. P0 实施记录与验证结果（2026-12-25）
+
+> 分支：`feat/toolconv-root-p0`（基于 `origin/main` @ `e2146fc`）。严守 63 条白名单与零新 npm 依赖红线，`data/routing-whitelist.ts`、`public/sitemap.xml`（63 locs）、`public/robots.txt` 零改动。
+
+### 8.1 阶段 A：复现与核对结论
+- **基线核对**：本地 `main` 停在 `7a71ecd`，`origin/main` 为 `e2146fc`（已包含 `Desge/benchmark-ui` `c060891` 的文案修复与 `BenchmarkSection`），故从 `origin/main` 切出 `feat/toolconv-root-p0`。
+- **实锤复现**：
+  - P0-1：`FileDropzone.tsx`（41 行）无拖拽高亮、无 `maxSizeMB` 校验、无 `%PDF-` 魔数校验、无键盘触发。
+  - P0-2：4 个业务源码文件超 1000 行（`PdfToolWorkspace.tsx` 2390、`ImageToolWorkspace.tsx` 1253、`lib/pdf-processing.ts` 1165、`QrToolWorkspace.tsx` 1078）；另有 2 个未触及的数据文件超限（`data/tools-registry.ts` 1662、`data/tool-content.calc.ts` 1183）。
+  - P0-3：`lib/pdf-rendering.ts:150` 使用 `Math.max(0, ...)` 截断变大百分比，且输出页尺寸直接取渲染像素宽高；加密报错无 `/tools/unlock-pdf/` 入口。
+  - P0-4：`MediaToolWorkspace.tsx` 的 `ResultPanel` 漏渲染 `image/gif`，直接内联调用 `URL.createObjectURL` 泄漏，且 `video-to-gif` 无起止时间裁剪参数。
+  - P0-5：38 个白名单工具存在 13 处格式不一致与 5 处缺失 `maxFileSize`（`jwt-decoder` 另缺 `inputFormats`/`outputFormats`）。
+  - P0-6：`QrGeneratorTool` 无 PNG 下载、WiFi 密码无显隐切换、`renderSvg` 硬编码 Logo 衬底 `#fff`。
+  - P0-7：`DataToolWorkspace` 全工具错挂 `Indent` 下拉、`json-diff`/`regex-tester` 单框手敲 `---`、CSV 工具无文件上传。
+  - P0-8：水印/编辑/签名无非 WinAnsi/CJK 前置检测；`unlockPdfFile` 对密码执行 `.trim()`。
+  - P0-9：`favicon-generator`/`instagram-grid` 无 ZIP 下载、无真 `.ico` 与 `site.webmanifest`；`heic-to-pdf` 强制无损 PNG。
+- **与初判的细微差异**：
+  - `lib/qr-processing.ts:395` 原先在渲染层已强制 `logoDataUrl ? "H" : design.errorCorrectionLevel`，UI 下拉未同步切至 `H` 且未支持「用户手动改回并警示」；P0-6 已修正为上传 Logo 自动切 `H`，手动改回时在 UI 与 `warnings` 均发出风险警示。
+  - `csv-viewer` 实际输出为 Markdown 表格 `csv-preview.md`（非 `.txt`），P0-5 已诚实标注为 `outputFormats: ["md"]`。
+  - 额外发现：`EditPdfTool` 与 `SignPdfTool` 在中文 locale 下默认文字为「已确认」「你的姓名」，开箱点击即触发 WinAnsi 报错；P0-8 已改为英文默认值并提供双语提示。
+
+### 8.2 阶段 B：拆分重构行数对比（纯重构提交 `57d89df`）
+- `lib/pdf-processing.ts`：1165 → 71（最终行数）｜子模块：`lib/pdf/types.ts` (266)、`pages.ts` (224)、`annotate.ts` (221)、`office.ts` (423)、`security.ts` (42)、`utils.ts` (123)
+- `components/tools/qr/QrToolWorkspace.tsx`：1078 → 26｜子模块：`shared.tsx` (90)、`QrGeneratorTool.tsx` (408)、`BulkQrTool.tsx` (146)、`ScannerTool.tsx` (183)、`BarcodeTools.tsx` (382)
+- `components/tools/image/ImageToolWorkspace.tsx`：1253 → 782｜子模块：`shared.ts` (72)、`ImageCollageTool.tsx` (268)、`ImageResultPanels.tsx` (324)
+- `components/tools/pdf/PdfToolWorkspace.tsx`：2390 → 59｜子模块：`shared.tsx` (437)、`PdfPageTools.tsx` (601)、`PdfAnnotateTools.tsx` (579)、`PdfConvertTools.tsx` (844)、`PdfSecurityTools.tsx` (196)
+- 保留 4 个原入口文件作为 barrel/dispatcher，确保 `scripts/verify-migration.ts` 与现有引用零破坏；改动涉及的所有文件均 ≤844 行。
+
+### 8.3 阶段 C：P0-1 ~ P0-9 完成状态与提交列表
+| ID | 状态 | 提交哈希 | 说明 |
+| --- | --- | --- | --- |
+| P0-2 | ✅ 完成 | `57d89df` | 纯重构拆分 4 个超 1000 行文件，不改业务行为 |
+| P0-1 | ✅ 完成 | `1f3552f` | 升级 `FileDropzone`（`isDragging`、`maxSizeMB`、`%PDF-` 魔数校验、键盘触发、双语内联错误）+ `lib/file-validation.test.ts` |
+| P0-3 | ✅ 完成 | `94af7bd` | `compress-pdf` 保留原 PDF 页面 points 尺寸、真实显示体积增减（变大标黄警示）、加密报错附 `/tools/unlock-pdf/` 入口 + `lib/pdf-rendering.test.ts` |
+| P0-8 | ✅ 完成 | `716bc58` | `watermark-pdf`/`edit-pdf`/`sign-pdf` 非 WinAnsi/CJK 前置检测与双语指引、`unlock-pdf` 移除密码 `.trim()` + 单测 |
+| P0-4 | ✅ 完成 | `92319a0` | `video-to-gif` 补 `image/gif` 预览、`useEffect` 回收 ObjectURL、可选 Start/End 时间裁剪与校验 + 单测 |
+| P0-6 | ✅ 完成 | `6525d83` | QR PNG 导出（512/1024/2048px 异步渲染）、上传 Logo 自动升 `H` 且手动改回警示、衬底跟随背景色、WiFi 密码显隐 + 单测 |
+| P0-7 | ✅ 完成 | `397e8d8` | `Indent` 仅在生效工具展示、`json-diff` 左右双栏、`regex-tester` 独立输入、3 个 CSV 工具接入 `FileDropzone`（`csv-merge` 多文件导入）+ 单测 |
+| P0-9 | ✅ 完成 | `6e637dd` | `favicon-generator`/`instagram-grid` 复用 `jszip` 一键 ZIP、`favicon.ico` 合规二进制容器与 `site.webmanifest`（HTML 引用文件 100% 在包内）、`heic-to-pdf` 默认 JPG 85% / 可选 PNG + 单测 |
+| P0-5 | ✅ 完成 | `a0e5e84` | `jpg-to-pdf` 实装浏览器端 WebP→PNG 嵌入；其余 38 个白名单工具 `inputFormats`/`outputFormats`/`maxFileSize` 全部诚实对齐（缺项 0） |
+| 布局修复 | ✅ 完成 | `462f028` | 浏览器验收检出移动端 390px 横向溢出，补 `ToolDetailPageContent.tsx` 网格主列 `min-w-0` 与 `QrGeneratorTool.tsx` 文件输入约束 |
+
+### 8.4 阶段 D：门禁、浏览器验收与 Lighthouse 实测
+- **静态检查与构建**：`npm run lint` (`tsc --noEmit`) 通过；`npx tsx --test lib/*.test.ts` **109/109 通过**；`npm run build` 461/461 页面通过。
+- **SEO 与白名单门禁**：`verify:seo`（20 英文 + 5 中文 + 分类采样）通过；`verify:internal-links`（148 工具，无孤儿页）通过；`public/sitemap.xml` 严格 **63 个 `<loc>`**；`data/routing-whitelist.ts`、`public/sitemap.xml`、`public/robots.txt` 与 `origin/main` 零差异。
+- **本地无头 Chrome（1280px 桌面 + 390px 移动）12 路由实测**：全部 12/12 通过（`BenchmarkSection` 完好、伪 PDF 拦截、中文水印警示、时间裁剪输入、PNG 尺寸按钮、WiFi 密码切换、CSV 多文件导入、JSON 双栏、正则拆分、HEIC 编码选项）；修复 `462f028` 后 12 路由在 390px 下均 `scrollWidth === 390`、零 console error、零 pageerror、零 hydration warning。
+- **Lighthouse（`--no-proxy-server`）**：
+  - `/tools/compress-pdf/`：Perf 100 / A11y 100 / SEO 100 / LCP 0.9s / CLS 0 / TBT 0ms
+  - `/tools/qr-code-with-logo/`：Perf 100 / A11y 100 / SEO 100 / LCP 0.8s / CLS 0 / TBT 0ms
+  - `/convert/video-to-gif/`：Perf 100 / A11y 100 / SEO 100 / LCP 0.8s / CLS 0 / TBT 0ms
+- **关键截图（临时目录，未提交仓库）**：`/tmp/toolconv-p0-verify/{compress-pdf,qr-logo,video-to-gif,watermark-cjk}-desktop.png`
+
+### 8.5 P1/P2 整合收口、P2-2/P2-5/P2-7 与全量验收（2026-12-25）
+
+> 整合分支：`feat/toolconv-root-p1p2`（基于 `origin/feat/toolconv-root-p0` @ `cd87ad2`）。严守 63 条白名单、零新 npm 依赖与纯浏览器端本地处理红线；现阶段**暂不考虑 AdSense 广告位**。
+
+#### 三条轨道分支合入明细（均零冲突 `--no-ff`）
+| 合并提交 | 来源分支 | 轨道提交 | 范围 |
+| --- | --- | --- | --- |
+| `7dc5a8d` | `origin/feat/toolconv-root-p1p2-pdf` | `826f91f`, `a49de99`, `cfb6ae2`, `66b0daa` | PDF 几何/目标体积/透明贴图/缩略图拖拽/签名画板/OCR 取消与图片直传 |
+| `216765a` | `origin/feat/toolconv-root-p1p2-media-img` | `1426ec1`, `7f21809`, `02e1aa8` | 图片可视化裁剪/批量/对比/EXIF/目标体积、`video-to-gif` 双遍调色板、SVG 与批量 QR |
+| `7522cda` | `origin/feat/toolconv-root-p1p2-data` | `7fabc77`, `ae1b18e`, `edbf6a5` | `csv-viewer` 表格、`csv-remove-duplicates`、`json-diff`、`regex-tester`、`jwt-decoder` |
+
+#### P1-1 ~ P1-7 与 P2-1 ~ P2-7 完成状态
+| ID | 状态 | 主要提交 | 说明 |
+| --- | --- | --- | --- |
+| P1-1 | ✅ 完成 | `cfb6ae2` | `organize-pdf` 缩略图懒渲染、拖拽排序与旋转删页同步 |
+| P1-2 | ✅ 完成 | `a49de99` | `sign-pdf` 手写画板、4 字体输入、拖拽定位 |
+| P1-3 | ✅ 完成 | `a49de99`, `1426ec1` | `crop-pdf` 8 手柄拖拽裁剪/单页；`image-crop` 可视化裁剪与居中 16:9 |
+| P1-4 | ✅ 完成 | `cfb6ae2` | `watermark-pdf`/`edit-pdf`/`page-numbers` 实时预览、撤销重做、跳过首页 |
+| P1-5 | ✅ 完成 | `1426ec1` | `image-compress` 批量队列/拉杆对比、`remove-exif` EXIF 摘要、`screenshot-beautify` 实时预览 |
+| P1-6 | ✅ 完成 | `a49de99`, `cfb6ae2` | `ocr-pdf` 取消与图片直传；`split-pdf` (`every-n`)、`pdf-to-jpg` 范围/缩略图/勾选导出 |
+| P1-7 | ✅ 完成 | `7fabc77`, `ae1b18e`, `edbf6a5` | `csv-viewer` 表格、`csv-remove-duplicates` 按列去重统计、`json-diff` 红绿高亮、`regex-tester` 捕获组高亮、`jwt-decoder` 自动解码/倒计时/Claim 说明 |
+| P2-1 | ✅ 完成 | `a49de99`, `1426ec1` | `compress-pdf`（MB 二分迭代 + 取消）与 `image-compress`（KB 目标体积 + 取消） |
+| P2-2 | ✅ 完成 | `a2807cc` | 纯内存 `lib/tool-handoff.ts`（零持久化，单次 `consumeHandoff()`）+ PDF/图片继续处理链路与 `HandoffBanner` + 单测 |
+| P2-3 | ✅ 完成 | `7f21809` | `video-to-gif` `palettegen` 双遍调色板高质量模式与输入视频预览 |
+| P2-4 | ✅ 完成 | `826f91f`, `cfb6ae2`, `66b0daa` | 非 Latin/CJK 透明 PNG 贴图叠层与明确提示 + 单测 |
+| P2-5 | ✅ 完成 | `50a348b` | `lib/tool-preferences.ts` 非敏感白名单偏好记忆（`localStorage` 异常静默降级）、`RecentToolsCard`、`useImagePaste` 全局图片粘贴、长任务取消按钮一致性确认 + 单测 |
+| P2-6 | ✅ 完成 | `02e1aa8` | `svg-editor` 撤销重做/透明 PNG/字节统计；`bulk-qr-code-generator` `.csv/.txt` 导入与 `svg/png/zip` 输出 |
+| 元数据同步 | ✅ 完成 | `94c7bd7` | 同步 `data/tool-content.*.ts` 双语侧栏格式/大小/功能描述与真实代码 100% 一致 |
+| 布局修复 | ✅ 完成 | `4ae7395` | 38 路由 390px 巡检发现 `/tools/svg-editor/` 横向溢出（`497px`），补 `min-w-0 overflow-hidden` 修复并复测 `390px` 通过 |
+| P2-7 | ✅ 完成 | 本提交 | 全量门禁、38 路由 390px 巡检、功能实测与 5 页 Lighthouse 验收 |
+
+#### 全量门禁、38 路由 390px 巡检与 Lighthouse 实测
+- **文件行数**：相对 `origin/feat/toolconv-root-p0` 改动/新增的全部 68 个文件均 ≤1000 行（最大 `data/tool-content.convert.ts` 984 行、`components/tools/image/ImageToolWorkspace.tsx` 943 行）。
+- **静态检查与单测**：`npm run lint` (`tsc --noEmit`) 通过；`npx tsx --test lib/*.test.ts` **148/148 通过**。
+- **构建与 SEO/内链门禁**：`npm run build` 461/461 页面通过；`verify:seo`（`http://localhost:3277`）通过；`verify:internal-links`（148 工具，无孤儿页）通过。
+- **红线与依赖校验**：`public/sitemap.xml` 严格 **63 个 `<loc>`**；`git diff origin/main -- data/routing-whitelist.ts public/sitemap.xml public/robots.txt package.json package-lock.json` 零差异。
+- **全部 38 个白名单工具页 390px 移动端巡检**：初测 37/38 通过（检出 `/tools/svg-editor/` `scrollWidth=497`）；修复 `4ae7395` 后复测 `scrollWidth=390`，**38/38 全部通过**，零 console error、零 pageerror、零 hydration warning。
+- **桌面核心新功能与 P2-2 交接实测**：`compress-pdf`（目标体积 + `BenchmarkSection`）、`sign-pdf`（画板/字体 Tab）、`ocr-pdf`（图片 accept）、`organize-pdf`、`crop-pdf`、`watermark-pdf`（中文透明图叠层提示）、`image-crop`（居中 16:9）、`image-compress`（目标 KB/自动结果）、`remove-exif → image-compress` P2-2 跨工具交接（跳转并展示 `HandoffBanner`）、`screenshot-beautify`、`video-to-gif`、`svg-editor`、`bulk-qr-code-generator`、`csv-viewer`、`csv-remove-duplicates`、`json-diff`、`regex-tester`、`jwt-decoder` 全部通过（零 desktop error/hydration warning）。
+- **Lighthouse（`--no-proxy-server`，本地生产构建 `http://localhost:3277`）**：
+  - `/tools/compress-pdf/`：Perf **100** / A11y **100** / SEO **100** / LCP `0.9 s` / CLS `0` / TBT `0 ms`
+  - `/tools/sign-pdf/`：Perf **100** / A11y **100** / SEO **100** / LCP `0.9 s` / CLS `0` / TBT `0 ms`
+  - `/tools/image-compress/`：Perf **100** / A11y **100** / SEO **100** / LCP `0.8 s` / CLS `0` / TBT `0 ms`
+  - `/convert/video-to-gif/`：Perf **100** / A11y **100** / SEO **100** / LCP `0.8 s` / CLS `0` / TBT `0 ms`
+  - `/tools/csv-viewer/`：Perf **100** / A11y **100** / SEO **100** / LCP `0.8 s` / CLS `0` / TBT `0 ms`
+- **关键截图（临时目录，未提交仓库）**：`/tmp/toolconv-p1p2-verify/{desktop-compress-pdf,desktop-sign-pdf,desktop-image-handoff,mobile-csv-viewer}.png`
+
+#### 残余风险与待所有者决策项
+- **残余未验证缺口**：真机移动端（iOS Safari / Android Chrome）大文件 PDF/HEIC/视频处理内存峰值、多机触摸拖拽裁剪/签名手感、生成的二维码真机扫码兼容性、以及 `video-to-gif` 实际上传 MP4 的端到端双遍转码耗时（本次无大体积视频夹具）。
+- **待所有者决策**：
+  1. 是否开 PR 将 `feat/toolconv-root-p1p2` 合入 `main`；
+  2. 是否部署生产（注意维持 Cloudflare Worker 63 URL 白名单，暂不考虑 AdSense 广告位）；
+  3. 后续是否按真实 RUM/GSC 数据排期处理白名单外工具或 CJK 矢量字体/可搜索 PDF OCR。

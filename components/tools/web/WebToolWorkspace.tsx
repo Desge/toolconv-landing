@@ -2,12 +2,12 @@
 
 import { useCallback, useMemo, useState } from "react";
 import type { Locale } from "@/lib/locale";
+import JwtDecoderPanel from "./JwtDecoderPanel";
 import {
   buildHreflangTags,
   buildMetaTags,
   buildUtmUrl,
   calculateSubnet,
-  decodeJwt,
   generateUuidList,
   hashText,
   remoteCheckForToolSlug,
@@ -81,7 +81,6 @@ const TOOL_COPY: Record<WebToolSlug, { title: { en: string; zh: string }; intro:
   },
 };
 
-const DEFAULT_JWT = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkphbmUgRG9lIiwiaWF0IjoxNzEwMDAwMDAwfQ.signature";
 const REMOTE_DEFAULT_INPUT: Record<RemoteCheckSlug, string> = {
   robots: "https://example.com/",
   sitemap: "https://example.com/sitemap.xml",
@@ -485,55 +484,6 @@ function SubnetTool({ locale }: { locale: Locale }) {
   );
 }
 
-function JwtTool({ locale }: { locale: Locale }) {
-  const [token, setToken] = useState(DEFAULT_JWT);
-  const [result, setResult] = useState<ReturnType<typeof decodeJwt> | null>(null);
-  const [error, setError] = useState("");
-
-  const run = useCallback(() => {
-    try {
-      setResult(decodeJwt(token));
-      setError("");
-    } catch (reason) {
-      setResult(null);
-      setError(reason instanceof Error ? reason.message : label(locale, "JWT decoding failed.", "JWT 解码失败。"));
-    }
-  }, [locale, token]);
-
-  return (
-    <form
-      className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]"
-      onSubmit={(event) => {
-        event.preventDefault();
-        run();
-      }}
-    >
-      <div className="space-y-4 rounded border border-slate-200 bg-slate-50 p-4">
-        <Field labelText={label(locale, "Encoded JWT", "编码后的 JWT")} htmlFor="jwt-token">
-          <textarea id="jwt-token" rows={10} className={textAreaClass} value={token} onChange={(event) => setToken(event.target.value)} spellCheck={false} />
-        </Field>
-        <ErrorMessage message={error} />
-        <button type="submit" className={primaryButtonClass}>{label(locale, "Decode JWT", "解码 JWT")}</button>
-        <p className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-800">
-          {label(locale, "This decoder does not verify the signature or trust the token.", "此解码器不会验证签名，也不代表令牌可信。")}
-        </p>
-      </div>
-      <div className="space-y-4">
-        {result ? (
-          <>
-            <ResultBox title={label(locale, "Header", "Header")} value={JSON.stringify(result.header, null, 2)} locale={locale} />
-            <ResultBox
-              title={`${label(locale, "Payload", "Payload")}${result.expired ? ` · ${label(locale, "expired", "已过期")}` : ""}`}
-              value={JSON.stringify(result.payload, null, 2)}
-              locale={locale}
-            />
-          </>
-        ) : <EmptyResult locale={locale} />}
-      </div>
-    </form>
-  );
-}
-
 function UuidTool({ locale }: { locale: Locale }) {
   const [count, setCount] = useState(5);
   const [values, setValues] = useState<string[]>([]);
@@ -721,7 +671,7 @@ export default function WebToolWorkspace({ toolSlug, locale }: { toolSlug: WebTo
   else if (toolSlug === "open-graph-preview") content = <OpenGraphPreviewTool locale={locale} />;
   else if (toolSlug === "hreflang-generator") content = <HreflangTool locale={locale} />;
   else if (toolSlug === "ip-subnet-calculator") content = <SubnetTool locale={locale} />;
-  else if (toolSlug === "jwt-decoder") content = <JwtTool locale={locale} />;
+  else if (toolSlug === "jwt-decoder") content = <JwtDecoderPanel locale={locale} />;
   else if (toolSlug === "uuid-generator") content = <UuidTool locale={locale} />;
   else content = <HashTool locale={locale} />;
 

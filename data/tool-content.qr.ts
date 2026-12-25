@@ -44,7 +44,8 @@ export const QR_CONTENT: Record<string, ToolContent> = {
   "wifi-qr-code-generator": {
     privacyMode: "local",
     inputFormats: ["text(ssid/password)"],
-    outputFormats: ["png","svg","jpg"],
+    outputFormats: ["svg","png"],
+    maxFileSize: "Text only",
     relatedSlugs: ["url-qr-code-generator","vcard-qr-code-generator","qr-code-with-logo","bulk-qr-code-generator","qr-code-scanner"],
     intro: {
       en: "ToolConv's WiFi QR code generator encodes network credentials in the standard WIFI: scheme so a guest's phone camera can connect to the network with one tap — no password dictation required. You pick the authentication type (WPA/WPA2, WEP, or none for open networks), type the SSID and password, and optionally mark the network as hidden. The qrcode library then formats the string as WIFI:T:WPA;S:mynetwork;P:secret;H:true;; locally in your browser.\n\nBecause the password is the single most sensitive thing you can put in a QR code, this tool never transmits it. You can verify this by opening DevTools' Network tab — there are zero requests during generation. That makes it safe to print the code for a guest room or café even when the network uses a personal or enterprise-grade passphrase.",
@@ -307,8 +308,9 @@ export const QR_CONTENT: Record<string, ToolContent> = {
 
   "qr-code-with-logo": {
     privacyMode: "local",
-    inputFormats: ["text","png","jpg","jpeg"],
-    outputFormats: ["png","svg"],
+    inputFormats: ["text","png","jpg","jpeg","webp","svg"],
+    outputFormats: ["svg","png"],
+    maxFileSize: "2MB (Logo)",
     relatedSlugs: ["url-qr-code-generator","vcard-qr-code-generator","wifi-qr-code-generator","bulk-qr-code-generator","qr-code-scanner"],
     intro: {
       en: "ToolConv's QR-with-logo generator overlays a PNG or JPG logo in the center of a QR code while keeping the matrix scannable. The trick is to generate the underlying QR at error-correction level H (~30% data redundancy), which can tolerate a centered occlusion of up to ~20% of the matrix area, then composite the logo onto a Canvas pixel buffer locally.\n\nBecause the entire encode-and-composite pipeline runs in the browser via the qrcode library and Canvas 2D, your logo and your URL never leave the device — important for branded codes that point to internal tools or carry a company logo you'd rather not hand to a third-party API. A quiet-zone (the mandatory white margin around the matrix) is preserved automatically so the logo doesn't bleed into the data modules.",
@@ -345,8 +347,9 @@ export const QR_CONTENT: Record<string, ToolContent> = {
 
   "bulk-qr-code-generator": {
     privacyMode: "local",
-    inputFormats: ["csv","txt","xlsx"],
-    outputFormats: ["png","svg","zip"],
+    inputFormats: ["csv","txt"],
+    outputFormats: ["svg","png","zip"],
+    maxFileSize: "100 rows",
     relatedSlugs: ["url-qr-code-generator","qr-code-with-logo","vcard-qr-code-generator","printable-barcode-labels","barcode-generator"],
     intro: {
       en: "ToolConv's bulk QR code generator turns a CSV, TXT, or Excel file of URLs (or any text payloads) into a folder of individually-named QR images, zipped for one-click download. Each row's payload is encoded by the qrcode library locally — there is no server-side batch job, which matters when the list contains customer-specific links, internal IDs, or PII-bearing vCard records.\n\nYou map a column to the payload (e.g. the 'url' column) and optionally a second column to the output filename (e.g. 'id'), so the resulting ZIP contains 0001.png, 0002.png … or product-42.png, product-43.png, matching your catalog. A live preview shows the first few codes so you can verify formatting before generating the full batch of hundreds or thousands.",
@@ -366,10 +369,10 @@ export const QR_CONTENT: Record<string, ToolContent> = {
       { en: "Building a set of WiFi QR codes for multiple branch offices from a sheet.", zh: "从表格为多个分支机构批量生成 WiFi 二维码。" },
     ],
     features: [
-      { en: "CSV, TXT, and XLSX input with column-mapping for payload and filename.", zh: "支持 CSV、TXT、XLSX 输入，可按列映射数据与文件名。" },
-      { en: "Per-row encoding via qrcode library — no server batch job, all local.", zh: "逐行由 qrcode 库编码，无服务端批处理，全部本地。" },
-      { en: "One-click ZIP export of all generated PNG or SVG images.", zh: "一键 ZIP 导出全部生成的 PNG 或 SVG 图片。" },
-      { en: "Live preview of the first few codes before committing to the full batch.", zh: "批量生成前实时预览前几张二维码。" },
+      { en: "CSV and TXT import (one URL per line or name,url CSV rows, up to 100 rows) with UTF-8 BOM and Chinese header support.", zh: "支持 .csv / .txt 文件导入（每行一个 URL 或 name,url CSV，最多 100 条），兼容 UTF-8 BOM 与中文表头。" },
+      { en: "Outputs SVG or PNG (512px / 1024px) packaged into a single local ZIP archive.", zh: "支持输出 SVG 或 PNG（512px / 1024px）并本地打包为单个 ZIP 下载。" },
+      { en: "Progress indicator with a visible Cancel button that aborts cleanly without downloading a partial ZIP.", zh: "内置进度条与可见取消按钮，取消后不会下载不完整 ZIP。" },
+      { en: "100% local encoding via qrcode library — zero server uploads.", zh: "全程通过 qrcode 库在浏览器本地编码，零服务器上传。" },
     ],
     faq: [
       { q: { en: "How many QR codes can I generate at once?", zh: "一次能生成多少个二维码？" }, a: { en: "There is no fixed cap — the limit is your device's RAM. Modern laptops comfortably handle a few thousand codes per batch. For very large lists (10k+), split the file to keep the browser responsive.", zh: "没有硬性上限，受限于设备内存。主流笔记本可轻松处理数千张。若列表过万（10k+），建议拆分文件以保持浏览器流畅。" } },

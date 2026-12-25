@@ -27,9 +27,9 @@ export const IMAGE_CONTENT: Record<string, ToolContent> = {
       { en: "Batch-optimizing product photography exports from Lightroom before handing them to developers.", zh: "把 Lightroom 导出的商品图批量优化后再交付给前端开发。" },
     ],
     features: [
-      { en: "100% in-browser processing — files never leave your device.", zh: "全流程浏览器内处理，文件不出本机。" },
-      { en: "Per-format tuning: JPG quality slider, PNG palette reduction, WebP lossy/lossless toggle.", zh: "按格式分别调优：JPG 质量滑块、PNG 调色板缩减、WebP 有损/无损切换。" },
-      { en: "Batch mode with total-savings summary and one-click ZIP export.", zh: "批量模式，显示总节省体积并支持一键 ZIP 导出。" },
+      { en: "100% in-browser processing — supports drag-and-drop and Ctrl/Cmd+V clipboard image paste.", zh: "全流程浏览器内处理，支持拖拽上传与 Ctrl/Cmd+V 剪贴板粘贴图片。" },
+      { en: "Quality mode and Target file size (KB) mode with progress bar and Cancel button.", zh: "支持质量滑块与目标文件大小（KB）二分迭代模式，含进度条与取消按钮。" },
+      { en: "Interactive before/after comparison slider plus batch queue mode with cancel and ZIP export.", zh: "内置前后对比拉杆，支持批量队列压缩、随时取消与 ZIP 打包下载。" },
       { en: "EXIF metadata is stripped by default to further reduce size and remove GPS traces.", zh: "默认剥离 EXIF 元数据，进一步减小体积并去除 GPS 痕迹。" },
     ],
     faq: [
@@ -43,7 +43,7 @@ export const IMAGE_CONTENT: Record<string, ToolContent> = {
   },
   "image-resize": {
     privacyMode: "local",
-    inputFormats: ["jpg","jpeg","png","webp","gif"],
+    inputFormats: ["jpg","jpeg","png","webp"],
     outputFormats: ["jpg","png","webp"],
     maxFileSize: "50MB",
     relatedSlugs: ["image-compress","image-crop","instagram-grid","favicon-generator","image-collage"],
@@ -234,7 +234,7 @@ export const IMAGE_CONTENT: Record<string, ToolContent> = {
   "favicon-generator": {
     privacyMode: "local",
     inputFormats: ["jpg","jpeg","png","webp","svg"],
-    outputFormats: ["png","ico","svg"],
+    outputFormats: ["png","ico","zip"],
     maxFileSize: "20MB",
     relatedSlugs: ["image-resize","image-crop","image-compress","svg-editor","image-base64"],
     intro: {
@@ -272,7 +272,7 @@ export const IMAGE_CONTENT: Record<string, ToolContent> = {
   "screenshot-beautify": {
     privacyMode: "local",
     inputFormats: ["jpg","jpeg","png","webp"],
-    outputFormats: ["png","jpg"],
+    outputFormats: ["png"],
     maxFileSize: "30MB",
     relatedSlugs: ["image-resize","image-compress","image-collage","image-crop","image-watermark"],
     intro: {
@@ -386,7 +386,7 @@ export const IMAGE_CONTENT: Record<string, ToolContent> = {
   "instagram-grid": {
     privacyMode: "local",
     inputFormats: ["jpg","jpeg","png","webp"],
-    outputFormats: ["png","jpg"],
+    outputFormats: ["jpg","zip"],
     maxFileSize: "50MB",
     relatedSlugs: ["image-resize","image-crop","image-collage","image-compress","image-watermark"],
     intro: {
@@ -461,7 +461,7 @@ export const IMAGE_CONTENT: Record<string, ToolContent> = {
   },
   "svg-editor": {
     privacyMode: "local",
-    inputFormats: ["svg","png","jpg","jpeg"],
+    inputFormats: ["svg"],
     outputFormats: ["svg","png"],
     maxFileSize: "10MB",
     relatedSlugs: ["favicon-generator","image-base64","image-color-palette","image-resize","image-compress"],
@@ -483,10 +483,10 @@ export const IMAGE_CONTENT: Record<string, ToolContent> = {
       { en: "Rasterizing an SVG logo to 512×512 PNG for a favicon source.", zh: "把 SVG Logo 栅格化为 512×512 PNG，作为 favicon 源图。" },
     ],
     features: [
-      { en: "Dual-mode editing: visual panel plus live SVG markup editing.", zh: "双模式编辑：可视化面板加实时 SVG 标记编辑。" },
-      { en: "Optimizer strips unused defs, rounds coords, removes editor namespaces.", zh: "优化器清除未用 defs、圆整坐标、移除编辑器命名空间。" },
-      { en: "Multi-size preview (16/32/64/128) to verify small-size legibility.", zh: "多尺寸预览（16/32/64/128），验证小尺寸可读性。" },
-      { en: "Export as optimized SVG or rasterize to PNG at 1×/2×/4×.", zh: "导出为优化 SVG，或栅格化为 1×/2×/4× PNG。" },
+      { en: "Live SVG markup editing with undo/redo history and instant preview.", zh: "实时 SVG 代码编辑，支持撤销/重做历史与即时预览。" },
+      { en: "Optimizer with byte-size statistics showing before/after savings.", zh: "内置优化器并实时显示优化前后的字节统计与缩减比例。" },
+      { en: "Transparent background PNG export or white/custom backdrop rasterization.", zh: "支持透明底 PNG 导出或自定义背景色栅格化。" },
+      { en: "100% local processing via browser DOMParser — unreleased SVGs never leave your device.", zh: "基于浏览器 DOMParser 全程本地处理，未发布的 SVG 绝不离开本机。" },
     ],
     faq: [
       { q: { en: "Are my SVG files uploaded for editing?", zh: "编辑时 SVG 文件会被上传吗？" }, a: { en: "No. The SVG is parsed by the browser's DOMParser, edited in-memory, and re-serialized on export. Client logo files still under embargo never leave your device.", zh: "不会。SVG 由浏览器 DOMParser 解析、在内存中编辑、导出时重新序列化。尚处保密期的客户 Logo 始终不会离开你的设备。" } },

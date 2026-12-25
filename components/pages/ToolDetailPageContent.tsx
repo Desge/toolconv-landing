@@ -7,6 +7,7 @@ import { toolRoutePath } from "@/data/tools-registry";
 import { getWhitelistedRelatedTools } from "@/data/whitelist-tools";
 import { isFeaturedTool } from "@/data/featured-tools";
 import ToolCard from "@/components/tools/ToolCard";
+import RecentToolsCard from "@/components/tools/RecentToolsCard";
 import ToolErrorBoundary from "@/components/tools/ToolErrorBoundary";
 import ToolWorkspace from "@/components/tools/ToolWorkspace";
 import { JsonLd, breadcrumbSchema, faqSchema, howToSchema, softwareAppSchema } from "@/components/seo/JsonLd";
@@ -82,7 +83,7 @@ export default function ToolDetailPageContent({ tool, locale }: { tool: ToolInde
       </nav>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <section>
+        <section className="min-w-0">
           <div className="rounded border border-slate-200 bg-white p-5 md:p-6">
             <p className="text-sm font-bold uppercase tracking-wide text-teal-700">
               {category?.name[locale] || tool.category}
@@ -294,6 +295,8 @@ export default function ToolDetailPageContent({ tool, locale }: { tool: ToolInde
               ))}
             </div>
           </div>
+
+          <RecentToolsCard currentSlug={tool.slug} locale={locale} />
         </aside>
       </div>
     </div>

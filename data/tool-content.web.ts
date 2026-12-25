@@ -406,6 +406,9 @@ export const WEB_CONTENT: Record<string, ToolContent> = {
   },
   "jwt-decoder": {
     privacyMode: "local",
+    inputFormats: ["jwt"],
+    outputFormats: ["json"],
+    maxFileSize: "Text only",
     relatedSlugs: ["hash-generator", "uuid-generator", "ip-subnet-calculator", "meta-tag-generator", "http-header-checker"],
     intro: {
       en: "ToolConv's JWT decoder parses a JSON Web Token (JWS, the signed form used by almost every modern auth system) into its three base64url-encoded parts — header, payload, signature — and displays each as decoded JSON. It handles the standard JOSE algorithms (HS256, RS256, ES256, EdDSA) and reports the algorithm, key ID (kid), token type, issuer (iss), subject (sub), expiry (exp), and not-before (nbf) claims in a structured panel.\n\nEverything runs locally in your browser using the Web Crypto API and atob decoding — no token is ever transmitted, which matters because JWTs frequently carry the user's identity, session scope, and sometimes email. The decoder does not verify the signature (that requires the secret/public key, which it never asks for), but it does flag an expired exp, a not-yet-valid nbf, and malformed base64url segments that would cause a server to reject the token. It also renders the iat (issued-at) and exp as human-readable timestamps.",
@@ -425,11 +428,11 @@ export const WEB_CONTENT: Record<string, ToolContent> = {
       { en: "Checking the kid header to route token verification to the correct public key.", zh: "查看 kid 头，以便把令牌校验路由到正确的公钥。" },
     ],
     features: [
-      { en: "Decodes all three JWT segments: header, payload, signature (as hex).", zh: "解码 JWT 全部三段：header、payload、signature（十六进制）。" },
-      { en: "Supports HS256, RS256, ES256, EdDSA and other JOSE algorithms.", zh: "支持 HS256、RS256、ES256、EdDSA 等 JOSE 算法。" },
-      { en: "Structural claim panel: iss, sub, aud, exp, nbf, iat, kid, rendered as readable timestamps.", zh: "结构化声明面板：iss、sub、aud、exp、nbf、iat、kid，渲染为可读时间戳。" },
-      { en: "Flags expired exp, not-yet-valid nbf, and malformed base64url segments.", zh: "标记已过期 exp、未生效 nbf 及格式错误的 base64url 段。" },
-      { en: "100% local via Web Crypto API — tokens never leave your browser.", zh: "通过 Web Crypto API 100% 本地——令牌绝不离开浏览器。" },
+      { en: "Automatic decoding on paste with structured Header, Payload, and Signature panels.", zh: "粘贴即自动解码，结构化展示 Header、Payload 与 Signature。" },
+      { en: "Local timezone formatting plus live expiration / not-before countdown timers.", zh: "支持本地时间格式显示以及过期/生效时间实时倒计时。" },
+      { en: "Built-in bilingual descriptions for standard claims (iss, sub, aud, exp, nbf, iat, jti, kid, alg).", zh: "内置标准 Claim（iss、sub、aud、exp、nbf、iat、jti、kid、alg）中英双语说明。" },
+      { en: "Flags expired exp, not-yet-valid nbf, and malformed base64url segments without verifying signatures.", zh: "标记已过期 exp、未生效 nbf 与格式错误段（不校验签名）。" },
+      { en: "100% local in your browser — tokens never leave your device.", zh: "100% 浏览器本地解码，令牌绝不离开本机。" },
     ],
     faq: [
       { q: { en: "What are the three parts of a JWT?", zh: "JWT 的三段分别是什么？" }, a: { en: "A JWT (JWS form) has three base64url-encoded segments separated by dots: the header (JOSE metadata like alg and kid), the payload (the claims such as iss, sub, exp), and the signature (the cryptographic signature over header.payload using the algorithm in the header). The decoder splits and decodes each independently.", zh: "JWT（JWS 形式）由以点分隔的三段 base64url 组成：header（alg、kid 等 JOSE 元数据）、payload（iss、sub、exp 等声明）、signature（用 header 指定算法对 header.payload 生成的加密签名）。解码器分别拆分并解码每一段。" } },
