@@ -58,7 +58,7 @@ function optionsWithDefaults(options: DataProcessOptions): Required<DataProcessO
   return { ...DEFAULT_OPTIONS, ...options };
 }
 
-function parseJson(input: string): unknown {
+export function parseJson(input: string): unknown {
   try {
     return JSON.parse(input);
   } catch (error) {
@@ -86,12 +86,12 @@ function splitTwoDocuments(input: string, code = "missing-separator"): [string, 
   return [parts[0].trim(), parts.slice(1).join("\n---\n").trim()];
 }
 
-function pathLabel(path: Array<string | number>): string {
+export function pathLabel(path: Array<string | number>): string {
   if (path.length === 0) return "$";
   return `$${path.map((item) => typeof item === "number" ? `[${item}]` : `.${item}`).join("")}`;
 }
 
-function stableStringify(value: unknown): string {
+export function stableStringify(value: unknown): string {
   return JSON.stringify(sortObjectKeys(value));
 }
 
@@ -121,7 +121,7 @@ function parseScalar(value: string): string | number | boolean | null {
   return value;
 }
 
-function parseCsv(input: string, delimiter: string): string[][] {
+export function parseCsv(input: string, delimiter: string): string[][] {
   const rows: string[][] = [];
   let row: string[] = [];
   let field = "";
@@ -173,7 +173,7 @@ function csvEscape(value: unknown, delimiter: string): string {
   return text;
 }
 
-function stringifyCsv(rows: unknown[][], delimiter: string): string {
+export function stringifyCsv(rows: unknown[][], delimiter: string): string {
   return rows.map((row) => row.map((cell) => csvEscape(cell, delimiter)).join(delimiter)).join("\n");
 }
 
