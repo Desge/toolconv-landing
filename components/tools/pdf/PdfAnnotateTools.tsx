@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Locale } from "@/lib/locale";
+import { HandoffBanner } from "@/components/tools/HandoffBanner";
+import { usePdfHandoff } from "./usePdfHandoff";
 import {
   addPageNumbersToPdf,
   addTextAnnotationToPdf,
@@ -166,6 +168,8 @@ export function WatermarkPdfTool({ locale }: { locale: Locale }) {
       .catch(() => setFile({ ...item, status: "error" }));
   }, []);
 
+  const { handoffNotice: wmHandoff, dismissHandoff: dismissWmHandoff } = usePdfHandoff("watermark-pdf", chooseFile);
+
   const run = useCallback(async () => {
     if (!file) return;
     setIsProcessing(true);
@@ -196,6 +200,9 @@ export function WatermarkPdfTool({ locale }: { locale: Locale }) {
   return (
     <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
       <div className="space-y-4 rounded border border-slate-200 bg-slate-50 p-4">
+        {wmHandoff ? (
+          <HandoffBanner locale={locale} sourceSlug={wmHandoff.sourceSlug} filename={wmHandoff.filename} onDismiss={dismissWmHandoff} />
+        ) : null}
         {!file ? <FilePicker accept={pdfAccept} multiple={false} labelText={label(locale, "Choose one PDF", "选择一个 PDF")} onFiles={chooseFile} /> : null}
         {file ? <PdfFileList files={[file]} locale={locale} onRemove={() => { setFile(null); setResult(null); setActivePage(1); }} /> : null}
 
@@ -338,6 +345,8 @@ export function PageNumbersPdfTool({ locale }: { locale: Locale }) {
       .catch(() => setFile({ ...item, status: "error" }));
   }, []);
 
+  const { handoffNotice: pnHandoff, dismissHandoff: dismissPnHandoff } = usePdfHandoff("page-numbers", chooseFile);
+
   const run = useCallback(async () => {
     if (!file) return;
     setIsProcessing(true);
@@ -364,6 +373,9 @@ export function PageNumbersPdfTool({ locale }: { locale: Locale }) {
   return (
     <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
       <div className="space-y-4 rounded border border-slate-200 bg-slate-50 p-4">
+        {pnHandoff ? (
+          <HandoffBanner locale={locale} sourceSlug={pnHandoff.sourceSlug} filename={pnHandoff.filename} onDismiss={dismissPnHandoff} />
+        ) : null}
         {!file ? <FilePicker accept={pdfAccept} multiple={false} labelText={label(locale, "Choose one PDF", "选择一个 PDF")} onFiles={chooseFile} /> : null}
         {file ? <PdfFileList files={[file]} locale={locale} onRemove={() => { setFile(null); setResult(null); setActivePage(1); }} /> : null}
 

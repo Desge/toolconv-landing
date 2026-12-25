@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import type { Locale } from "@/lib/locale";
 import FileDropzone from "@/components/tools/FileDropzone";
+import { HandoffButtons } from "@/components/tools/HandoffButtons";
 import type { PdfCompressionLevel } from "@/lib/pdf-rendering";
 import type {
   ImagePdfInput,
@@ -113,7 +114,17 @@ export function FilePicker({
   );
 }
 
-export function ResultPanel({ result, locale, zipName }: { result: PdfProcessResult | null; locale: Locale; zipName: string }) {
+export function ResultPanel({
+  result,
+  locale,
+  zipName,
+  sourceSlug,
+}: {
+  result: PdfProcessResult | null;
+  locale: Locale;
+  zipName: string;
+  sourceSlug?: string;
+}) {
   const [isZipping, setIsZipping] = useState(false);
   if (!result) {
     return (
@@ -179,6 +190,20 @@ export function ResultPanel({ result, locale, zipName }: { result: PdfProcessRes
             </button>
           ))}
         </div>
+      ) : null}
+      {result.files.length === 1 && sourceSlug ? (
+        <HandoffButtons
+          locale={locale}
+          sourceSlug={sourceSlug}
+          getPayload={() => {
+            const single = result.files[0];
+            return {
+              blob: new Blob([single.data as unknown as BlobPart], { type: single.mime }),
+              filename: single.name,
+              mimeType: single.mime,
+            };
+          }}
+        />
       ) : null}
     </div>
   );

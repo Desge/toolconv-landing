@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { useCallback, useRef, useState } from "react";
 import type { Locale } from "@/lib/locale";
+import { HandoffBanner } from "@/components/tools/HandoffBanner";
 import { compressPdfByRasterizing, compressPdfToTargetSize, getPdfPageCount } from "@/lib/pdf-lazy";
 import type { PdfCompressionLevel } from "@/lib/pdf-rendering";
 import { parseTargetSizeMB, type PdfProcessResult } from "@/lib/pdf-processing";
+import { usePdfHandoff } from "./usePdfHandoff";
 import {
   FilePicker,
   PdfFileList,
@@ -62,6 +64,8 @@ export function CompressPdfTool({ locale }: { locale: Locale }) {
         setFile({ ...item, status: "error" });
       });
   }, [locale]);
+
+  const { handoffNotice, dismissHandoff } = usePdfHandoff("compress-pdf", chooseFile);
 
   const cancel = () => {
     abortRef.current?.abort();
@@ -128,6 +132,9 @@ export function CompressPdfTool({ locale }: { locale: Locale }) {
   return (
     <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
       <div className="space-y-4 rounded border border-slate-200 bg-slate-50 p-4">
+        {handoffNotice ? (
+          <HandoffBanner locale={locale} sourceSlug={handoffNotice.sourceSlug} filename={handoffNotice.filename} onDismiss={dismissHandoff} />
+        ) : null}
         {!file ? <FilePicker accept={pdfAccept} multiple={false} maxSizeMB={100} locale={locale} labelText={label(locale, "Choose one PDF", "选择一个 PDF")} onFiles={chooseFile} /> : null}
         {file ? <PdfFileList files={[file]} locale={locale} onRemove={() => { setFile(null); setResult(null); setError(""); setIsEncrypted(false); }} /> : null}
 

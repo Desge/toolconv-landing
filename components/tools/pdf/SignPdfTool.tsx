@@ -14,6 +14,8 @@ import {
   type Rect,
 } from "@/lib/pdf-processing";
 import { PdfPreviewPager, usePdfPreviewPages } from "./PdfPreviewFrame";
+import { HandoffBanner } from "@/components/tools/HandoffBanner";
+import { usePdfHandoff } from "./usePdfHandoff";
 import {
   FilePicker,
   PdfFileList,
@@ -104,6 +106,8 @@ export function SignPdfTool({ locale }: { locale: Locale }) {
       .then((pageCount) => setFile({ ...item, status: "ready", pageCount }))
       .catch(() => setFile({ ...item, status: "error" }));
   }, []);
+
+  const { handoffNotice, dismissHandoff } = usePdfHandoff("sign-pdf", chooseFile);
 
   const chooseSignatureImage = useCallback(async (newFiles: File[]) => {
     const selected = newFiles.find((item) => /image\/(png|jpeg)/.test(item.type) || /\.(png|jpe?g)$/i.test(item.name));
@@ -339,6 +343,9 @@ export function SignPdfTool({ locale }: { locale: Locale }) {
   return (
     <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
       <div className="space-y-4 rounded border border-slate-200 bg-slate-50 p-4">
+        {handoffNotice ? (
+          <HandoffBanner locale={locale} sourceSlug={handoffNotice.sourceSlug} filename={handoffNotice.filename} onDismiss={dismissHandoff} />
+        ) : null}
         {!file ? <FilePicker accept={pdfAccept} multiple={false} labelText={label(locale, "Choose one PDF", "选择一个 PDF")} onFiles={chooseFile} /> : null}
         {file ? <PdfFileList files={[file]} locale={locale} onRemove={() => { setFile(null); setPlacedRect(null); setResult(null); }} /> : null}
 

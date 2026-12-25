@@ -190,7 +190,7 @@ export function UnlockPdfTool({ locale }: { locale: Locale }) {
           {isProcessing ? label(locale, "Unlocking PDF...", "正在解锁 PDF...") : label(locale, "Unlock PDF", "解锁 PDF")}
         </button>
       </div>
-      <ResultPanel result={result} locale={locale} zipName={`${file ? safePdfName(file.file) : "unlocked"}.zip`} />
+      <ResultPanel result={result} locale={locale} sourceSlug="unlock-pdf" zipName={`${file ? safePdfName(file.file) : "unlocked"}.zip`} />
     </div>
   );
 }

@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Locale } from "@/lib/locale";
+import { HandoffBanner } from "@/components/tools/HandoffBanner";
+import { usePdfHandoff } from "./usePdfHandoff";
 import {
   getPdfPageCount,
   imagesToPdf,
@@ -162,7 +164,7 @@ export function MergePdfTool({ locale }: { locale: Locale }) {
           {isProcessing ? label(locale, "Merging...", "合并中...") : label(locale, "Merge PDFs", "合并 PDF")}
         </button>
       </div>
-      <ResultPanel result={result} locale={locale} zipName="merged-pdf.zip" />
+      <ResultPanel result={result} locale={locale} sourceSlug="merge-pdf" zipName="merged-pdf.zip" />
     </div>
   );
 }
@@ -402,7 +404,7 @@ export function JpgToPdfTool({ locale }: { locale: Locale }) {
           {isProcessing ? label(locale, "Creating PDF...", "正在创建 PDF...") : label(locale, "Create PDF", "创建 PDF")}
         </button>
       </div>
-      <ResultPanel result={result} locale={locale} zipName="images-pdf.zip" />
+      <ResultPanel result={result} locale={locale} sourceSlug="jpg-to-pdf" zipName="images-pdf.zip" />
     </div>
   );
 }
@@ -539,6 +541,8 @@ export function OrganizePdfTool({ locale }: { locale: Locale }) {
       .catch(() => setFile({ ...item, status: "error" }));
   }, []);
 
+  const { handoffNotice, dismissHandoff } = usePdfHandoff("organize-pdf", chooseFile);
+
   const handleExpressionChange = (value: string) => {
     setPageOrder(value);
     setResult(null);
@@ -628,6 +632,9 @@ export function OrganizePdfTool({ locale }: { locale: Locale }) {
   return (
     <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
       <div className="space-y-4 rounded border border-slate-200 bg-slate-50 p-4">
+        {handoffNotice ? (
+          <HandoffBanner locale={locale} sourceSlug={handoffNotice.sourceSlug} filename={handoffNotice.filename} onDismiss={dismissHandoff} />
+        ) : null}
         {!file ? <FilePicker accept={pdfAccept} multiple={false} labelText={label(locale, "Choose one PDF", "选择一个 PDF")} onFiles={chooseFile} /> : null}
         {file ? (
           <PdfFileList
@@ -739,7 +746,7 @@ export function OrganizePdfTool({ locale }: { locale: Locale }) {
           {isProcessing ? label(locale, "Organizing...", "整理中...") : label(locale, "Create Organized PDF", "生成整理后的 PDF")}
         </button>
       </div>
-      <ResultPanel result={result} locale={locale} zipName={`${file ? safePdfName(file.file) : "organized"}.zip`} />
+      <ResultPanel result={result} locale={locale} sourceSlug="organize-pdf" zipName={`${file ? safePdfName(file.file) : "organized"}.zip`} />
     </div>
   );
 }

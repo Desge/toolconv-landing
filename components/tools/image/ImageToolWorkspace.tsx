@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { buildFaviconHtmlSnippet } from "@/lib/favicon-pack";
 import type { Locale } from "@/lib/locale";
 import FileDropzone from "@/components/tools/FileDropzone";
+import { HandoffBanner } from "@/components/tools/HandoffBanner";
+import { consumeHandoff, handoffToFile } from "@/lib/tool-handoff";
 import {
   IMAGE_FORMATS,
   beautifyScreenshotFile,
@@ -84,6 +86,7 @@ export default function ImageToolWorkspace({
   const [result, setResult] = useState<ImageProcessResult | null>(null);
   const [error, setError] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
+  const [handoffNotice, setHandoffNotice] = useState<{ sourceSlug: string; filename: string } | null>(null);
 
   const [quality, setQuality] = useState(0.82);
   const [format, setFormat] = useState<ImageOutputFormat>("image/jpeg");
@@ -255,6 +258,15 @@ export default function ImageToolWorkspace({
       });
     }
   }, [clearOutputs, isZh, loadSingleSource, supportsBatch]);
+
+  useEffect(() => {
+    const payload = consumeHandoff(toolSlug);
+    if (!payload) return;
+    setHandoffNotice({ sourceSlug: payload.sourceSlug, filename: payload.filename });
+    void handleFiles([handoffToFile(payload)]);
+    // 仅在工具挂载时消费一次纯内存交接数据。
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [toolSlug]);
 
   const handleAddFiles = useCallback((moreFiles: File[]) => {
     if (!moreFiles.length) return;
@@ -473,6 +485,17 @@ export default function ImageToolWorkspace({
           />
         </label>
       </div>
+
+      {handoffNotice && (
+        <div className="mt-4">
+          <HandoffBanner
+            locale={locale}
+            sourceSlug={handoffNotice.sourceSlug}
+            filename={handoffNotice.filename}
+            onDismiss={() => setHandoffNotice(null)}
+          />
+        </div>
+      )}
 
       {files.length === 0 && (
         <div className="mt-5">

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Locale } from "@/lib/locale";
+import { HandoffButtons } from "@/components/tools/HandoffButtons";
 import {
   convertHeicFilesToPdf,
   getPdfPageCount,
@@ -509,6 +510,18 @@ export function HeicToPdfTool({ locale }: { locale: Locale }) {
             <button type="button" onClick={() => downloadOutput(result.files[0])} className="mt-3 rounded bg-emerald-700 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-800">
               {label(locale, "Download PDF", "下载 PDF")}
             </button>
+            <HandoffButtons
+              locale={locale}
+              sourceSlug="heic-to-pdf"
+              getPayload={() => {
+                const single = result.files[0];
+                return {
+                  blob: new Blob([single.data as unknown as BlobPart], { type: single.mime }),
+                  filename: single.name,
+                  mimeType: single.mime,
+                };
+              }}
+            />
           </div>
         ) : (
           <p className="rounded border border-slate-200 bg-slate-50 px-3 py-8 text-center text-sm text-slate-600">

@@ -322,7 +322,7 @@ export function CropPdfTool({ locale }: { locale: Locale }) {
           {isProcessing ? label(locale, "Cropping...", "裁剪中...") : label(locale, "Crop PDF", "裁剪 PDF")}
         </button>
       </div>
-      <ResultPanel result={result} locale={locale} zipName={`${file ? safePdfName(file.file) : "cropped"}.zip`} />
+      <ResultPanel result={result} locale={locale} sourceSlug="crop-pdf" zipName={`${file ? safePdfName(file.file) : "cropped"}.zip`} />
     </div>
   );
 }

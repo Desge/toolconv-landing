@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { HandoffButtons } from "@/components/tools/HandoffButtons";
 import { buildFaviconZipBytes, buildGridZipBytes } from "@/lib/favicon-pack";
 import {
   computeSizeDelta,
@@ -369,6 +370,16 @@ export function ImageResultPanels({
             ) : (
               <img src={result.url} alt={isZh ? "处理后的图片" : "Processed result"} className="max-h-[420px] w-full rounded object-contain" />
             )}
+
+            <HandoffButtons
+              locale={isZh ? "zh" : "en"}
+              sourceSlug={toolSlug}
+              getPayload={() => ({
+                blob: result.blob,
+                filename: outputFilename(file, downloadPrefix, format),
+                mimeType: result.blob.type || format,
+              })}
+            />
           </div>
         );
       })()}
