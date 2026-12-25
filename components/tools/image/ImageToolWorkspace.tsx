@@ -6,6 +6,8 @@ import type { Locale } from "@/lib/locale";
 import FileDropzone from "@/components/tools/FileDropzone";
 import { HandoffBanner } from "@/components/tools/HandoffBanner";
 import { consumeHandoff, handoffToFile } from "@/lib/tool-handoff";
+import { getPreference, setPreference } from "@/lib/tool-preferences";
+import { useImagePaste } from "./useImagePaste";
 import {
   IMAGE_FORMATS,
   beautifyScreenshotFile,
@@ -87,6 +89,7 @@ export default function ImageToolWorkspace({
   const [error, setError] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
   const [handoffNotice, setHandoffNotice] = useState<{ sourceSlug: string; filename: string } | null>(null);
+  const [pasteNotice, setPasteNotice] = useState(false);
 
   const [quality, setQuality] = useState(0.82);
   const [format, setFormat] = useState<ImageOutputFormat>("image/jpeg");
@@ -267,6 +270,21 @@ export default function ImageToolWorkspace({
     // 仅在工具挂载时消费一次纯内存交接数据。
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [toolSlug]);
+
+  useEffect(() => {
+    if (toolSlug !== "image-compress") return;
+    const savedFormat = getPreference("imageOutputFormat");
+    const savedQuality = getPreference("imageQuality");
+    if (savedFormat) setFormat(savedFormat);
+    if (savedQuality !== undefined) setQuality(savedQuality);
+  }, [toolSlug]);
+
+  const handlePastedImages = useCallback((pasted: File[]) => {
+    setPasteNotice(true);
+    void handleFiles(pasted);
+  }, [handleFiles]);
+
+  useImagePaste(handlePastedImages, toolSlug !== "image-collage");
 
   const handleAddFiles = useCallback((moreFiles: File[]) => {
     if (!moreFiles.length) return;
@@ -497,6 +515,15 @@ export default function ImageToolWorkspace({
         </div>
       )}
 
+      {pasteNotice && !handoffNotice && (
+        <div role="status" className="mt-4 flex items-center justify-between gap-2 rounded border border-teal-200 bg-teal-50 px-3 py-2 text-xs font-semibold text-teal-900">
+          <span>{isZh ? "已从剪贴板粘贴图片" : "Image pasted from clipboard"}</span>
+          <button type="button" onClick={() => setPasteNotice(false)} className="rounded border border-teal-300 bg-white px-2 py-0.5 text-xs font-bold text-teal-800 hover:bg-teal-100">
+            {isZh ? "关闭" : "Dismiss"}
+          </button>
+        </div>
+      )}
+
       {files.length === 0 && (
         <div className="mt-5">
           <FileDropzone
@@ -586,7 +613,11 @@ export default function ImageToolWorkspace({
                   <label className="mb-2 block text-sm font-bold text-slate-700">{isZh ? "输出格式" : "Output format"}</label>
                   <select
                     value={format}
-                    onChange={(event) => setFormat(event.target.value as ImageOutputFormat)}
+                    onChange={(event) => {
+                      const next = event.target.value as ImageOutputFormat;
+                      setFormat(next);
+                      if (toolSlug === "image-compress") setPreference("imageOutputFormat", next);
+                    }}
                     className="w-full rounded border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-800 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-100"
                   >
                     {IMAGE_FORMATS.map((item) => (
@@ -607,7 +638,11 @@ export default function ImageToolWorkspace({
                     max="1"
                     step="0.01"
                     value={quality}
-                    onChange={(event) => setQuality(Number(event.target.value))}
+                    onChange={(event) => {
+                      const next = Number(event.target.value);
+                      setQuality(next);
+                      if (toolSlug === "image-compress") setPreference("imageQuality", next);
+                    }}
                     className="w-full accent-teal-600"
                   />
                 </div>

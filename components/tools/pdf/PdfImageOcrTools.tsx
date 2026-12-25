@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Locale } from "@/lib/locale";
 import { HandoffButtons } from "@/components/tools/HandoffButtons";
+import { getPreference, setPreference } from "@/lib/tool-preferences";
 import {
   convertHeicFilesToPdf,
   getPdfPageCount,
@@ -100,6 +101,11 @@ export function PdfToImageTool({ locale, fixedFormat }: { locale: Locale; fixedF
   const [isProcessing, setIsProcessing] = useState(false);
   const allowFormatChoice = !fixedFormat;
   const extension = format === "jpg" ? "JPG" : "PNG";
+
+  useEffect(() => {
+    const savedScale = getPreference("pdfToJpgScale");
+    if (savedScale) setScale(savedScale);
+  }, []);
 
   // 为转换结果创建并正确回收 ObjectURL，避免内存泄漏。
   const previewUrls = useMemo(() => {
@@ -206,7 +212,15 @@ export function PdfToImageTool({ locale, fixedFormat }: { locale: Locale; fixedF
           <p className="mb-2 text-sm font-bold text-slate-700">{label(locale, "Resolution", "分辨率")}</p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {renderScales.map((item) => (
-              <button key={item} type="button" onClick={() => setScale(item)} className={scale === item ? activeCompactButtonClass : compactButtonClass}>
+              <button
+                key={item}
+                type="button"
+                onClick={() => {
+                  setScale(item);
+                  setPreference("pdfToJpgScale", item);
+                }}
+                className={scale === item ? activeCompactButtonClass : compactButtonClass}
+              >
                 {renderScaleLabel(item)}
               </button>
             ))}

@@ -26,14 +26,20 @@ interface RawSuggestion {
   labelZh: string;
 }
 
-// 源工具名称映射（用于目标工具页来源提示条展示）
+// 白名单工具名称映射（用于目标工具页来源提示条与最近使用列表展示）
 const TOOL_DISPLAY_NAMES: Record<string, { en: string; zh: string }> = {
   "merge-pdf": { en: "Merge PDF", zh: "合并 PDF" },
+  "split-pdf": { en: "Split PDF", zh: "拆分 PDF" },
   "unlock-pdf": { en: "Unlock PDF", zh: "解锁 PDF" },
   "organize-pdf": { en: "Organize PDF", zh: "整理 PDF 页面" },
+  "rotate-pdf": { en: "Rotate PDF", zh: "旋转 PDF" },
   "crop-pdf": { en: "Crop PDF", zh: "裁剪 PDF" },
+  "edit-pdf": { en: "Edit PDF", zh: "编辑 PDF" },
+  "ocr-pdf": { en: "OCR PDF", zh: "PDF OCR 识别" },
   "jpg-to-pdf": { en: "JPG to PDF", zh: "JPG 转 PDF" },
   "heic-to-pdf": { en: "HEIC to PDF", zh: "HEIC 转 PDF" },
+  "pdf-to-jpg": { en: "PDF to JPG", zh: "PDF 转 JPG" },
+  "pdf-to-word": { en: "PDF to Word", zh: "PDF 转 Word" },
   "compress-pdf": { en: "Compress PDF", zh: "压缩 PDF" },
   "page-numbers": { en: "Page Numbers", zh: "添加页码" },
   "watermark-pdf": { en: "Watermark PDF", zh: "PDF 水印" },
@@ -42,7 +48,24 @@ const TOOL_DISPLAY_NAMES: Record<string, { en: string; zh: string }> = {
   "image-compress": { en: "Image Compress", zh: "图片压缩" },
   "image-crop": { en: "Image Crop", zh: "图片裁剪" },
   "image-resize": { en: "Image Resize", zh: "图片缩放" },
+  "image-rotate": { en: "Image Rotate", zh: "图片旋转" },
   "image-watermark": { en: "Image Watermark", zh: "图片水印" },
+  "favicon-generator": { en: "Favicon Generator", zh: "Favicon 生成" },
+  "instagram-grid": { en: "Instagram Grid", zh: "九宫格切图" },
+  "screenshot-beautify": { en: "Screenshot Beautify", zh: "截图美化" },
+  "svg-editor": { en: "SVG Editor", zh: "SVG 编辑器" },
+  "video-to-gif": { en: "Video to GIF", zh: "视频转 GIF" },
+  "bulk-qr-code-generator": { en: "Bulk QR Generator", zh: "批量二维码" },
+  "qr-code-with-logo": { en: "QR with Logo", zh: "带 Logo 二维码" },
+  "wifi-qr-code-generator": { en: "Wi-Fi QR Code", zh: "Wi-Fi 二维码" },
+  "csv-merge": { en: "CSV Merge", zh: "合并 CSV" },
+  "csv-remove-duplicates": { en: "CSV Deduplicate", zh: "CSV 去重" },
+  "csv-viewer": { en: "CSV Viewer", zh: "CSV 查看器" },
+  "json-diff": { en: "JSON Diff", zh: "JSON 对比" },
+  "json-formatter-validator": { en: "JSON Formatter", zh: "JSON 格式化" },
+  "sql-formatter": { en: "SQL Formatter", zh: "SQL 格式化" },
+  "regex-tester": { en: "Regex Tester", zh: "正则测试" },
+  "jwt-decoder": { en: "JWT Decoder", zh: "JWT 解码器" },
 };
 
 // 严格限定为白名单内的跨工具「继续处理」链路。

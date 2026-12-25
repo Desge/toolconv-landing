@@ -7,6 +7,7 @@ import { toolRoutePath } from "@/data/tools-registry";
 import { getWhitelistedRelatedTools } from "@/data/whitelist-tools";
 import { isFeaturedTool } from "@/data/featured-tools";
 import ToolCard from "@/components/tools/ToolCard";
+import RecentToolsCard from "@/components/tools/RecentToolsCard";
 import ToolErrorBoundary from "@/components/tools/ToolErrorBoundary";
 import ToolWorkspace from "@/components/tools/ToolWorkspace";
 import { JsonLd, breadcrumbSchema, faqSchema, howToSchema, softwareAppSchema } from "@/components/seo/JsonLd";
@@ -294,6 +295,8 @@ export default function ToolDetailPageContent({ tool, locale }: { tool: ToolInde
               ))}
             </div>
           </div>
+
+          <RecentToolsCard currentSlug={tool.slug} locale={locale} />
         </aside>
       </div>
     </div>

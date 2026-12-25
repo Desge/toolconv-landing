@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Locale } from "@/lib/locale";
 import { HandoffBanner } from "@/components/tools/HandoffBanner";
 import { compressPdfByRasterizing, compressPdfToTargetSize, getPdfPageCount } from "@/lib/pdf-lazy";
 import type { PdfCompressionLevel } from "@/lib/pdf-rendering";
 import { parseTargetSizeMB, type PdfProcessResult } from "@/lib/pdf-processing";
+import { getPreference, setPreference } from "@/lib/tool-preferences";
 import { usePdfHandoff } from "./usePdfHandoff";
 import {
   FilePicker,
@@ -40,6 +41,23 @@ export function CompressPdfTool({ locale }: { locale: Locale }) {
   const [isEncrypted, setIsEncrypted] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    const savedMode = getPreference("pdfCompressMode");
+    const savedPreset = getPreference("pdfCompressPreset");
+    if (savedMode) setMode(savedMode);
+    if (savedPreset) setLevel(savedPreset);
+  }, []);
+
+  const chooseMode = (next: "preset" | "target") => {
+    setMode(next);
+    setPreference("pdfCompressMode", next);
+  };
+
+  const chooseLevel = (next: PdfCompressionLevel) => {
+    setLevel(next);
+    setPreference("pdfCompressPreset", next);
+  };
 
   const chooseFile = useCallback((newFiles: File[]) => {
     const selected = findPdf(newFiles);
@@ -141,10 +159,10 @@ export function CompressPdfTool({ locale }: { locale: Locale }) {
         <div>
           <p className="mb-2 text-sm font-bold text-slate-700">{label(locale, "Compression mode", "压缩模式")}</p>
           <div className="grid gap-2 sm:grid-cols-2">
-            <button type="button" onClick={() => setMode("preset")} className={mode === "preset" ? activeCompactButtonClass : compactButtonClass}>
+            <button type="button" onClick={() => chooseMode("preset")} className={mode === "preset" ? activeCompactButtonClass : compactButtonClass}>
               {label(locale, "Preset levels", "预设档位")}
             </button>
-            <button type="button" onClick={() => setMode("target")} className={mode === "target" ? activeCompactButtonClass : compactButtonClass}>
+            <button type="button" onClick={() => chooseMode("target")} className={mode === "target" ? activeCompactButtonClass : compactButtonClass}>
               {label(locale, "Target file size (MB)", "目标文件大小 (MB)")}
             </button>
           </div>
@@ -155,7 +173,7 @@ export function CompressPdfTool({ locale }: { locale: Locale }) {
             <p className="mb-2 text-sm font-bold text-slate-700">{label(locale, "Compression level", "压缩级别")}</p>
             <div className="grid gap-2 sm:grid-cols-3">
               {compressionLevels.map((item) => (
-                <button key={item} type="button" onClick={() => setLevel(item)} className={level === item ? activeCompactButtonClass : compactButtonClass}>
+                <button key={item} type="button" onClick={() => chooseLevel(item)} className={level === item ? activeCompactButtonClass : compactButtonClass}>
                   {compressionLevelLabel(locale, item)}
                 </button>
               ))}

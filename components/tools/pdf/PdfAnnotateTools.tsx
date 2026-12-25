@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Locale } from "@/lib/locale";
 import { HandoffBanner } from "@/components/tools/HandoffBanner";
+import { getPreference, setPreference } from "@/lib/tool-preferences";
 import { usePdfHandoff } from "./usePdfHandoff";
 import {
   addPageNumbersToPdf,
@@ -94,6 +95,13 @@ export function WatermarkPdfTool({ locale }: { locale: Locale }) {
   const preview = usePdfPreviewPages(file?.file || null, activePage, 1.0);
   const overlayCanvasRef = useRef<HTMLCanvasElement>(null);
   const hasNonWinAnsi = findNonWinAnsiChars(text).length > 0;
+
+  useEffect(() => {
+    const savedOpacity = getPreference("watermarkOpacity");
+    if (savedOpacity !== undefined) {
+      setOpacity(Math.min(0.8, Math.max(0.05, savedOpacity)));
+    }
+  }, []);
 
   const debouncedParams = useDebouncedValue(
     { text, opacity, fontSize, fontFamily, rotation, position, color },
@@ -248,7 +256,19 @@ export function WatermarkPdfTool({ locale }: { locale: Locale }) {
         <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_140px]">
           <label>
             <span className="mb-2 block text-sm font-bold text-slate-700">{label(locale, "Opacity", "透明度")} · {opacity.toFixed(2)}</span>
-            <input className="w-full accent-teal-600" type="range" min={0.05} max={0.8} step={0.01} value={opacity} onChange={(event) => setOpacity(Number(event.target.value))} />
+            <input
+              className="w-full accent-teal-600"
+              type="range"
+              min={0.05}
+              max={0.8}
+              step={0.01}
+              value={opacity}
+              onChange={(event) => {
+                const next = Number(event.target.value);
+                setOpacity(next);
+                setPreference("watermarkOpacity", next);
+              }}
+            />
           </label>
           <label>
             <span className="mb-2 block text-sm font-bold text-slate-700">{label(locale, "Color", "颜色")}</span>
