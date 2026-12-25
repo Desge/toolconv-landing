@@ -7,14 +7,12 @@ import {
   IMAGE_FORMATS,
   beautifyScreenshotFile,
   compressImageFile,
-  createImageCollage,
   cropImageFile,
   downloadBlob,
   extractImagePalette,
   flipImageFile,
   formatFileSize,
   generateFavicons,
-  getImageExtension,
   loadImageFromFile,
   resizeImageFile,
   rotateImageFile,
@@ -27,72 +25,20 @@ import {
   type ImageProcessResult,
   type ImageTileResult,
   type LoadedImage,
-  type ScreenshotBeautifyOptions,
-  type WatermarkOptions,
 } from "@/lib/image-processing";
-
-type RotateMode = "rotate-90" | "rotate-180" | "rotate-270" | "flip-horizontal" | "flip-vertical";
-type WatermarkPosition = WatermarkOptions["position"];
-
-const SCREENSHOT_BACKGROUNDS: ScreenshotBeautifyOptions["background"][] = [
-  { from: "#0f766e", to: "#14b8a6" },
-  { from: "#2563eb", to: "#7c3aed" },
-  { from: "#f97316", to: "#db2777" },
-  { from: "#111827", to: "#475569" },
-  { from: "#059669", to: "#84cc16" },
-  { from: "#f8fafc", to: "#cbd5e1" },
-];
-
-const WATERMARK_COLORS = ["#ffffff", "#0f172a", "#14b8a6", "#2563eb", "#dc2626", "#f59e0b"];
-
-const INSTAGRAM_GRID_LAYOUTS = [
-  { labelEn: "3 x 3 Grid (9 posts)", labelZh: "3 x 3 九宫格", cols: 3, rows: 3 },
-  { labelEn: "3 x 2 Grid (6 posts)", labelZh: "3 x 2 网格", cols: 3, rows: 2 },
-  { labelEn: "3 x 1 Row (3 posts)", labelZh: "3 x 1 横排", cols: 3, rows: 1 },
-  { labelEn: "2 x 2 Grid (4 posts)", labelZh: "2 x 2 网格", cols: 2, rows: 2 },
-  { labelEn: "2 x 1 Row (2 posts)", labelZh: "2 x 1 横排", cols: 2, rows: 1 },
-];
-
-const COLLAGE_LAYOUTS = [
-  { labelEn: "2 Photos", labelZh: "2 张图片", cols: 2, rows: 1 },
-  { labelEn: "3 Photos", labelZh: "3 张图片", cols: 3, rows: 1 },
-  { labelEn: "4 Grid", labelZh: "4 宫格", cols: 2, rows: 2 },
-  { labelEn: "6 Grid", labelZh: "6 宫格", cols: 3, rows: 2 },
-  { labelEn: "9 Grid", labelZh: "9 宫格", cols: 3, rows: 3 },
-];
-
-const COLLAGE_COLORS = ["#ffffff", "#f8fafc", "#e2e8f0", "#0f172a", "#14b8a6", "#f97316", "#fce7f3", "#dbeafe"];
-
-function revokeResult(result: ImageProcessResult | null) {
-  if (result) URL.revokeObjectURL(result.url);
-}
-
-function revokeTiles(tiles: ImageTileResult[]) {
-  tiles.forEach((tile) => URL.revokeObjectURL(tile.url));
-}
-
-function revokeSources(sources: LoadedImage[]) {
-  sources.forEach((item) => URL.revokeObjectURL(item.url));
-}
-
-function readFileAsDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result || ""));
-    reader.onerror = () => reject(new Error("File read failed"));
-    reader.readAsDataURL(file);
-  });
-}
-
-function outputFilename(file: File, prefix: string, format: ImageOutputFormat) {
-  return `${prefix}-${file.name.replace(/\.[^.]+$/, "")}${getImageExtension(format)}`;
-}
-
-function formatFromFile(file: File): ImageOutputFormat {
-  if (file.type === "image/png") return "image/png";
-  if (file.type === "image/webp") return "image/webp";
-  return "image/jpeg";
-}
+import ImageCollageTool from "./ImageCollageTool";
+import { ImageResultPanels } from "./ImageResultPanels";
+import {
+  INSTAGRAM_GRID_LAYOUTS,
+  SCREENSHOT_BACKGROUNDS,
+  WATERMARK_COLORS,
+  formatFromFile,
+  readFileAsDataUrl,
+  revokeResult,
+  revokeTiles,
+  type RotateMode,
+  type WatermarkPosition,
+} from "./shared";
 
 export default function ImageToolWorkspace({
   locale,
@@ -133,13 +79,6 @@ export default function ImageToolWorkspace({
   const [screenshotBgIndex, setScreenshotBgIndex] = useState(0);
   const [gridLayoutIndex, setGridLayoutIndex] = useState(0);
   const [gridTiles, setGridTiles] = useState<ImageTileResult[]>([]);
-  const [collageFiles, setCollageFiles] = useState<File[]>([]);
-  const [collageSources, setCollageSources] = useState<LoadedImage[]>([]);
-  const [collageResult, setCollageResult] = useState<ImageProcessResult | null>(null);
-  const [collageLayoutIndex, setCollageLayoutIndex] = useState(2);
-  const [collageSpacing, setCollageSpacing] = useState(8);
-  const [collageBg, setCollageBg] = useState("#ffffff");
-  const [collageFormat, setCollageFormat] = useState<ImageOutputFormat>("image/png");
 
   const title = useMemo(() => {
     if (toolSlug === "image-resize") return isZh ? "图片尺寸调整" : "Image Resizer";
@@ -221,10 +160,6 @@ export default function ImageToolWorkspace({
     setGridTiles((previous) => {
       revokeTiles(previous);
       return [];
-    });
-    setCollageResult((previous) => {
-      revokeResult(previous);
-      return null;
     });
   }, [clearResult]);
 
@@ -389,60 +324,6 @@ export default function ImageToolWorkspace({
     }, "image/png");
   }, [paletteColors]);
 
-  const clearCollage = useCallback(() => {
-    revokeSources(collageSources);
-    setCollageSources([]);
-    setCollageFiles([]);
-    setCollageResult((previous) => {
-      revokeResult(previous);
-      return null;
-    });
-  }, [collageSources]);
-
-  const handleCollageFiles = useCallback(async (selectedFiles: FileList | File[]) => {
-    const nextFiles = Array.from(selectedFiles).filter((item) => item.type.startsWith("image/"));
-    if (nextFiles.length === 0) return;
-    setError("");
-    clearCollage();
-
-    try {
-      const loaded = await Promise.all(nextFiles.map(loadImageFromFile));
-      setCollageFiles(nextFiles);
-      setCollageSources(loaded);
-    } catch {
-      setError(isZh ? "有图片读取失败，请换一组图片重试。" : "One or more images could not be read. Try another set.");
-    }
-  }, [clearCollage, isZh]);
-
-  const selectedCollageLayout = COLLAGE_LAYOUTS[collageLayoutIndex];
-  const collageCapacity = selectedCollageLayout.cols * selectedCollageLayout.rows;
-
-  const generateCollage = useCallback(async () => {
-    if (collageSources.length === 0) return;
-    setError("");
-    setIsProcessing(true);
-    setCollageResult((previous) => {
-      revokeResult(previous);
-      return null;
-    });
-
-    try {
-      const nextResult = await createImageCollage(collageSources, {
-        cols: selectedCollageLayout.cols,
-        rows: selectedCollageLayout.rows,
-        spacing: collageSpacing,
-        background: collageBg,
-        format: collageFormat,
-        quality,
-      });
-      setCollageResult(nextResult);
-    } catch {
-      setError(isZh ? "拼贴生成失败，请检查图片文件。" : "Collage generation failed. Check the image files.");
-    } finally {
-      setIsProcessing(false);
-    }
-  }, [collageBg, collageFormat, collageSources, collageSpacing, isZh, quality, selectedCollageLayout.cols, selectedCollageLayout.rows]);
-
   const downloadPrefix = toolSlug === "remove-exif"
     ? "clean"
     : toolSlug === "image-rotate"
@@ -455,174 +336,12 @@ export default function ImageToolWorkspace({
 
   if (toolSlug === "image-collage") {
     return (
-      <section id="tool-workspace" className="mt-5 rounded border border-teal-200 bg-white p-5 shadow-sm md:p-6">
-        <div className="flex flex-col gap-2 border-b border-slate-200 pb-4 md:flex-row md:items-end md:justify-between">
-          <div>
-            <p className="text-sm font-bold uppercase tracking-wide text-teal-700">
-              {isZh ? "浏览器本地运行" : "Runs in your browser"}
-            </p>
-            <h2 className="mt-1 text-2xl font-black tracking-tight text-slate-950">{title}</h2>
-            <p className="mt-2 text-sm leading-6 text-slate-600">{helperText}</p>
-          </div>
-          <label className="inline-flex cursor-pointer items-center justify-center rounded bg-teal-700 px-4 py-2 text-sm font-bold text-white hover:bg-teal-800">
-            {collageFiles.length > 0 ? (isZh ? "更换图片" : "Change images") : (isZh ? "选择图片" : "Choose images")}
-            <input
-              type="file"
-              accept="image/*"
-              multiple
-              className="hidden"
-              onChange={(event) => event.target.files && handleCollageFiles(event.target.files)}
-            />
-          </label>
-        </div>
-
-        {collageFiles.length === 0 && (
-          <div className="mt-5">
-            <FileDropzone
-              accept="image/*"
-              multiple
-              labelText={isZh ? "拖放或选择多张图片" : "Drop or choose multiple images"}
-              helperText={isZh ? "图片会在浏览器本地拼接，不上传服务器。" : "Images are combined locally in this browser."}
-              onFiles={(files) => void handleCollageFiles(files)}
-            />
-          </div>
-        )}
-
-        {collageFiles.length > 0 && (
-          <div className="mt-5 space-y-5">
-            <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
-              <div className="rounded border border-slate-200 bg-slate-50 p-3">
-                <div className="mb-3 flex items-center justify-between gap-3">
-                  <p className="text-sm font-black text-slate-950">
-                    {collageFiles.length} {isZh ? "张图片" : collageFiles.length === 1 ? "image" : "images"}
-                  </p>
-                  <button type="button" onClick={clearCollage} className="text-sm font-bold text-teal-700 hover:text-teal-900">
-                    {isZh ? "清空" : "Clear"}
-                  </button>
-                </div>
-                <div className="grid grid-cols-3 gap-2 md:grid-cols-4">
-                  {collageSources.map((item, index) => (
-                    <div key={item.url} className={`rounded border bg-white p-1 ${index >= collageCapacity ? "opacity-45" : "border-slate-200"}`}>
-                      <img src={item.url} alt={collageFiles[index]?.name || `image-${index + 1}`} className="aspect-square w-full rounded object-cover" />
-                      <p className="mt-1 truncate text-[11px] font-semibold text-slate-500">{index + 1}. {collageFiles[index]?.name}</p>
-                    </div>
-                  ))}
-                </div>
-                <p className="mt-3 text-xs leading-5 text-slate-600">
-                  {collageFiles.length > collageCapacity
-                    ? (isZh ? `当前布局只使用前 ${collageCapacity} 张图片。` : `This layout uses the first ${collageCapacity} images.`)
-                    : (isZh ? `当前布局最多容纳 ${collageCapacity} 张图片。` : `This layout fits up to ${collageCapacity} images.`)}
-                </p>
-              </div>
-
-              <div className="space-y-4 rounded border border-slate-200 bg-white p-4">
-                <label className="block">
-                  <span className="mb-2 block text-sm font-bold text-slate-700">{isZh ? "布局" : "Layout"}</span>
-                  <select
-                    value={collageLayoutIndex}
-                    onChange={(event) => setCollageLayoutIndex(Number(event.target.value))}
-                    className="w-full rounded border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-800 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-100"
-                  >
-                    {COLLAGE_LAYOUTS.map((layout, index) => (
-                      <option key={layout.labelEn} value={index}>{isZh ? layout.labelZh : layout.labelEn}</option>
-                    ))}
-                  </select>
-                </label>
-
-                <label className="block">
-                  <span className="mb-2 block text-sm font-bold text-slate-700">{isZh ? "输出格式" : "Output format"}</span>
-                  <select
-                    value={collageFormat}
-                    onChange={(event) => setCollageFormat(event.target.value as ImageOutputFormat)}
-                    className="w-full rounded border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-800"
-                  >
-                    {IMAGE_FORMATS.map((item) => (
-                      <option key={item.value} value={item.value}>{item.label}</option>
-                    ))}
-                  </select>
-                </label>
-
-                <div>
-                  <label className="mb-2 block text-sm font-bold text-slate-700">
-                    {isZh ? "间距" : "Spacing"} · {collageSpacing}px
-                  </label>
-                  <input
-                    type="range"
-                    min="0"
-                    max="48"
-                    value={collageSpacing}
-                    onChange={(event) => setCollageSpacing(Number(event.target.value))}
-                    className="w-full accent-teal-600"
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-2 block text-sm font-bold text-slate-700">
-                    {isZh ? "质量" : "Quality"} · {Math.round(quality * 100)}%
-                  </label>
-                  <input
-                    type="range"
-                    min="0.1"
-                    max="1"
-                    step="0.01"
-                    value={quality}
-                    onChange={(event) => setQuality(Number(event.target.value))}
-                    className="w-full accent-teal-600"
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-2 block text-sm font-bold text-slate-700">{isZh ? "背景色" : "Background"}</label>
-                  <div className="flex flex-wrap gap-2">
-                    {COLLAGE_COLORS.map((color) => (
-                      <button
-                        key={color}
-                        type="button"
-                        aria-label={color}
-                        onClick={() => setCollageBg(color)}
-                        className={`h-9 w-9 rounded border ${collageBg === color ? "border-teal-600 ring-2 ring-teal-100" : "border-slate-300"}`}
-                        style={{ backgroundColor: color }}
-                      />
-                    ))}
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={generateCollage}
-                  disabled={isProcessing}
-                  className="w-full rounded bg-teal-700 px-4 py-3 text-sm font-black text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  {isProcessing ? (isZh ? "处理中..." : "Processing...") : actionLabel}
-                </button>
-              </div>
-            </div>
-
-            {error && <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p>}
-
-            {collageResult && (
-              <div className="rounded border border-slate-200 bg-slate-50 p-4">
-                <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                  <div>
-                    <p className="text-sm font-black text-slate-950">{isZh ? "拼贴结果" : "Collage result"}</p>
-                    <p className="mt-1 text-sm text-slate-600">
-                      {collageResult.width} x {collageResult.height}px · {formatFileSize(collageResult.blob.size)}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => downloadBlob(collageResult.blob, `collage${getImageExtension(collageFormat)}`)}
-                    className="rounded bg-slate-950 px-4 py-2 text-sm font-bold text-white hover:bg-slate-800"
-                  >
-                    {isZh ? "下载拼贴" : "Download collage"}
-                  </button>
-                </div>
-                <img src={collageResult.url} alt={isZh ? "拼贴结果" : "Collage result"} className="mt-4 max-h-[560px] w-full rounded object-contain" />
-              </div>
-            )}
-          </div>
-        )}
-      </section>
+      <ImageCollageTool
+        locale={locale}
+        title={title}
+        helperText={helperText}
+        actionLabel={actionLabel}
+      />
     );
   }
 
@@ -1039,213 +758,27 @@ export default function ImageToolWorkspace({
 
           {error && <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p>}
 
-          {paletteColors.length > 0 && (
-            <div className="rounded border border-slate-200 bg-slate-50 p-4">
-              <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-                <div>
-                  <p className="text-sm font-black text-slate-950">{isZh ? "提取的颜色" : "Extracted colors"}</p>
-                  <p className="mt-1 text-sm text-slate-600">
-                    {paletteColors.length} {isZh ? "个主色，可点击复制色值。" : "dominant colors. Click a swatch to copy."}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={downloadPalettePng}
-                  className="rounded bg-slate-950 px-4 py-2 text-sm font-bold text-white hover:bg-slate-800"
-                >
-                  {isZh ? "下载调色板" : "Download palette"}
-                </button>
-              </div>
-              <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-                {paletteColors.map((color) => (
-                  <button
-                    key={color.hex}
-                    type="button"
-                    onClick={() => copyText(color.hex, color.hex)}
-                    className="flex items-center gap-3 rounded border border-slate-200 bg-white p-2 text-left hover:border-teal-300"
-                  >
-                    <span className="h-10 w-12 rounded border border-slate-200" style={{ backgroundColor: color.hex }} />
-                    <span>
-                      <span className="block font-mono text-sm font-bold text-slate-900">{color.hex}</span>
-                      <span className="text-xs text-slate-500">rgb({color.rgb.join(", ")})</span>
-                    </span>
-                  </button>
-                ))}
-              </div>
-              {copiedValue && (
-                <p className="mt-3 text-xs font-semibold text-teal-700">
-                  {isZh ? `已复制 ${copiedValue}` : `Copied ${copiedValue}`}
-                </p>
-              )}
-            </div>
-          )}
-
-          {base64Text && file && (
-            <div className="rounded border border-slate-200 bg-slate-50 p-4">
-              <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-                <div>
-                  <p className="text-sm font-black text-slate-950">Base64 Data URI</p>
-                  <p className="mt-1 text-sm text-slate-600">
-                    {formatFileSize(file.size)} · +{base64Overhead}% {isZh ? "编码体积" : "encoded size"}
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={() => copyText(base64Text, "Data URI")}
-                    className="rounded bg-slate-950 px-4 py-2 text-sm font-bold text-white hover:bg-slate-800"
-                  >
-                    {isZh ? "复制 Data URI" : "Copy Data URI"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => downloadBlob(new Blob([base64Text], { type: "text/plain" }), "image-base64.txt")}
-                    className="rounded border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:border-teal-300 hover:text-teal-700"
-                  >
-                    {isZh ? "下载文本" : "Download text"}
-                  </button>
-                </div>
-              </div>
-              {copiedValue && (
-                <p className="mt-3 text-xs font-semibold text-teal-700">
-                  {isZh ? `已复制 ${copiedValue}` : `Copied ${copiedValue}`}
-                </p>
-              )}
-              <textarea
-                value={base64Text}
-                readOnly
-                rows={5}
-                className="mt-4 w-full rounded border border-slate-200 bg-white p-3 font-mono text-xs leading-5 text-slate-700"
-              />
-              <div className="mt-4 grid gap-3 md:grid-cols-2">
-                {[
-                  { label: "HTML", value: htmlSnippet },
-                  { label: "CSS", value: cssSnippet },
-                ].map((snippet) => (
-                  <div key={snippet.label} className="rounded border border-slate-200 bg-white p-3">
-                    <div className="mb-2 flex items-center justify-between">
-                      <p className="text-xs font-black uppercase text-slate-500">{snippet.label}</p>
-                      <button
-                        type="button"
-                        onClick={() => copyText(snippet.value, snippet.label)}
-                        className="text-xs font-bold text-teal-700 hover:text-teal-900"
-                      >
-                        {isZh ? "复制" : "Copy"}
-                      </button>
-                    </div>
-                    <pre className="max-h-28 overflow-auto whitespace-pre-wrap break-all text-xs text-slate-600">{snippet.value}</pre>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {favicons.length > 0 && (
-            <div className="rounded border border-slate-200 bg-slate-50 p-4">
-              <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-                <div>
-                  <p className="text-sm font-black text-slate-950">{isZh ? "生成的图标" : "Generated icons"}</p>
-                  <p className="mt-1 text-sm text-slate-600">
-                    {favicons.length} {isZh ? "个常用尺寸，点击任意尺寸下载。" : "common sizes. Click any size to download."}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => copyText(faviconHtmlSnippet, "HTML")}
-                  className="rounded bg-slate-950 px-4 py-2 text-sm font-bold text-white hover:bg-slate-800"
-                >
-                  {isZh ? "复制 head 代码" : "Copy head code"}
-                </button>
-              </div>
-              {copiedValue && (
-                <p className="mt-3 text-xs font-semibold text-teal-700">
-                  {isZh ? `已复制 ${copiedValue}` : `Copied ${copiedValue}`}
-                </p>
-              )}
-              <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
-                {favicons.map((icon) => (
-                  <button
-                    key={icon.size}
-                    type="button"
-                    onClick={() => downloadBlob(icon.blob, icon.filename)}
-                    className="flex flex-col items-center gap-2 rounded border border-slate-200 bg-white p-3 hover:border-teal-300 hover:text-teal-700"
-                  >
-                    <img src={icon.url} alt={`${icon.size} x ${icon.size}`} className="h-10 w-10 object-contain" />
-                    <span className="text-xs font-bold text-slate-700">{icon.size} x {icon.size}</span>
-                  </button>
-                ))}
-              </div>
-              <div className="mt-4 rounded border border-slate-200 bg-white p-3">
-                <p className="mb-2 text-xs font-black uppercase text-slate-500">{isZh ? "HTML 片段" : "HTML snippet"}</p>
-                <pre className="max-h-36 overflow-auto whitespace-pre-wrap break-all text-xs text-slate-600">{faviconHtmlSnippet}</pre>
-              </div>
-            </div>
-          )}
-
-          {gridTiles.length > 0 && (
-            <div className="rounded border border-slate-200 bg-slate-50 p-4">
-              <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-                <div>
-                  <p className="text-sm font-black text-slate-950">{isZh ? "切片结果" : "Grid tiles"}</p>
-                  <p className="mt-1 text-sm text-slate-600">
-                    {gridTiles.length} {isZh ? "张切片，建议按编号顺序发布。" : "tiles. Post in numeric order."}
-                  </p>
-                </div>
-              </div>
-              <div
-                className="mt-4 grid max-w-xl gap-2"
-                style={{ gridTemplateColumns: `repeat(${INSTAGRAM_GRID_LAYOUTS[gridLayoutIndex].cols}, minmax(0, 1fr))` }}
-              >
-                {gridTiles.map((tile) => (
-                  <button
-                    key={tile.index}
-                    type="button"
-                    onClick={() => downloadBlob(tile.blob, tile.filename)}
-                    className="group relative rounded border border-slate-200 bg-white p-1 hover:border-teal-300"
-                  >
-                    <img src={tile.url} alt={`Tile ${tile.index}`} className="aspect-square w-full rounded object-cover" />
-                    <span className="absolute bottom-2 right-2 rounded bg-slate-950/80 px-2 py-0.5 text-xs font-black text-white">
-                      {tile.index}
-                    </span>
-                  </button>
-                ))}
-              </div>
-              <div className="mt-4 flex flex-wrap gap-2">
-                {gridTiles.map((tile) => (
-                  <button
-                    key={tile.filename}
-                    type="button"
-                    onClick={() => downloadBlob(tile.blob, tile.filename)}
-                    className="rounded border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:border-teal-300 hover:text-teal-700"
-                  >
-                    {isZh ? "下载" : "Download"} {tile.index}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {result && (
-            <div className="rounded border border-slate-200 bg-slate-50 p-4">
-              <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                <div>
-                  <p className="text-sm font-black text-slate-950">{isZh ? "处理结果" : "Result"}</p>
-                  <p className="mt-1 text-sm text-slate-600">
-                    {result.width} x {result.height}px · {formatFileSize(result.blob.size)}
-                    {toolSlug === "image-compress" && file ? ` · ${savings > 0 ? savings : 0}% ${isZh ? "更小" : "smaller"}` : ""}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => file && downloadBlob(result.blob, outputFilename(file, downloadPrefix, format))}
-                  className="rounded bg-slate-950 px-4 py-2 text-sm font-bold text-white hover:bg-slate-800"
-                >
-                  {isZh ? "下载图片" : "Download image"}
-                </button>
-              </div>
-              <img src={result.url} alt={isZh ? "处理后的图片" : "Processed result"} className="mt-4 max-h-[420px] w-full rounded object-contain" />
-            </div>
-          )}
+          <ImageResultPanels
+            isZh={isZh}
+            toolSlug={toolSlug}
+            file={file}
+            result={result}
+            format={format}
+            savings={savings}
+            downloadPrefix={downloadPrefix}
+            paletteColors={paletteColors}
+            downloadPalettePng={downloadPalettePng}
+            base64Text={base64Text}
+            base64Overhead={base64Overhead}
+            htmlSnippet={htmlSnippet}
+            cssSnippet={cssSnippet}
+            favicons={favicons}
+            faviconHtmlSnippet={faviconHtmlSnippet}
+            gridTiles={gridTiles}
+            gridLayoutIndex={gridLayoutIndex}
+            copiedValue={copiedValue}
+            copyText={copyText}
+          />
         </div>
       )}
     </section>
