@@ -40,6 +40,9 @@ const US_GALLON_IN_LITERS = 3.785411784; // 精确：231 in³ × (0.0254 m/in)³
 const STANDARD_GRAVITY = 9.80665;
 const POUND_IN_KG = 0.45359237; // 1959 国际码与磅协议精确值
 const INCH_IN_METERS = 0.0254; // 1959 国际码与磅协议精确值
+const FOOT_IN_METERS = 0.3048; // 精确：12 in × 0.0254 m/in
+const FOOT_POUND_IN_JOULES = POUND_IN_KG * STANDARD_GRAVITY * FOOT_IN_METERS; // 1.3558179483314004 J
+const STANDARD_SEA_LEVEL_MACH_MPS = 340.29; // ISA 标准大气海平面（15 °C 干燥空气）近似音速
 
 const COMMON_DECIMAL_SAMPLES = [0.1, 0.5, 1, 5, 10, 25, 50, 100, 500, 1000];
 
@@ -91,36 +94,51 @@ const linearConverters: Record<string, UnitConverterConfig> = {
     slug: "speed-converter",
     title: { en: "Speed Converter", zh: "速度换算" },
     description: {
-      en: "Convert km/h, mph, meters per second, feet per second, and knots.",
-      zh: "换算 km/h、mph、m/s、ft/s 和节。",
+      en: "Convert m/s, km/h, mph, ft/s, knots, and sea-level standard Mach (340.29 m/s).",
+      zh: "换算米/秒、公里/小时、英里/小时、英尺/秒、节与海平面标准马赫（340.29 m/s）。",
     },
     baseUnit: "mps",
     defaultFrom: "kph",
     defaultTo: "mph",
-    sampleValues: [1, 30, 60, 100],
+    sampleValues: [1, 5, 10, 30, 50, 60, 100, 120, 250, 500],
     units: [
       { key: "mps", symbol: "m/s", name: { en: "Meter per second", zh: "米/秒" }, factor: 1, standard: "SI" },
       { key: "kph", symbol: "km/h", name: { en: "Kilometer per hour", zh: "公里/小时" }, factor: 1 / 3.6, standard: "Metric" },
       { key: "mph", symbol: "mph", name: { en: "Mile per hour", zh: "英里/小时" }, factor: 0.44704, standard: "Imperial" },
-      { key: "fps", symbol: "ft/s", name: { en: "Foot per second", zh: "英尺/秒" }, factor: 0.3048, standard: "Imperial" },
+      { key: "fps", symbol: "ft/s", name: { en: "Foot per second", zh: "英尺/秒" }, factor: FOOT_IN_METERS, standard: "Imperial" },
       { key: "knot", symbol: "kn", name: { en: "Knot", zh: "节" }, factor: 1852 / 3600, standard: "Metric" },
+      {
+        key: "mach",
+        symbol: "Mach",
+        name: { en: "Mach (sea level, 340.29 m/s)", zh: "马赫（海平面标准，340.29 m/s）" },
+        factor: STANDARD_SEA_LEVEL_MACH_MPS,
+        standard: "Metric",
+      },
     ],
   },
   "area-converter": {
     slug: "area-converter",
     title: { en: "Area Converter", zh: "面积换算" },
     description: {
-      en: "Convert square meters, square feet, acres, hectares, and more.",
-      zh: "换算平方米、平方英尺、英亩、公顷等面积单位。",
+      en: "Convert mm², cm², m², km², in², ft², yd², acres, and hectares with exact squared factors.",
+      zh: "按精确平方系数换算平方毫米、平方厘米、平方米、平方公里、平方英寸、平方英尺、平方码、英亩和公顷。",
     },
     baseUnit: "sqm",
     defaultFrom: "sqm",
     defaultTo: "sqft",
-    sampleValues: [1, 10, 100, 1000],
+    sampleValues: COMMON_DECIMAL_SAMPLES,
     units: [
+      { key: "sqmm", symbol: "mm²", name: { en: "Square millimeter", zh: "平方毫米" }, factor: 1e-6, standard: "SI" },
+      { key: "sqcm", symbol: "cm²", name: { en: "Square centimeter", zh: "平方厘米" }, factor: 0.0001, standard: "SI" },
       { key: "sqm", symbol: "m²", name: { en: "Square meter", zh: "平方米" }, factor: 1, standard: "SI" },
       { key: "sqkm", symbol: "km²", name: { en: "Square kilometer", zh: "平方公里" }, factor: 1_000_000, standard: "SI" },
-      { key: "sqcm", symbol: "cm²", name: { en: "Square centimeter", zh: "平方厘米" }, factor: 0.0001, standard: "SI" },
+      {
+        key: "sqinch",
+        symbol: "in²",
+        name: { en: "Square inch", zh: "平方英寸" },
+        factor: INCH_IN_METERS * INCH_IN_METERS,
+        standard: "Imperial",
+      },
       { key: "sqft", symbol: "ft²", name: { en: "Square foot", zh: "平方英尺" }, factor: 0.09290304, standard: "Imperial" },
       { key: "sqyd", symbol: "yd²", name: { en: "Square yard", zh: "平方码" }, factor: 0.83612736, standard: "Imperial" },
       { key: "acre", symbol: "acre", name: { en: "Acre", zh: "英亩" }, factor: 4046.8564224, standard: "Imperial" },
@@ -156,21 +174,22 @@ const linearConverters: Record<string, UnitConverterConfig> = {
     slug: "time-converter",
     title: { en: "Time Converter", zh: "时间换算" },
     description: {
-      en: "Convert seconds, minutes, hours, days, weeks, months, and years.",
-      zh: "换算秒、分钟、小时、天、周、月和年。",
+      en: "Convert milliseconds, seconds, minutes, hours, days, weeks, average Gregorian months, and years.",
+      zh: "换算毫秒、秒、分钟、小时、天、周以及平均格里高利月和年。",
     },
     baseUnit: "s",
     defaultFrom: "hour",
     defaultTo: "minute",
-    sampleValues: [1, 12, 24, 168],
+    sampleValues: [1, 5, 12, 24, 30, 60, 168, 365, 1000, 3600],
     units: [
+      { key: "ms", symbol: "ms", name: { en: "Millisecond", zh: "毫秒" }, factor: 0.001, standard: "SI" },
       { key: "s", symbol: "s", name: { en: "Second", zh: "秒" }, factor: 1, standard: "SI" },
       { key: "minute", symbol: "min", name: { en: "Minute", zh: "分钟" }, factor: 60, standard: "Metric" },
       { key: "hour", symbol: "h", name: { en: "Hour", zh: "小时" }, factor: 3600, standard: "Metric" },
       { key: "day", symbol: "d", name: { en: "Day", zh: "天" }, factor: 86400, standard: "Metric" },
       { key: "week", symbol: "wk", name: { en: "Week", zh: "周" }, factor: 604800, standard: "Metric" },
-      { key: "month", symbol: "mo", name: { en: "Month (avg)", zh: "平均月" }, factor: 31556952 / 12, standard: "Metric" },
-      { key: "year", symbol: "yr", name: { en: "Year (Gregorian avg)", zh: "平均格里高利年" }, factor: 31556952, standard: "Metric" },
+      { key: "month", symbol: "mo", name: { en: "Month (avg Gregorian)", zh: "平均格里高利月" }, factor: 31556952 / 12, standard: "Metric" },
+      { key: "year", symbol: "yr", name: { en: "Year (avg Gregorian)", zh: "平均格里高利年" }, factor: 31556952, standard: "Metric" },
     ],
   },
   "data-storage-converter": {
@@ -203,17 +222,18 @@ const linearConverters: Record<string, UnitConverterConfig> = {
     slug: "pressure-converter",
     title: { en: "Pressure Converter", zh: "压力换算" },
     description: {
-      en: "Convert pascal, bar, PSI, atmosphere, and millimeter of mercury.",
-      zh: "换算帕斯卡、巴、PSI、大气压和毫米汞柱。",
+      en: "Convert pascal, kPa, MPa, bar, millibar (hPa), PSI, atmosphere, mmHg, and Torr.",
+      zh: "换算帕斯卡、千帕、兆帕、巴、毫巴（百帕）、PSI、标准大气压、毫米汞柱和托。",
     },
     baseUnit: "pa",
     defaultFrom: "bar",
     defaultTo: "psi",
-    sampleValues: [1, 10, 50, 100],
+    sampleValues: [1, 5, 10, 20, 32, 35, 50, 100, 120, 1013.25],
     units: [
       { key: "pa", symbol: "Pa", name: { en: "Pascal", zh: "帕斯卡" }, factor: 1, standard: "SI" },
       { key: "kpa", symbol: "kPa", name: { en: "Kilopascal", zh: "千帕" }, factor: 1000, standard: "SI" },
       { key: "mpa", symbol: "MPa", name: { en: "Megapascal", zh: "兆帕" }, factor: 1_000_000, standard: "SI" },
+      { key: "mbar", symbol: "mbar", name: { en: "Millibar (hPa)", zh: "毫巴（百帕）" }, factor: 100, standard: "Metric" },
       { key: "bar", symbol: "bar", name: { en: "Bar", zh: "巴" }, factor: 100_000, standard: "Metric" },
       {
         key: "psi",
@@ -222,21 +242,22 @@ const linearConverters: Record<string, UnitConverterConfig> = {
         factor: (POUND_IN_KG * STANDARD_GRAVITY) / (INCH_IN_METERS * INCH_IN_METERS),
         standard: "Imperial",
       },
-      { key: "atm", symbol: "atm", name: { en: "Atmosphere", zh: "大气压" }, factor: 101_325, standard: "Metric" },
+      { key: "atm", symbol: "atm", name: { en: "Atmosphere", zh: "标准大气压" }, factor: 101_325, standard: "Metric" },
       { key: "mmhg", symbol: "mmHg", name: { en: "Millimeter of mercury", zh: "毫米汞柱" }, factor: 133.322387415, standard: "Metric" },
+      { key: "torr", symbol: "Torr", name: { en: "Torr (1/760 atm)", zh: "托（1/760 大气压）" }, factor: 101_325 / 760, standard: "Metric" },
     ],
   },
   "energy-converter": {
     slug: "energy-converter",
     title: { en: "Energy Converter", zh: "能量换算" },
     description: {
-      en: "Convert joules, calories, kilowatt-hours, BTU, and electronvolts.",
-      zh: "换算焦耳、卡路里、千瓦时、BTU 和电子伏特。",
+      en: "Convert joules, kilojoules, calories, kcal, Wh, kWh, BTU, electronvolts, and foot-pounds.",
+      zh: "换算焦耳、千焦、卡、千卡、瓦时、千瓦时、BTU、电子伏特和英尺磅。",
     },
     baseUnit: "j",
     defaultFrom: "kwh",
     defaultTo: "j",
-    sampleValues: [1, 10, 100, 1000],
+    sampleValues: COMMON_DECIMAL_SAMPLES,
     units: [
       { key: "j", symbol: "J", name: { en: "Joule", zh: "焦耳" }, factor: 1, standard: "SI" },
       { key: "kj", symbol: "kJ", name: { en: "Kilojoule", zh: "千焦" }, factor: 1000, standard: "SI" },
@@ -246,6 +267,7 @@ const linearConverters: Record<string, UnitConverterConfig> = {
       { key: "kwh", symbol: "kWh", name: { en: "Kilowatt-hour", zh: "千瓦时" }, factor: 3_600_000, standard: "Metric" },
       { key: "btu", symbol: "BTU", name: { en: "British thermal unit", zh: "英热单位" }, factor: 1055.05585262, standard: "Imperial" },
       { key: "ev", symbol: "eV", name: { en: "Electronvolt", zh: "电子伏特" }, factor: 1.602176634e-19, standard: "SI" },
+      { key: "ftlb", symbol: "ft·lbf", name: { en: "Foot-pound", zh: "英尺磅" }, factor: FOOT_POUND_IN_JOULES, standard: "Imperial" },
     ],
   },
 };
