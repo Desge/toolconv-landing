@@ -9,13 +9,14 @@ import {
   addWatermarkToPdf,
   getPdfPageCount,
 } from "@/lib/pdf-lazy";
-import type {
-  PdfPageNumberFormat,
-  PdfPageNumberPosition,
-  PdfProcessResult,
-  PdfSignaturePosition,
-  PdfWatermarkFont,
-  PdfWatermarkPosition,
+import {
+  findNonWinAnsiChars,
+  type PdfPageNumberFormat,
+  type PdfPageNumberPosition,
+  type PdfProcessResult,
+  type PdfSignaturePosition,
+  type PdfWatermarkFont,
+  type PdfWatermarkPosition,
 } from "@/lib/pdf-processing";
 import {
   FilePicker,
@@ -46,6 +47,22 @@ const pageNumberPositions: PdfPageNumberPosition[] = ["top-left", "top-center", 
 const pageNumberFormats: PdfPageNumberFormat[] = ["digits", "pageX", "xOfN", "dash"];
 const signaturePositions: PdfSignaturePosition[] = ["bottom-right", "bottom-left", "top-right", "top-left", "center"];
 
+function nonWinAnsiWarning(locale: Locale, chars: string[], allowImageHint: boolean): string {
+  const sample = chars.slice(0, 6).join(" ");
+  if (allowImageHint) {
+    return label(
+      locale,
+      `Built-in standard PDF fonts do not support non-Latin/CJK characters (${sample}). Use English/Latin text, or switch to an image signature/watermark.`,
+      `内置标准 PDF 字体暂不支持中文/CJK 或特殊符号（${sample}），请改用英文/拉丁字符，或改用图片水印/图片签名。`,
+    );
+  }
+  return label(
+    locale,
+    `Built-in standard PDF fonts do not support non-Latin/CJK characters (${sample}). Please use English/Latin characters.`,
+    `内置标准 PDF 字体暂不支持中文/CJK 或特殊符号（${sample}），请改用英文/拉丁字符。`,
+  );
+}
+
 export function WatermarkPdfTool({ locale }: { locale: Locale }) {
   const [file, setFile] = useState<PdfInputFile | null>(null);
   const [text, setText] = useState("CONFIDENTIAL");
@@ -74,6 +91,11 @@ export function WatermarkPdfTool({ locale }: { locale: Locale }) {
 
   const run = useCallback(async () => {
     if (!file) return;
+    const unsupported = findNonWinAnsiChars(text);
+    if (unsupported.length) {
+      setError(nonWinAnsiWarning(locale, unsupported, true));
+      return;
+    }
     setIsProcessing(true);
     setError("");
     setResult(null);
@@ -102,7 +124,12 @@ export function WatermarkPdfTool({ locale }: { locale: Locale }) {
         {file ? <PdfFileList files={[file]} locale={locale} onRemove={() => { setFile(null); setResult(null); }} /> : null}
         <label className="block">
           <span className="mb-2 block text-sm font-bold text-slate-700">{label(locale, "Watermark text", "水印文字")}</span>
-          <input className={inputClass} value={text} onChange={(event) => setText(event.target.value)} placeholder="CONFIDENTIAL" />
+          <input className={inputClass} value={text} onChange={(event) => { setText(event.target.value); setError(""); }} placeholder="CONFIDENTIAL" />
+          {findNonWinAnsiChars(text).length > 0 ? (
+            <p role="alert" className="mt-2 rounded border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold leading-5 text-amber-900">
+              {nonWinAnsiWarning(locale, findNonWinAnsiChars(text), true)}
+            </p>
+          ) : null}
         </label>
         <div className="grid gap-4 md:grid-cols-3">
           <label>
@@ -143,7 +170,7 @@ export function WatermarkPdfTool({ locale }: { locale: Locale }) {
           </div>
         </div>
         {error ? <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
-        <button type="button" disabled={!file || !text.trim() || isProcessing} onClick={() => void run()} className={primaryButtonClass}>
+        <button type="button" disabled={!file || !text.trim() || findNonWinAnsiChars(text).length > 0 || isProcessing} onClick={() => void run()} className={primaryButtonClass}>
           {isProcessing ? label(locale, "Adding watermark...", "正在添加水印...") : label(locale, "Add Watermark", "添加水印")}
         </button>
       </div>
@@ -248,7 +275,8 @@ export function PageNumbersPdfTool({ locale }: { locale: Locale }) {
 
 export function EditPdfTool({ locale }: { locale: Locale }) {
   const [file, setFile] = useState<PdfInputFile | null>(null);
-  const [text, setText] = useState(label(locale, "Approved", "已确认"));
+  // 内置标准字体仅支持 WinAnsi 字符，默认示例统一使用英文避免中文页面开箱即报错。
+  const [text, setText] = useState("Approved");
   const [pageScope, setPageScope] = useState<"all" | "page">("page");
   const [pageNumber, setPageNumber] = useState(1);
   const [xPercent, setXPercent] = useState(12);
@@ -274,6 +302,11 @@ export function EditPdfTool({ locale }: { locale: Locale }) {
 
   const run = useCallback(async () => {
     if (!file) return;
+    const unsupported = findNonWinAnsiChars(text);
+    if (unsupported.length) {
+      setError(nonWinAnsiWarning(locale, unsupported, false));
+      return;
+    }
     setIsProcessing(true);
     setError("");
     setResult(null);
@@ -301,7 +334,12 @@ export function EditPdfTool({ locale }: { locale: Locale }) {
         {file ? <PdfFileList files={[file]} locale={locale} onRemove={() => { setFile(null); setResult(null); }} /> : null}
         <label className="block">
           <span className="mb-2 block text-sm font-bold text-slate-700">{label(locale, "Annotation text", "标注文字")}</span>
-          <input className={inputClass} value={text} onChange={(event) => setText(event.target.value)} placeholder={label(locale, "Enter text to add", "输入要添加的文字")} />
+          <input className={inputClass} value={text} onChange={(event) => { setText(event.target.value); setError(""); }} placeholder={label(locale, "Enter English/Latin text", "输入英文或拉丁字符")} />
+          {findNonWinAnsiChars(text).length > 0 ? (
+            <p role="alert" className="mt-2 rounded border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold leading-5 text-amber-900">
+              {nonWinAnsiWarning(locale, findNonWinAnsiChars(text), false)}
+            </p>
+          ) : null}
         </label>
         <div>
           <p className="mb-2 text-sm font-bold text-slate-700">{label(locale, "Apply to", "应用范围")}</p>
@@ -340,7 +378,7 @@ export function EditPdfTool({ locale }: { locale: Locale }) {
           {label(locale, "Position uses PDF coordinates: X is left to right, Y is bottom to top.", "位置使用 PDF 坐标：X 从左到右，Y 从下到上。")}
         </p>
         {error ? <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
-        <button type="button" disabled={!file || !text.trim() || isProcessing} onClick={() => void run()} className={primaryButtonClass}>
+        <button type="button" disabled={!file || !text.trim() || findNonWinAnsiChars(text).length > 0 || isProcessing} onClick={() => void run()} className={primaryButtonClass}>
           {isProcessing ? label(locale, "Creating edited PDF...", "正在生成编辑后的 PDF...") : label(locale, "Create Edited PDF", "生成编辑后的 PDF")}
         </button>
       </div>
@@ -352,7 +390,7 @@ export function EditPdfTool({ locale }: { locale: Locale }) {
 export function SignPdfTool({ locale }: { locale: Locale }) {
   const [file, setFile] = useState<PdfInputFile | null>(null);
   const [mode, setMode] = useState<"text" | "image">("text");
-  const [signatureText, setSignatureText] = useState(label(locale, "Your Name", "你的姓名"));
+  const [signatureText, setSignatureText] = useState("Your Name");
   const [signatureImage, setSignatureImage] = useState<ImageInputFile | null>(null);
   const [pageScope, setPageScope] = useState<"all" | "page">("page");
   const [pageNumber, setPageNumber] = useState(1);
@@ -395,6 +433,13 @@ export function SignPdfTool({ locale }: { locale: Locale }) {
 
   const run = useCallback(async () => {
     if (!file) return;
+    if (mode === "text") {
+      const unsupported = findNonWinAnsiChars(`${signatureText}${includeDate ? dateText : ""}`);
+      if (unsupported.length) {
+        setError(nonWinAnsiWarning(locale, unsupported, true));
+        return;
+      }
+    }
     setIsProcessing(true);
     setError("");
     setResult(null);
@@ -422,7 +467,8 @@ export function SignPdfTool({ locale }: { locale: Locale }) {
     }
   }, [color, dateText, file, fontSize, imageWidthPercent, includeDate, locale, mode, opacity, pageNumber, pageScope, position, signatureImage, signatureText]);
 
-  const canRun = Boolean(file) && (mode === "text" ? signatureText.trim() : signatureImage) && !isProcessing;
+  const signatureUnsupported = mode === "text" ? findNonWinAnsiChars(`${signatureText}${includeDate ? dateText : ""}`) : [];
+  const canRun = Boolean(file) && (mode === "text" ? signatureText.trim() && signatureUnsupported.length === 0 : signatureImage) && !isProcessing;
 
   return (
     <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
@@ -444,7 +490,12 @@ export function SignPdfTool({ locale }: { locale: Locale }) {
           <div className="space-y-4">
             <label className="block">
               <span className="mb-2 block text-sm font-bold text-slate-700">{label(locale, "Signature text", "签名文字")}</span>
-              <input className={inputClass} value={signatureText} onChange={(event) => setSignatureText(event.target.value)} placeholder={label(locale, "Type your signature", "输入签名文字")} />
+              <input className={inputClass} value={signatureText} onChange={(event) => { setSignatureText(event.target.value); setError(""); }} placeholder={label(locale, "Type your signature", "输入英文签名或改用图片签名")} />
+              {signatureUnsupported.length > 0 ? (
+                <p role="alert" className="mt-2 rounded border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold leading-5 text-amber-900">
+                  {nonWinAnsiWarning(locale, signatureUnsupported, true)}
+                </p>
+              ) : null}
             </label>
             <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_140px]">
               <label className="flex items-start gap-3 rounded border border-slate-200 bg-white p-3 text-sm font-semibold text-slate-700">

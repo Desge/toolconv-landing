@@ -6,8 +6,10 @@ import {
   addPageNumbersToPdf,
   addTextAnnotationToPdf,
   addWatermarkToPdf,
+  assertWinAnsiText,
   cropPdfFile,
   excelWorkbookToPdf,
+  findNonWinAnsiChars,
   getPdfPageCount,
   htmlToPlainText,
   imagesToPdf,
@@ -351,4 +353,66 @@ test("wordDocumentToPdf and excelWorkbookToPdf create valid PDFs", async () => {
   });
   assert.equal(excelPdf.files[0].name, "sample.pdf");
   assert.equal(await getPdfPageCount(excelPdf.files[0].data.buffer as ArrayBuffer), 1);
+});
+
+test("findNonWinAnsiChars and assertWinAnsiText detect CJK and emoji characters", async () => {
+  assert.deepEqual(findNonWinAnsiChars("Confidential 2026 © € — OK"), []);
+  assert.deepEqual(findNonWinAnsiChars("仅限内部使用"), ["仅", "限", "内", "部", "使", "用"]);
+  assert.throws(() => assertWinAnsiText("张三", "signature text"), /Built-in PDF fonts do not support/);
+
+  const pdf = await samplePdf(1);
+  await assert.rejects(
+    addWatermarkToPdf(pdf.buffer as ArrayBuffer, {
+      text: "内部资料",
+      opacity: 0.2,
+      fontSize: 36,
+      fontFamily: "helvetica",
+      rotation: 0,
+      position: "center",
+      color: "#000000",
+    }),
+    /image watermark\/signature/,
+  );
+  await assert.rejects(
+    addTextAnnotationToPdf(pdf.buffer as ArrayBuffer, {
+      text: "已确认",
+      pageNumber: 1,
+      xPercent: 10,
+      yPercent: 10,
+      fontSize: 14,
+      color: "#000000",
+    }),
+    /Built-in PDF fonts/,
+  );
+  await assert.rejects(
+    addSignatureToPdf(pdf.buffer as ArrayBuffer, {
+      text: "王五",
+      pageNumber: 1,
+      position: "bottom-right",
+      fontSize: 20,
+      color: "#000000",
+      opacity: 1,
+      imageWidthPercent: 20,
+    }),
+    /Built-in PDF fonts/,
+  );
+});
+
+test("unlockPdfFile preserves leading and trailing spaces in password", async () => {
+  const { encryptPDF } = await import("@pdfsmaller/pdf-encrypt");
+  const pdf = await samplePdf(1);
+  const spacedPassword = "  pass 123  ";
+  const encrypted = await encryptPDF(pdf, spacedPassword, {
+    ownerPassword: "owner_spaced_password",
+    algorithm: "AES-256",
+    allowPrinting: true,
+    allowCopying: false,
+    allowModifying: false,
+  });
+  const unlocked = await unlockPdfFile(
+    encrypted.buffer.slice(encrypted.byteOffset, encrypted.byteOffset + encrypted.byteLength) as ArrayBuffer,
+    { password: spacedPassword, baseName: "spaced.pdf" },
+  );
+  assert.equal(unlocked.files[0].name, "spaced_unlocked.pdf");
+  assert.equal(await getPdfPageCount(unlocked.files[0].data.buffer as ArrayBuffer), 1);
 });

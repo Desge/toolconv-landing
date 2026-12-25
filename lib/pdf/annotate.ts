@@ -11,7 +11,7 @@ import {
   type PdfWatermarkOptions,
   type PdfWatermarkPosition,
 } from "./types";
-import { clamp, parseHexColor, presetBoxPoint, targetPageIndexes } from "./utils";
+import { assertWinAnsiText, clamp, parseHexColor, presetBoxPoint, targetPageIndexes } from "./utils";
 
 function fontName(fontFamily: PdfWatermarkFont) {
   if (fontFamily === "times") return StandardFonts.TimesRoman;
@@ -31,6 +31,7 @@ function watermarkPoint(position: PdfWatermarkPosition, pageWidth: number, pageH
 export async function addWatermarkToPdf(input: ArrayBuffer, options: PdfWatermarkOptions): Promise<PdfProcessResult> {
   const text = options.text.trim();
   if (!text) throw new PdfProcessingError("Enter watermark text.", "missing-watermark-text");
+  assertWinAnsiText(text, "watermark text");
 
   const doc = await PDFDocument.load(input);
   const font = await doc.embedFont(fontName(options.fontFamily));
@@ -118,6 +119,7 @@ function percentPoint(pageWidth: number, pageHeight: number, textWidth: number, 
 export async function addTextAnnotationToPdf(input: ArrayBuffer, options: PdfTextAnnotationOptions): Promise<PdfProcessResult> {
   const text = options.text.trim();
   if (!text) throw new PdfProcessingError("Enter annotation text before editing the PDF.", "empty-annotation");
+  assertWinAnsiText(text, "annotation text");
 
   const doc = await PDFDocument.load(input);
   const pages = doc.getPages();
@@ -150,6 +152,10 @@ export async function addSignatureToPdf(input: ArrayBuffer, options: PdfSignatur
   const hasImage = Boolean(options.image);
   const text = (options.text || "").trim();
   if (!hasImage && !text) throw new PdfProcessingError("Enter a signature or upload a signature image.", "empty-signature");
+  if (!hasImage) {
+    assertWinAnsiText(text, "signature text");
+    if (options.includeDate && options.dateText) assertWinAnsiText(options.dateText, "signature date");
+  }
 
   const doc = await PDFDocument.load(input);
   const pages = doc.getPages();

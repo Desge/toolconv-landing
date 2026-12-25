@@ -27,7 +27,8 @@ export async function protectPdfFile(input: ArrayBuffer, options: PdfProtectOpti
 }
 
 export async function unlockPdfFile(input: ArrayBuffer, options: PdfUnlockOptions): Promise<PdfProcessResult> {
-  const password = options.password.trim();
+  // 保留密码首尾空格，避免误伤包含空格的合法 PDF 密码。
+  const password = options.password;
   if (!password) throw new PdfProcessingError("Enter the PDF password to unlock it.", "empty-password");
 
   const { decryptPDF } = await import("@pdfsmaller/pdf-decrypt");

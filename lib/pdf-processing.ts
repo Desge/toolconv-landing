@@ -68,3 +68,4 @@ export {
   wordDocumentToPdf,
 } from "./pdf/office";
 export { protectPdfFile, unlockPdfFile } from "./pdf/security";
+export { assertWinAnsiText, findNonWinAnsiChars, isWinAnsiChar } from "./pdf/utils";

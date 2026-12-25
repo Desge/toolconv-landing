@@ -186,7 +186,7 @@ export function UnlockPdfTool({ locale }: { locale: Locale }) {
           {label(locale, "Only unlock PDFs you own or are authorized to access. Some uncommon encryption types may not be supported.", "仅解锁你拥有或有权访问的 PDF。部分非常规加密类型可能不受支持。")}
         </p>
         {error ? <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p> : null}
-        <button type="button" disabled={!file || !password.trim() || isProcessing} onClick={() => void run()} className={primaryButtonClass}>
+        <button type="button" disabled={!file || !password || isProcessing} onClick={() => void run()} className={primaryButtonClass}>
           {isProcessing ? label(locale, "Unlocking PDF...", "正在解锁 PDF...") : label(locale, "Unlock PDF", "解锁 PDF")}
         </button>
       </div>
